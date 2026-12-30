@@ -1,0 +1,30 @@
+const PCB = '5a0ce3175f7b723a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB, 30000);
+await new Promise(x=>setTimeout(x,900));
+const M = 39.3700787;
+const getAll = async () => { for(let i=0;i<6;i++){ const c=await eda.pcb_PrimitiveComponent.getAll(); if(Array.isArray(c)&&c.length) return c; await new Promise(x=>setTimeout(x,700)); } return []; };
+const P = {
+  U5:[16,52], J1:[7,36], SW1:[27,40], U6:[24,10],
+  U1:[50,46], U7:[48,30], U4:[70,56],
+  U2:[86,36], U3:[80,10], SW2:[52,4], D2:[93,62], TP1:[97,44],
+  R1:[79,44], R2:[79,40], R3:[60,38],
+  R4:[44,8], R5:[48,8], R6:[58,4],
+  R7:[30,50], R8:[30,46],
+  C1:[72,30], C2:[72,26], C3:[79,52], C4:[66,50],
+  C5:[60,50], C6:[36,42], C7:[36,46], C8:[72,16],
+  C18:[42,12], C19:[46,6], C20:[62,8],
+  C21:[34,46], C22:[68,20], C23:[42,32], C24:[88,58]
+};
+let comps = await getAll();
+const errs = [];
+for (const c of comps) {
+  const p = P[c.designator];
+  if (!p) { errs.push(c.designator); continue; }
+  try { await eda.pcb_PrimitiveComponent.modify(c.primitiveId, { x: p[0]*M, y: p[1]*M }); }
+  catch(e) { errs.push(c.designator+':'+String(e).slice(0,40)); }
+}
+await eda.pcb_Document.save().catch(()=>{});
+await new Promise(x=>setTimeout(x,1500));
+comps = await getAll();
+return { count: comps.length, errs, pos: comps.map(c=>({d:c.designator,x:Math.round(c.x/M*10)/10,y:Math.round(c.y/M*10)/10})) };

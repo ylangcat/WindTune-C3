@@ -1,0 +1,16 @@
+const PAGE = 'e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PAGE);
+await eda.dmt_EditorControl.waitForDocumentReady(PAGE, 30000);
+await new Promise(r=>setTimeout(r,700));
+const proj = await eda.dmt_Project.getCurrentProjectInfo();
+const id = { projectId: proj.uuid, schematicName: 'FM主板原理图_主图', pageName: 'P1' };
+const comps = await eda.sch_PrimitiveComponent.getAll();
+const d2 = comps.find(c=>c.designator==='D2');
+const r = await eda.sch_SourcePrimitiveComponent.update({ ...id, primitiveId: d2.primitiveId, x:750, y:1060, rotation:180 });
+await eda.sch_SourceDocument.waitForPersistReady({ projectId: proj.uuid, timeoutMs: 60000 }).catch(()=>{});
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 30000 }).catch(()=>{});
+await new Promise(r2=>setTimeout(r2,1500));
+const comps2 = await eda.sch_PrimitiveComponent.getAll();
+const d2b = comps2.find(c=>c.designator==='D2');
+const pins = await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(d2b.primitiveId);
+return { ok:r.ok, err:r.error, after:{x:d2b.x,y:d2b.y,rot:d2b.rotation}, pins: pins.map(p=>({n:p.pinNumber,nm:p.pinName,x:p.x,y:p.y})) };

@@ -1,0 +1,11 @@
+const PCB='5a0ce3175f7b723a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB, 30000);
+await new Promise(r=>setTimeout(r,2500));
+const U=39.3700787, mm=v=>+(v/U).toFixed(2);
+const comps=(await eda.pcb_PrimitiveComponent.getAll()).map(c=>({d:c.designator,x:mm(c.x),y:mm(c.y),r:c.rotation,fp:(c.footprint&&(c.footprint.name||c.footprint.title))||''}));
+const pads=(await eda.pcb_PrimitivePad.getAll()).map(p=>({id:p.primitiveId,comp:p.componentId,num:String(p.padNumber),x:mm(p.x),y:mm(p.y),net:p.net||'',pad:JSON.stringify(p.pad)}));
+const regs=(await eda.pcb_PrimitiveRegion.getAll()).map(z=>({id:z.primitiveId,layer:z.layer,rt:JSON.stringify(z.ruleType),poly:z.complexPolygon&&z.complexPolygon.polygon}));
+const counts={c:comps.length,p:pads.length,l:(await eda.pcb_PrimitiveLine.getAll()).length,v:(await eda.pcb_PrimitiveVia.getAll()).length,s:(await eda.pcb_PrimitiveString.getAll()).length};
+const d=await eda.pcb_Drc.checkDetailed({});
+return {counts, comps, regs, drc:d.totalCount, u3pads:pads.filter(p=>p.comp==='bf26f3e942faeb8d')};

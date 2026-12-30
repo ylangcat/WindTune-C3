@@ -1,0 +1,10 @@
+const PCB = '5a0ce3175f7b723a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB, 30000);
+await new Promise(r=>setTimeout(r,900));
+const M = 39.3700787;
+const vias = await eda.pcb_PrimitiveVia.getAll();
+const out = vias.map(v=>({id:v.primitiveId, net:v.net||'-', x:+(v.x/M).toFixed(2), y:+(v.y/M).toFixed(2)}));
+const lines = await eda.pcb_PrimitiveLine.getAll();
+const ant = lines.filter(l=>l.net==='ANT').map(l=>({s:[+(l.startX/M).toFixed(2),+(l.startY/M).toFixed(2)], e:[+(l.endX/M).toFixed(2),+(l.endY/M).toFixed(2)], L:l.layer}));
+return { vias: out, ant };

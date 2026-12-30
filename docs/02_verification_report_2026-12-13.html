@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32-C3 FM 收音机主板 · 逻辑链路与 PCB 验证报告</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--muted:#6b7a8c;--line:#e2e8f0;--ok:#0f7b6c;--warn:#b45309;--bad:#b3261e;--accent:#1f4e79}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei",ui-sans-serif,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#12314f,#1f4e79 55%,#2b6ba3);color:#fff;border-radius:14px;padding:26px 28px;box-shadow:0 8px 24px rgba(18,49,79,.18)}
+header .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+header h1{margin:6px 0 10px;font-size:24px;letter-spacing:.01em}
+header .meta{font-size:12.5px;opacity:.82}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 13px;font-size:12.5px}
+.badge b{font-weight:700}
+h2{font-size:17px;margin:34px 0 12px;padding-left:11px;border-left:4px solid var(--accent);letter-spacing:.01em}
+h3{font-size:14px;margin:20px 0 8px;color:#2b3a4a}
+p{margin:8px 0}
+.lead{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:16px 18px;margin:18px 0 4px}
+.lead b{color:var(--ok)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+th{background:#eef3f8;text-align:left;padding:10px 12px;font-weight:600;color:#2b3a4a;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid #eef2f6;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.n{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.ok{background:#e3f4f0;color:var(--ok)}
+.warn{background:#fdf1e0;color:var(--warn)}
+.bad{background:#fdeceb;color:var(--bad)}
+.calm{background:#eef2f6;color:#51627a}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.fig figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+ul{margin:8px 0 8px 4px;padding-left:18px}
+li{margin:5px 0}
+code{background:#eef2f6;border-radius:4px;padding:1px 5px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
+.pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.pin{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 11px;text-align:center}
+.pin .g{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.pin .s{font-size:15px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.pin .f{font-size:11.5px;color:#51627a;margin-top:2px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media print{body{background:#fff}.wrap{max-width:none}header{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<div style="background:#b3261e;color:#fff;padding:14px 22px;font:14px/1.6 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <div style="max-width:1000px;margin:0 auto">
+    <b style="font-size:16px">⚠ 归档页（2026-12-13 快照）</b>　最新状态见 <b>COLLAB_HANDOFF.md（2026-12-15 23:45 第 4 版）</b> 与 <b>FM收音机主板_最终验证报告_2026-12-15.html</b>。
+    本页“41 器件 / DRC 0 / 20 过孔 / 仅底层铺铜 / GPIO8=SDA、GPIO9=SCL”等口径均已过时：
+    2026-12-15 晚 I2C 已改为 <b>GPIO7=SDA（U1.3）、GPIO10=SCL（U1.6）</b>（下表已改），过孔 49、顶层+底层双面 GND 铺铜、DRC 1 条（U3/J2 无元件对象），丝印已全部重标。
+  </div>
+</div>
+
+<div class="wrap">
+<header>
+  <div class="kicker">JLCEDA Pro · 工程复核</div>
+  <h1>ESP32-C3 FM 收音机 + 功放主板 · 逻辑链路与 PCB 验证报告</h1>
+  <div class="meta">工程 <code style="background:rgba(255,255,255,.16);color:#fff">23074723ea554aabb43ab1604ec1d120</code>　·　板框 100 × 70 mm　·　复核时间 2026-12-13</div>
+  <div class="badges">
+    <span class="badge">网表 ↔ PCB：<b>27 网 / 41 器件 / 129 已连接脚 全一致</b></span>
+    <span class="badge">PCB DRC：<b>0 违规</b></span>
+    <span class="badge">断网：<b>0</b></span>
+    <span class="badge">已更正：<b>2 条误判</b></span>
+  </div>
+</header>
+
+<div class="lead">
+  <b>结论：逻辑链路是通的，板子可以往下走。</b>原理图网表与 PCB 焊盘网络做了双向逐网比对，
+  27 个网络、41 个器件、<b>129 个已连接引脚</b>（整机口径 148 原理图脚 / 146 焊盘 / 17 悬空）<strong>没有任何一处差异</strong>，PCB DRC 也已归零。
+  <br><b style="color:#b3261e">更正（2026-12-13 14:59，你反馈后复查）：</b>本报告初版把「充电通路缺失」和「U6 封装不符」
+  列为 P0，<b>这两条都是误判，现已撤销</b>。U5 是 <b>TP4056 Type-C 模块</b>，充电走模块自带的 USB-C 座，
+  IN+/IN- 只是可选备用焊盘，悬空正确；U6 实物确为 SX1308，封装 23×16.3 与实物一致、无需重画。
+  当前只剩 <b>1 个功能性建议</b>（D1 串联压降）和 <b>3 项实测确认</b>。
+</div>
+
+<h2>一、四项硬验证（都是实跑数据，不是估计）</h2>
+<table>
+  <tr><th style="width:130px">验证项</th><th style="width:270px">方法</th><th>结果</th></tr>
+  <tr>
+    <td><b>网表 ↔ PCB<br>双向比对</b></td>
+    <td>导出 Protel2 网表，遍历 PCB 全部焊盘网络，按「网络 → 焊盘集合」逐条做集合运算</td>
+    <td><span class="tag ok">一致</span> 原理图 27 网 / PCB 27 网；器件 41 / 41；<b>已连接引脚 129 / 129</b>。<br><span style="color:#6b7a8c">口径：整机是 148 原理图引脚 / 146 焊盘（129 已分配 + 17 悬空），差的 2 个就是 U6 符号的 5、6 脚 —— 它们没有对应焊盘，所以只出现在原理图侧。</span><br>
+    只在原理图有的网：<b>无</b>；只在 PCB 有的网：<b>无</b>；逐网差异：<b>0</b>。
+    17 个未分配焊盘全部是合理悬空（U1 闲置 GPIO、U2/U4/U5 的空脚、D2 的 DOUT、J2 的固定脚）。</td>
+  </tr>
+  <tr>
+    <td><b>PCB DRC</b></td>
+    <td><code>pcb_Drc.checkDetailed({})</code> 全规则（间距、线宽、孔径、短路、无连接）</td>
+    <td><span class="tag ok">通过</span> <code>state=passed, totalCount=0, violations=[]</code>；重建铺铜后复跑仍为 0。</td>
+  </tr>
+  <tr>
+    <td><b>连通性<br>（独立复核）</b></td>
+    <td>自写并查集：焊盘/线段端点按 0.2 mm 容差合并，再对 T 型接点做点到线段距离判定，按网络统计连通块数</td>
+    <td><span class="tag ok">无断网</span> 27 网 / 129 焊盘，<b>GND 在顶层合并为单块</b>。
+    J3 的 4 个 SMA 屏蔽脚由<b>底层 16 mil 的 U 形走线</b>串起来再接铺铜（禁铜区内不能指望铺铜自己爬进去），比靠焊盘碰铜可靠。</td>
+  </tr>
+  <tr>
+    <td><b>板框与铺铜</b></td>
+    <td>板框多段线（layer 11）+ <code>rebuildAllCopperRegions()</code></td>
+    <td><span class="tag ok">正常</span> 3937 × 2756 mil = <b>100 × 70 mm</b>；底层 GND 铺铜 1 块、填充 1 块。</td>
+  </tr>
+</table>
+
+<h2>二、板图（按实际坐标生成）</h2>
+<figure class="fig">
+  <svg style="width:100%;height:auto;display:block" viewBox="0 0 880.0 622.0" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><style>.bd{fill:#fbfcfe;stroke:#c3cedb;stroke-width:1.4}.g1{stroke:#c2453d;stroke-opacity:.5;fill:none;stroke-linecap:round}.g2{stroke:#3f6fa8;stroke-opacity:.45;fill:none;stroke-linecap:round}.ant{stroke:#e8590c;stroke-width:3.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.pad{fill:#2b3a4a}.via{fill:#fff;stroke:#3f6fa8;stroke-width:1.2}.lbl{font-size:8.6px;fill:#2b3a4a;font-weight:700;paint-order:stroke;stroke:#fbfcfe;stroke-width:2.4px}.tick{stroke:#e8eef5;stroke-width:.6}.dim{font-size:8px;fill:#8a99aa}</style></defs>
+<rect class="bd" x="10" y="10" width="860.0" height="602.0" rx="3"/>
+<line class="tick" x1="96.0" y1="10" x2="96.0" y2="612.0"/>
+<line class="tick" x1="182.0" y1="10" x2="182.0" y2="612.0"/>
+<line class="tick" x1="268.0" y1="10" x2="268.0" y2="612.0"/>
+<line class="tick" x1="354.0" y1="10" x2="354.0" y2="612.0"/>
+<line class="tick" x1="440.0" y1="10" x2="440.0" y2="612.0"/>
+<line class="tick" x1="526.0" y1="10" x2="526.0" y2="612.0"/>
+<line class="tick" x1="612.0" y1="10" x2="612.0" y2="612.0"/>
+<line class="tick" x1="698.0" y1="10" x2="698.0" y2="612.0"/>
+<line class="tick" x1="784.0" y1="10" x2="784.0" y2="612.0"/>
+<line class="tick" x1="10" y1="526.0" x2="870.0" y2="526.0"/>
+<line class="tick" x1="10" y1="440.0" x2="870.0" y2="440.0"/>
+<line class="tick" x1="10" y1="354.0" x2="870.0" y2="354.0"/>
+<line class="tick" x1="10" y1="268.0" x2="870.0" y2="268.0"/>
+<line class="tick" x1="10" y1="182.0" x2="870.0" y2="182.0"/>
+<line class="tick" x1="10" y1="96.0" x2="870.0" y2="96.0"/>
+<line class="ant" x1="818.4" y1="225.0" x2="781.33" y2="225.0"/>
+<line class="ant" x1="781.33" y1="225.0" x2="756.39" y2="249.94"/>
+<line class="ant" x1="756.39" y1="249.94" x2="745.39" y2="249.94"/>
+<line class="g1" x1="676.24" y1="109.59" x2="690.43" y2="123.78" stroke-width="2.18"/>
+<line class="g1" x1="690.43" y1="123.78" x2="797.16" y2="123.78" stroke-width="2.18"/>
+<line class="g1" x1="763.62" y1="109.59" x2="789.68" y2="109.59" stroke-width="3.5"/>
+<line class="g1" x1="789.68" y1="109.59" x2="797.16" y2="102.11" stroke-width="3.5"/>
+<line class="g1" x1="797.16" y1="102.11" x2="797.16" y2="95.4" stroke-width="3.5"/>
+<line class="g1" x1="839.3" y1="123.78" x2="830.18" y2="123.78" stroke-width="2.18"/>
+<line class="g1" x1="830.18" y1="123.78" x2="830.01" y2="123.61" stroke-width="2.18"/>
+<line class="g1" x1="64.61" y1="415.06" x2="64.61" y2="405.77" stroke-width="3.5"/>
+<line class="g1" x1="64.61" y1="405.77" x2="98.58" y2="371.8" stroke-width="2.62"/>
+<line class="g1" x1="98.58" y1="371.8" x2="98.58" y2="284.43" stroke-width="3.5"/>
+<line class="g1" x1="665.32" y1="401.39" x2="636.68" y2="401.39" stroke-width="3.5"/>
+<line class="g1" x1="636.68" y1="401.39" x2="567.19" y2="331.9" stroke-width="3.5"/>
+<line class="g1" x1="567.19" y1="331.9" x2="567.19" y2="307.99" stroke-width="3.5"/>
+<line class="g1" x1="545.69" y1="307.99" x2="545.69" y2="318.83" stroke-width="3.5"/>
+<line class="g1" x1="545.69" y1="318.83" x2="639.09" y2="412.14" stroke-width="3.5"/>
+<line class="g1" x1="639.09" y1="412.14" x2="676.41" y2="412.14" stroke-width="3.5"/>
+<line class="g1" x1="676.41" y1="412.14" x2="687.16" y2="401.39" stroke-width="3.5"/>
+<line class="g1" x1="252.78" y1="231.45" x2="128.42" y2="231.45" stroke-width="4.37"/>
+<line class="g1" x1="128.42" y1="231.45" x2="75.53" y2="284.34" stroke-width="4.37"/>
+<line class="g1" x1="531.93" y1="502.78" x2="531.93" y2="511.12" stroke-width="2.18"/>
+<line class="g1" x1="531.93" y1="511.12" x2="497.88" y2="545.18" stroke-width="2.18"/>
+<line class="g1" x1="497.88" y1="545.18" x2="497.88" y2="552.49" stroke-width="2.18"/>
+<line class="g1" x1="497.88" y1="552.49" x2="414.11" y2="552.49" stroke-width="2.18"/>
+<line class="g1" x1="497.88" y1="552.49" x2="497.88" y2="557.39" stroke-width="2.18"/>
+<line class="g2" x1="414.11" y1="552.49" x2="414.11" y2="128.25" stroke-width="2.18"/>
+<line class="g2" x1="414.11" y1="128.25" x2="444.04" y2="98.32" stroke-width="2.18"/>
+<line class="g1" x1="444.04" y1="98.32" x2="443.7" y2="98.67" stroke-width="2.18"/>
+<line class="g1" x1="443.7" y1="98.67" x2="429.25" y2="98.67" stroke-width="2.18"/>
+<line class="g1" x1="630.23" y1="240.65" x2="630.23" y2="248.99" stroke-width="2.18"/>
+<line class="g1" x1="650.79" y1="267.14" x2="639.78" y2="267.14" stroke-width="2.18"/>
+<line class="g1" x1="639.78" y1="267.14" x2="630.23" y2="257.59" stroke-width="2.18"/>
+<line class="g1" x1="630.23" y1="257.59" x2="630.23" y2="248.99" stroke-width="2.18"/>
+<line class="g1" x1="348.41" y1="45.86" x2="348.41" y2="119.65" stroke-width="2.18"/>
+<line class="g1" x1="348.41" y1="119.65" x2="414.8" y2="186.04" stroke-width="2.18"/>
+<line class="g1" x1="414.8" y1="186.04" x2="429.25" y2="186.04" stroke-width="2.18"/>
+<line class="g1" x1="745.39" y1="284.34" x2="760.01" y2="284.34" stroke-width="2.18"/>
+<line class="g1" x1="760.01" y1="284.34" x2="781.85" y2="306.18" stroke-width="2.18"/>
+<line class="g2" x1="462.62" y1="465.37" x2="462.62" y2="426.67" stroke-width="2.18"/>
+<line class="g1" x1="575.62" y1="502.78" x2="575.62" y2="511.12" stroke-width="2.18"/>
+<line class="g1" x1="575.62" y1="511.12" x2="570.63" y2="516.11" stroke-width="2.18"/>
+<line class="g1" x1="570.63" y1="516.11" x2="549.99" y2="516.11" stroke-width="2.18"/>
+<line class="g2" x1="462.62" y1="426.67" x2="462.62" y2="136.94" stroke-width="2.18"/>
+<line class="g2" x1="462.62" y1="136.94" x2="447.14" y2="121.54" stroke-width="2.18"/>
+<line class="g1" x1="447.14" y1="121.54" x2="444.73" y2="121.54" stroke-width="2.18"/>
+<line class="g1" x1="444.73" y1="121.54" x2="443.7" y2="120.51" stroke-width="2.18"/>
+<line class="g1" x1="443.7" y1="120.51" x2="429.25" y2="120.51" stroke-width="2.18"/>
+<line class="g1" x1="654.4" y1="109.59" x2="678.82" y2="134.01" stroke-width="2.18"/>
+<line class="g1" x1="678.82" y1="134.01" x2="763.88" y2="134.01" stroke-width="2.18"/>
+<line class="g1" x1="763.88" y1="134.01" x2="772.22" y2="142.35" stroke-width="2.18"/>
+<line class="g1" x1="569.34" y1="441.63" x2="569.34" y2="434.07" stroke-width="2.18"/>
+<line class="g1" x1="569.34" y1="434.07" x2="570.12" y2="433.29" stroke-width="2.18"/>
+<line class="g1" x1="570.12" y1="433.29" x2="691.38" y2="433.29" stroke-width="2.18"/>
+<line class="g1" x1="691.38" y1="433.29" x2="719.93" y2="404.74" stroke-width="2.18"/>
+<line class="g1" x1="719.93" y1="404.74" x2="719.93" y2="398.12" stroke-width="2.18"/>
+<line class="g1" x1="719.93" y1="398.12" x2="789.07" y2="328.97" stroke-width="2.18"/>
+<line class="g1" x1="789.07" y1="328.97" x2="789.07" y2="306.18" stroke-width="2.18"/>
+<line class="g1" x1="454.19" y1="557.39" x2="447.91" y2="563.67" stroke-width="2.18"/>
+<line class="g1" x1="447.91" y1="563.67" x2="381.52" y2="563.67" stroke-width="2.18"/>
+<line class="g1" x1="381.52" y1="563.67" x2="370.43" y2="552.49" stroke-width="2.18"/>
+<line class="g1" x1="573.73" y1="164.2" x2="559.02" y2="164.2" stroke-width="2.18"/>
+<line class="g2" x1="730.85" y1="401.39" x2="637.46" y2="307.99" stroke-width="3.5"/>
+<line class="g1" x1="610.19" y1="307.99" x2="637.46" y2="307.99" stroke-width="2.18"/>
+<line class="g1" x1="781.85" y1="262.5" x2="768.18" y2="276.17" stroke-width="2.18"/>
+<line class="g1" x1="768.18" y1="276.17" x2="736.1" y2="276.17" stroke-width="2.18"/>
+<line class="g1" x1="736.1" y1="276.17" x2="734.38" y2="277.89" stroke-width="2.18"/>
+<line class="g1" x1="734.38" y1="277.89" x2="734.38" y2="300.77" stroke-width="2.18"/>
+<line class="g1" x1="734.38" y1="300.77" x2="735.15" y2="301.54" stroke-width="2.18"/>
+<line class="g1" x1="735.15" y1="301.54" x2="745.39" y2="301.54" stroke-width="2.18"/>
+<line class="g1" x1="709.01" y1="516.8" x2="730.85" y2="516.8" stroke-width="2.18"/>
+<line class="g1" x1="630.23" y1="207.89" x2="650.79" y2="228.44" stroke-width="2.18"/>
+<line class="g1" x1="650.79" y1="228.44" x2="650.79" y2="249.94" stroke-width="2.18"/>
+<line class="g1" x1="429.25" y1="164.2" x2="424.09" y2="164.2" stroke-width="2.18"/>
+<line class="g1" x1="424.09" y1="164.2" x2="369.91" y2="110.02" stroke-width="2.18"/>
+<line class="g1" x1="369.91" y1="110.02" x2="369.91" y2="45.86" stroke-width="2.18"/>
+<line class="g1" x1="569.34" y1="476.55" x2="569.34" y2="484.12" stroke-width="2.18"/>
+<line class="g1" x1="569.34" y1="484.12" x2="570.12" y2="484.89" stroke-width="2.18"/>
+<line class="g1" x1="570.12" y1="484.89" x2="661.11" y2="484.89" stroke-width="2.18"/>
+<line class="g1" x1="661.11" y1="484.89" x2="776.17" y2="369.82" stroke-width="2.18"/>
+<line class="g1" x1="776.17" y1="369.82" x2="776.17" y2="354.95" stroke-width="2.18"/>
+<line class="g1" x1="776.17" y1="354.95" x2="793.98" y2="337.14" stroke-width="2.18"/>
+<line class="g1" x1="793.98" y1="337.14" x2="793.98" y2="267.4" stroke-width="2.18"/>
+<line class="g1" x1="793.98" y1="267.4" x2="789.07" y2="262.5" stroke-width="2.18"/>
+<line class="g1" x1="698.09" y1="109.59" x2="719.93" y2="109.59" stroke-width="3.5"/>
+<line class="g2" x1="719.93" y1="109.59" x2="719.93" y2="44.06" stroke-width="3.5"/>
+<line class="g1" x1="654.4" y1="44.06" x2="676.24" y2="44.06" stroke-width="3.5"/>
+<line class="g2" x1="676.24" y1="44.06" x2="698.09" y2="65.9" stroke-width="3.5"/>
+<line class="g2" x1="698.09" y1="65.9" x2="698.09" y2="109.59" stroke-width="3.5"/>
+<line class="g1" x1="719.93" y1="44.06" x2="741.77" y2="44.06" stroke-width="3.5"/>
+<line class="g1" x1="741.77" y1="44.06" x2="756.31" y2="29.52" stroke-width="3.5"/>
+<line class="g1" x1="756.31" y1="29.52" x2="756.31" y2="20.06" stroke-width="3.5"/>
+<line class="g1" x1="346.26" y1="262.5" x2="355.03" y2="262.5" stroke-width="3.87"/>
+<line class="g1" x1="355.03" y1="262.5" x2="356.15" y2="263.61" stroke-width="3.87"/>
+<line class="g1" x1="356.15" y1="263.61" x2="366.81" y2="263.61" stroke-width="3.87"/>
+<line class="g1" x1="366.81" y1="278.92" x2="335.68" y2="278.92" stroke-width="3.87"/>
+<line class="g1" x1="335.68" y1="278.92" x2="329.06" y2="285.46" stroke-width="3.87"/>
+<line class="g1" x1="329.06" y1="285.46" x2="329.06" y2="295.26" stroke-width="3.87"/>
+<line class="g1" x1="756.31" y1="20.06" x2="761.38" y2="14.99" stroke-width="3.5"/>
+<line class="g1" x1="761.38" y1="14.99" x2="797.67" y2="14.99" stroke-width="2.18"/>
+<line class="g1" x1="797.67" y1="14.99" x2="800.0" y2="17.31" stroke-width="2.18"/>
+<line class="g1" x1="800.0" y1="17.31" x2="800.0" y2="20.06" stroke-width="3.5"/>
+<line class="g1" x1="613.03" y1="240.65" x2="613.03" y2="207.89" stroke-width="4.37"/>
+<line class="g1" x1="618.02" y1="142.35" x2="573.73" y2="142.35" stroke-width="3.87"/>
+<line class="g1" x1="618.02" y1="175.12" x2="618.02" y2="142.35" stroke-width="3.87"/>
+<line class="g1" x1="346.26" y1="295.26" x2="359.42" y2="295.26" stroke-width="3.5"/>
+<line class="g1" x1="359.42" y1="295.26" x2="374.04" y2="280.64" stroke-width="3.5"/>
+<line class="g1" x1="374.04" y1="280.64" x2="374.04" y2="278.92" stroke-width="3.5"/>
+<line class="g1" x1="625.24" y1="142.35" x2="625.24" y2="175.12" stroke-width="3.5"/>
+<line class="g1" x1="573.73" y1="120.51" x2="588.18" y2="120.51" stroke-width="3.5"/>
+<line class="g1" x1="588.18" y1="120.51" x2="589.47" y2="121.8" stroke-width="3.5"/>
+<line class="g1" x1="589.47" y1="121.8" x2="625.24" y2="121.8" stroke-width="3.5"/>
+<line class="g1" x1="625.24" y1="142.35" x2="625.24" y2="121.8" stroke-width="3.5"/>
+<line class="g1" x1="632.55" y1="109.59" x2="632.55" y2="119.82" stroke-width="3.5"/>
+<line class="g1" x1="632.55" y1="119.82" x2="630.66" y2="121.8" stroke-width="3.5"/>
+<line class="g1" x1="630.66" y1="121.8" x2="625.24" y2="121.8" stroke-width="3.5"/>
+<line class="g1" x1="366.81" y1="263.61" x2="366.81" y2="278.92" stroke-width="3.87"/>
+<line class="g1" x1="366.81" y1="263.61" x2="489.79" y2="263.61" stroke-width="3.87"/>
+<line class="g1" x1="489.79" y1="263.61" x2="523.68" y2="229.73" stroke-width="3.87"/>
+<line class="g1" x1="523.68" y1="229.73" x2="573.73" y2="229.73" stroke-width="3.87"/>
+<line class="g2" x1="518.52" y1="465.37" x2="518.52" y2="426.67" stroke-width="3.5"/>
+<line class="g1" x1="440.43" y1="487.99" x2="440.43" y2="470.44" stroke-width="3.5"/>
+<line class="g2" x1="671.77" y1="559.54" x2="687.16" y2="544.15" stroke-width="3.5"/>
+<line class="g2" x1="687.16" y1="544.15" x2="687.16" y2="516.8" stroke-width="3.5"/>
+<line class="g1" x1="712.62" y1="559.54" x2="712.62" y2="557.22" stroke-width="2.18"/>
+<line class="g1" x1="712.62" y1="557.22" x2="708.23" y2="552.83" stroke-width="2.18"/>
+<line class="g1" x1="708.23" y1="552.83" x2="678.48" y2="552.83" stroke-width="2.18"/>
+<line class="g1" x1="678.48" y1="552.83" x2="671.77" y2="559.54" stroke-width="2.18"/>
+<line class="g1" x1="514.73" y1="502.78" x2="504.41" y2="513.1" stroke-width="4.37"/>
+<line class="g1" x1="504.41" y1="513.1" x2="472.59" y2="513.1" stroke-width="4.37"/>
+<line class="g1" x1="472.59" y1="513.1" x2="471.05" y2="511.55" stroke-width="4.37"/>
+<line class="g1" x1="471.05" y1="511.55" x2="471.05" y2="502.78" stroke-width="4.37"/>
+<line class="g1" x1="471.05" y1="502.78" x2="471.05" y2="494.01" stroke-width="4.37"/>
+<line class="g1" x1="471.05" y1="494.01" x2="472.59" y2="492.46" stroke-width="4.37"/>
+<line class="g1" x1="472.59" y1="492.46" x2="538.9" y2="492.46" stroke-width="4.37"/>
+<line class="g1" x1="558.42" y1="502.78" x2="549.22" y2="502.78" stroke-width="4.37"/>
+<line class="g1" x1="549.22" y1="502.78" x2="538.9" y2="492.46" stroke-width="4.37"/>
+<line class="g1" x1="709.01" y1="401.39" x2="639.52" y2="331.9" stroke-width="3.5"/>
+<line class="g1" x1="639.52" y1="331.9" x2="589.47" y2="331.9" stroke-width="2.18"/>
+<line class="g1" x1="589.47" y1="331.9" x2="588.69" y2="331.12" stroke-width="3.5"/>
+<line class="g1" x1="588.69" y1="331.12" x2="588.69" y2="307.99" stroke-width="2.18"/>
+<line class="g2" x1="615.1" y1="406.12" x2="615.1" y2="357.7" stroke-width="4.37"/>
+<line class="g2" x1="615.1" y1="357.7" x2="645.71" y2="327.0" stroke-width="4.37"/>
+<line class="g1" x1="645.71" y1="327.0" x2="650.79" y2="322.01" stroke-width="4.37"/>
+<line class="g1" x1="650.79" y1="322.01" x2="650.79" y2="318.74" stroke-width="4.37"/>
+<line class="g1" x1="650.79" y1="318.74" x2="661.88" y2="318.74" stroke-width="3.87"/>
+<line class="g1" x1="661.88" y1="318.74" x2="663.26" y2="317.36" stroke-width="3.87"/>
+<line class="g1" x1="663.26" y1="317.36" x2="663.26" y2="225.34" stroke-width="3.87"/>
+<line class="g1" x1="663.26" y1="225.34" x2="624.56" y2="186.64" stroke-width="3.87"/>
+<line class="g2" x1="796.56" y1="203.16" x2="796.56" y2="246.84" stroke-width="3.5"/>
+<line class="g2" x1="840.24" y1="203.16" x2="840.24" y2="246.84" stroke-width="3.5"/>
+<line class="g1" x1="796.56" y1="246.84" x2="840.24" y2="246.84" stroke-width="3.5"/>
+<line class="g1" x1="796.56" y1="246.84" x2="776.69" y2="246.84" stroke-width="3.5"/>
+<line class="g1" x1="776.69" y1="246.84" x2="756.39" y2="267.14" stroke-width="3.5"/>
+<line class="g1" x1="756.39" y1="267.14" x2="745.39" y2="267.14" stroke-width="3.5"/>
+<line class="g1" x1="763.62" y1="109.59" x2="752.61" y2="120.6" stroke-width="2.18"/>
+<line class="g1" x1="752.61" y1="120.6" x2="730.94" y2="120.6" stroke-width="2.18"/>
+<line class="g1" x1="730.94" y1="120.6" x2="719.93" y2="109.59" stroke-width="2.18"/>
+<line class="g2" x1="654.4" y1="44.06" x2="632.55" y2="65.9" stroke-width="3.5"/>
+<line class="g2" x1="632.55" y1="65.9" x2="632.55" y2="109.59" stroke-width="3.5"/>
+<line class="g1" x1="505.1" y1="557.39" x2="510.18" y2="562.46" stroke-width="3.5"/>
+<line class="g1" x1="510.18" y1="562.46" x2="546.47" y2="562.46" stroke-width="2.18"/>
+<line class="g1" x1="546.47" y1="562.46" x2="548.79" y2="560.14" stroke-width="2.18"/>
+<line class="g1" x1="548.79" y1="560.14" x2="548.79" y2="557.39" stroke-width="3.5"/>
+<line class="g1" x1="548.79" y1="557.39" x2="559.71" y2="568.31" stroke-width="2.18"/>
+<line class="g1" x1="559.71" y1="568.31" x2="663.08" y2="568.31" stroke-width="2.18"/>
+<line class="g1" x1="663.08" y1="568.31" x2="671.77" y2="559.54" stroke-width="2.18"/>
+<line class="g2" x1="665.32" y1="516.8" x2="658.87" y2="523.25" stroke-width="3.5"/>
+<line class="g2" x1="658.87" y1="523.25" x2="658.87" y2="559.54" stroke-width="3.5"/>
+<line class="g1" x1="632.55" y1="44.06" x2="656.55" y2="20.06" stroke-width="3.5"/>
+<line class="g1" x1="656.55" y1="20.06" x2="749.08" y2="20.06" stroke-width="3.5"/>
+<line class="g1" x1="505.1" y1="557.39" x2="505.1" y2="559.8" stroke-width="3.5"/>
+<line class="g1" x1="505.1" y1="559.8" x2="502.44" y2="562.46" stroke-width="3.5"/>
+<line class="g1" x1="502.44" y1="562.46" x2="466.49" y2="562.46" stroke-width="2.18"/>
+<line class="g1" x1="466.49" y1="562.46" x2="462.7" y2="558.68" stroke-width="3.5"/>
+<line class="g1" x1="462.7" y1="558.68" x2="453.85" y2="567.45" stroke-width="2.18"/>
+<line class="g1" x1="453.85" y1="567.45" x2="370.17" y2="567.45" stroke-width="2.18"/>
+<line class="g1" x1="370.17" y1="567.45" x2="359.42" y2="556.7" stroke-width="2.18"/>
+<line class="g1" x1="359.42" y1="556.7" x2="359.42" y2="547.76" stroke-width="2.18"/>
+<line class="g1" x1="359.42" y1="547.76" x2="364.75" y2="542.34" stroke-width="2.18"/>
+<line class="g1" x1="364.75" y1="542.34" x2="382.12" y2="542.34" stroke-width="2.18"/>
+<line class="g1" x1="382.12" y1="542.34" x2="392.27" y2="552.49" stroke-width="3.5"/>
+<line class="g1" x1="462.7" y1="558.68" x2="461.41" y2="557.39" stroke-width="3.5"/>
+<line class="g2" x1="138.74" y1="338.95" x2="138.74" y2="381.43" stroke-width="3.5"/>
+<line class="g2" x1="138.74" y1="381.43" x2="135.82" y2="384.36" stroke-width="3.5"/>
+<line class="g1" x1="135.82" y1="384.36" x2="299.22" y2="384.36" stroke-width="3.5"/>
+<line class="g1" x1="665.32" y1="516.8" x2="792.77" y2="389.35" stroke-width="3.5"/>
+<line class="g1" x1="792.77" y1="389.35" x2="792.77" y2="360.79" stroke-width="3.5"/>
+<line class="g2" x1="796.56" y1="203.16" x2="763.62" y2="170.22" stroke-width="3.5"/>
+<line class="g2" x1="763.62" y1="170.22" x2="763.62" y2="109.59" stroke-width="3.5"/>
+<line class="g1" x1="745.39" y1="318.74" x2="734.38" y2="318.74" stroke-width="3.5"/>
+<line class="g1" x1="734.38" y1="318.74" x2="731.28" y2="315.64" stroke-width="3.5"/>
+<line class="g1" x1="731.28" y1="315.64" x2="731.28" y2="270.24" stroke-width="2.18"/>
+<line class="g1" x1="731.28" y1="270.24" x2="734.38" y2="267.14" stroke-width="3.5"/>
+<line class="g1" x1="734.38" y1="267.14" x2="745.39" y2="267.14" stroke-width="3.5"/>
+<line class="g1" x1="518.52" y1="465.37" x2="507.17" y2="454.02" stroke-width="3.5"/>
+<line class="g1" x1="507.17" y1="454.02" x2="456.86" y2="454.02" stroke-width="2.18"/>
+<line class="g1" x1="456.86" y1="454.02" x2="440.43" y2="470.44" stroke-width="2.18"/>
+<line class="g1" x1="368.1" y1="426.33" x2="396.31" y2="426.33" stroke-width="3.5"/>
+<line class="g1" x1="396.31" y1="426.33" x2="440.43" y2="470.44" stroke-width="3.5"/>
+<line class="g1" x1="800.0" y1="360.79" x2="801.2" y2="359.59" stroke-width="2.18"/>
+<line class="g1" x1="801.2" y1="359.59" x2="804.81" y2="359.59" stroke-width="2.18"/>
+<line class="g2" x1="344.11" y1="487.99" x2="344.11" y2="504.76" stroke-width="3.5"/>
+<line class="g2" x1="344.11" y1="504.76" x2="391.84" y2="552.49" stroke-width="3.5"/>
+<line class="g2" x1="391.84" y1="552.49" x2="392.27" y2="552.49" stroke-width="3.5"/>
+<line class="g2" x1="804.81" y1="359.59" x2="687.16" y2="477.32" stroke-width="4.37"/>
+<line class="g2" x1="687.16" y1="477.32" x2="687.16" y2="516.8" stroke-width="3.5"/>
+<line class="g1" x1="344.11" y1="487.99" x2="440.43" y2="487.99" stroke-width="3.5"/>
+<line class="g1" x1="368.1" y1="371.72" x2="355.46" y2="384.36" stroke-width="3.5"/>
+<line class="g1" x1="355.46" y1="384.36" x2="368.1" y2="397.09" stroke-width="3.5"/>
+<line class="g1" x1="368.1" y1="397.09" x2="368.1" y2="426.33" stroke-width="3.5"/>
+<line class="g1" x1="355.46" y1="384.36" x2="299.22" y2="384.36" stroke-width="3.5"/>
+<line class="g2" x1="64.61" y1="372.06" x2="64.61" y2="362.34" stroke-width="3.5"/>
+<line class="g2" x1="64.61" y1="362.34" x2="88.0" y2="338.95" stroke-width="3.5"/>
+<line class="g2" x1="88.0" y1="338.95" x2="125.84" y2="338.95" stroke-width="3.5"/>
+<line class="g2" x1="125.84" y1="338.95" x2="135.13" y2="329.66" stroke-width="3.5"/>
+<line class="g2" x1="135.13" y1="329.66" x2="143.3" y2="329.66" stroke-width="3.5"/>
+<line class="g2" x1="143.3" y1="329.66" x2="299.22" y2="485.58" stroke-width="3.5"/>
+<line class="g2" x1="299.22" y1="485.58" x2="299.22" y2="490.14" stroke-width="3.5"/>
+<line class="g2" x1="299.22" y1="384.36" x2="252.78" y2="338.0" stroke-width="3.5"/>
+<line class="g2" x1="252.78" y1="338.0" x2="252.78" y2="258.71" stroke-width="3.5"/>
+<line class="g1" x1="632.55" y1="44.06" x2="623.27" y2="44.06" stroke-width="3.5"/>
+<line class="g1" x1="623.27" y1="44.06" x2="621.72" y2="45.6" stroke-width="3.5"/>
+<line class="g1" x1="621.72" y1="45.6" x2="621.72" y2="76.65" stroke-width="3.5"/>
+<line class="g1" x1="605.98" y1="82.84" x2="590.16" y2="98.67" stroke-width="3.5"/>
+<line class="g1" x1="590.16" y1="98.67" x2="573.73" y2="98.67" stroke-width="3.5"/>
+<line class="g1" x1="792.77" y1="20.06" x2="792.77" y2="76.65" stroke-width="3.5"/>
+<line class="g1" x1="792.77" y1="76.65" x2="830.01" y2="113.89" stroke-width="2.18"/>
+<line class="g1" x1="830.01" y1="113.89" x2="830.01" y2="123.61" stroke-width="2.18"/>
+<line class="g1" x1="605.98" y1="82.84" x2="621.72" y2="82.84" stroke-width="3.5"/>
+<line class="g1" x1="621.72" y1="76.65" x2="792.77" y2="76.65" stroke-width="3.5"/>
+<line class="g1" x1="621.72" y1="76.65" x2="621.72" y2="82.84" stroke-width="3.5"/>
+<line class="g1" x1="573.73" y1="142.35" x2="525.14" y2="142.35" stroke-width="4.37"/>
+<line class="g1" x1="525.14" y1="142.35" x2="402.76" y2="19.98" stroke-width="4.37"/>
+<line class="g1" x1="402.76" y1="19.98" x2="328.46" y2="19.98" stroke-width="4.37"/>
+<line class="g1" x1="328.46" y1="19.98" x2="326.91" y2="21.52" stroke-width="4.37"/>
+<line class="g1" x1="326.91" y1="21.52" x2="326.91" y2="45.86" stroke-width="4.37"/>
+<line class="g1" x1="650.79" y1="284.34" x2="639.78" y2="284.34" stroke-width="3.5"/>
+<line class="g1" x1="639.78" y1="284.34" x2="634.27" y2="278.92" stroke-width="3.5"/>
+<line class="g1" x1="634.27" y1="278.92" x2="374.04" y2="278.92" stroke-width="3.5"/>
+<line class="g1" x1="368.1" y1="371.72" x2="346.26" y2="349.87" stroke-width="3.5"/>
+<line class="g1" x1="346.26" y1="349.87" x2="346.26" y2="295.26" stroke-width="3.5"/>
+<line class="g2" x1="830.01" y1="123.61" x2="830.01" y2="191.55" stroke-width="2.18"/>
+<line class="g2" x1="830.01" y1="191.55" x2="804.9" y2="216.74" stroke-width="3.5"/>
+<line class="g2" x1="804.9" y1="216.74" x2="804.9" y2="233.26" stroke-width="2.18"/>
+<line class="g2" x1="804.9" y1="233.26" x2="810.83" y2="239.28" stroke-width="3.5"/>
+<line class="g2" x1="810.83" y1="239.28" x2="810.83" y2="338.69" stroke-width="2.18"/>
+<line class="g2" x1="810.83" y1="338.69" x2="793.72" y2="355.81" stroke-width="2.18"/>
+<line class="g1" x1="793.72" y1="355.81" x2="792.77" y2="356.75" stroke-width="2.18"/>
+<line class="g1" x1="792.77" y1="356.75" x2="792.77" y2="360.79" stroke-width="2.18"/>
+<line class="g1" x1="329.06" y1="262.5" x2="329.06" y2="238.76" stroke-width="3.5"/>
+<line class="g1" x1="329.06" y1="238.76" x2="252.78" y2="162.48" stroke-width="3.5"/>
+<line class="g2" x1="252.78" y1="162.48" x2="175.55" y2="162.48" stroke-width="3.5"/>
+<line class="g2" x1="175.55" y1="162.48" x2="53.69" y2="284.34" stroke-width="3.5"/>
+<line class="g1" x1="350.9" y1="371.72" x2="340.76" y2="361.57" stroke-width="3.5"/>
+<line class="g1" x1="340.76" y1="361.57" x2="148.55" y2="361.57" stroke-width="4.37"/>
+<line class="g1" x1="148.55" y1="361.57" x2="125.84" y2="338.95" stroke-width="3.5"/>
+<line class="g1" x1="252.78" y1="135.22" x2="240.82" y2="147.17" stroke-width="3.5"/>
+<line class="g1" x1="240.82" y1="147.17" x2="240.82" y2="194.38" stroke-width="3.5"/>
+<line class="g1" x1="240.82" y1="194.38" x2="265.08" y2="218.64" stroke-width="3.5"/>
+<line class="g1" x1="265.08" y1="218.64" x2="265.08" y2="235.66" stroke-width="3.5"/>
+<line class="g1" x1="265.08" y1="235.66" x2="255.7" y2="245.04" stroke-width="3.5"/>
+<line class="g1" x1="255.7" y1="245.04" x2="167.72" y2="245.04" stroke-width="3.5"/>
+<line class="g1" x1="167.72" y1="245.04" x2="139.86" y2="272.9" stroke-width="3.5"/>
+<line class="g1" x1="139.86" y1="272.9" x2="139.86" y2="284.25" stroke-width="3.5"/>
+<line class="g1" x1="658.87" y1="559.54" x2="669.53" y2="548.96" stroke-width="3.5"/>
+<line class="g1" x1="669.53" y1="548.96" x2="711.67" y2="548.96" stroke-width="2.18"/>
+<line class="g1" x1="711.67" y1="548.96" x2="719.16" y2="556.44" stroke-width="2.18"/>
+<line class="g1" x1="719.16" y1="556.44" x2="719.16" y2="562.98" stroke-width="2.18"/>
+<line class="g1" x1="719.16" y1="562.98" x2="716.75" y2="565.47" stroke-width="2.18"/>
+<line class="g1" x1="716.75" y1="565.47" x2="709.09" y2="565.47" stroke-width="2.18"/>
+<line class="g1" x1="709.09" y1="565.47" x2="705.4" y2="561.78" stroke-width="2.18"/>
+<line class="g1" x1="705.4" y1="561.78" x2="693.79" y2="573.39" stroke-width="3.5"/>
+<line class="g1" x1="693.79" y1="573.39" x2="219.07" y2="573.39" stroke-width="4.37"/>
+<line class="g1" x1="219.07" y1="573.39" x2="135.82" y2="490.14" stroke-width="3.5"/>
+<line class="g1" x1="705.4" y1="561.78" x2="705.4" y2="559.54" stroke-width="3.5"/>
+<line class="g1" x1="350.9" y1="426.33" x2="199.63" y2="426.33" stroke-width="3.5"/>
+<line class="g1" x1="199.63" y1="426.33" x2="135.82" y2="490.14" stroke-width="3.5"/>
+<line class="g1" x1="538.9" y1="492.46" x2="538.9" y2="456.25" stroke-width="4.37"/>
+<line class="g1" x1="538.9" y1="456.25" x2="588.95" y2="406.12" stroke-width="4.37"/>
+<line class="g1" x1="588.95" y1="406.12" x2="615.1" y2="406.12" stroke-width="4.37"/>
+<line class="g1" x1="630.23" y1="248.99" x2="606.32" y2="248.99" stroke-width="2.18"/>
+<line class="g1" x1="606.32" y1="248.99" x2="598.33" y2="241.0" stroke-width="2.18"/>
+<line class="g1" x1="598.33" y1="241.0" x2="598.33" y2="230.25" stroke-width="2.18"/>
+<line class="g1" x1="598.33" y1="230.25" x2="587.58" y2="219.58" stroke-width="2.18"/>
+<line class="g1" x1="587.58" y1="219.58" x2="515.08" y2="219.58" stroke-width="2.18"/>
+<line class="g1" x1="515.08" y1="219.58" x2="481.54" y2="186.04" stroke-width="2.18"/>
+<line class="g1" x1="481.54" y1="186.04" x2="429.25" y2="186.04" stroke-width="2.18"/>
+<line class="g1" x1="541.57" y1="557.39" x2="541.57" y2="524.54" stroke-width="2.18"/>
+<line class="g1" x1="541.57" y1="524.54" x2="549.99" y2="516.11" stroke-width="2.18"/>
+<line class="g2" x1="549.99" y1="516.11" x2="546.55" y2="516.11" stroke-width="2.18"/>
+<line class="g2" x1="546.55" y1="516.11" x2="495.73" y2="465.37" stroke-width="2.18"/>
+<line class="g1" x1="462.62" y1="465.37" x2="495.73" y2="465.37" stroke-width="2.18"/>
+<line class="g2" x1="487.13" y1="493.92" x2="490.57" y2="490.4" stroke-width="2.18"/>
+<line class="g2" x1="490.57" y1="490.4" x2="490.57" y2="232.65" stroke-width="2.18"/>
+<line class="g2" x1="490.57" y1="232.65" x2="559.02" y2="164.2" stroke-width="2.18"/>
+<line class="g1" x1="488.25" y1="502.78" x2="495.99" y2="502.78" stroke-width="2.18"/>
+<line class="g2" x1="487.13" y1="493.92" x2="495.99" y2="502.78" stroke-width="2.18"/>
+<line class="g2" x1="370.43" y1="552.49" x2="381.26" y2="563.32" stroke-width="2.18"/>
+<line class="g2" x1="381.26" y1="563.32" x2="417.64" y2="563.32" stroke-width="2.18"/>
+<line class="g2" x1="417.64" y1="563.32" x2="487.13" y2="493.92" stroke-width="2.18"/>
+<line class="g1" x1="755.02" y1="142.35" x2="731.28" y2="166.09" stroke-width="2.18"/>
+<line class="g1" x1="731.28" y1="166.09" x2="631.87" y2="166.09" stroke-width="2.18"/>
+<line class="g2" x1="631.87" y1="166.09" x2="631.87" y2="170.39" stroke-width="2.18"/>
+<line class="g2" x1="631.87" y1="170.39" x2="614.41" y2="187.85" stroke-width="2.18"/>
+<line class="g1" x1="614.41" y1="187.85" x2="589.98" y2="187.85" stroke-width="2.18"/>
+<line class="g1" x1="589.98" y1="187.85" x2="588.18" y2="186.04" stroke-width="2.18"/>
+<line class="g1" x1="588.18" y1="186.04" x2="573.73" y2="186.04" stroke-width="2.18"/>
+<line class="g1" x1="709.01" y1="516.8" x2="699.29" y2="526.52" stroke-width="2.18"/>
+<line class="g1" x1="699.29" y1="526.52" x2="628.77" y2="526.52" stroke-width="2.18"/>
+<line class="g1" x1="628.77" y1="526.52" x2="590.59" y2="488.25" stroke-width="2.18"/>
+<line class="g1" x1="590.59" y1="488.25" x2="566.68" y2="488.25" stroke-width="2.18"/>
+<line class="g1" x1="566.68" y1="488.25" x2="562.03" y2="483.6" stroke-width="2.18"/>
+<line class="g1" x1="562.03" y1="483.6" x2="562.03" y2="468.47" stroke-width="2.18"/>
+<line class="g1" x1="562.03" y1="468.47" x2="562.29" y2="468.21" stroke-width="2.18"/>
+<line class="g1" x1="562.29" y1="468.21" x2="586.54" y2="468.21" stroke-width="2.18"/>
+<line class="g1" x1="586.54" y1="441.63" x2="586.54" y2="468.21" stroke-width="2.18"/>
+<line class="g1" x1="586.54" y1="468.21" x2="586.54" y2="476.55" stroke-width="2.18"/>
+<line class="g2" x1="840.24" y1="246.84" x2="840.24" y2="324.24" stroke-width="3.5"/>
+<line class="g2" x1="840.24" y1="324.24" x2="804.81" y2="359.59" stroke-width="2.18"/>
+<line class="g1" x1="305.41" y1="45.86" x2="297.07" y2="45.86" stroke-width="2.18"/>
+<line class="g2" x1="252.78" y1="258.71" x2="297.07" y2="214.51" stroke-width="3.5"/>
+<line class="g2" x1="297.07" y1="214.51" x2="297.07" y2="45.86" stroke-width="4.37"/>
+<line class="g1" x1="613.03" y1="207.89" x2="613.03" y2="198.08" stroke-width="3.87"/>
+<line class="g1" x1="613.03" y1="198.08" x2="624.56" y2="186.64" stroke-width="3.87"/>
+<line class="g1" x1="618.02" y1="175.12" x2="618.02" y2="180.11" stroke-width="3.87"/>
+<line class="g1" x1="618.02" y1="180.11" x2="624.56" y2="186.64" stroke-width="3.87"/>
+<line class="g1" x1="429.25" y1="164.2" x2="443.7" y2="164.2" stroke-width="2.18"/>
+<line class="g1" x1="443.7" y1="164.2" x2="453.93" y2="174.35" stroke-width="2.18"/>
+<line class="g1" x1="453.93" y1="174.35" x2="595.66" y2="174.35" stroke-width="2.18"/>
+<line class="g1" x1="630.23" y1="207.89" x2="630.23" y2="215.45" stroke-width="2.18"/>
+<line class="g1" x1="630.23" y1="215.45" x2="629.46" y2="216.23" stroke-width="2.18"/>
+<line class="g1" x1="629.46" y1="216.23" x2="622.66" y2="216.23" stroke-width="2.18"/>
+<line class="g2" x1="595.66" y1="174.35" x2="595.66" y2="189.22" stroke-width="2.18"/>
+<line class="g2" x1="595.66" y1="189.22" x2="622.66" y2="216.23" stroke-width="2.18"/>
+<circle class="via" cx="830.01" cy="123.61" r="2.4"/>
+<circle class="via" cx="444.04" cy="98.32" r="2.4"/>
+<circle class="via" cx="447.14" cy="121.54" r="2.4"/>
+<circle class="via" cx="559.02" cy="164.2" r="2.4"/>
+<circle class="via" cx="637.46" cy="307.99" r="2.4"/>
+<circle class="via" cx="615.1" cy="406.12" r="2.4"/>
+<circle class="via" cx="645.71" cy="327.0" r="2.4"/>
+<circle class="via" cx="804.81" cy="359.59" r="2.4"/>
+<circle class="via" cx="793.72" cy="355.81" r="2.4"/>
+<circle class="via" cx="495.73" cy="465.37" r="2.4"/>
+<circle class="via" cx="549.99" cy="516.11" r="2.4"/>
+<circle class="via" cx="495.99" cy="502.78" r="2.4"/>
+<circle class="via" cx="631.87" cy="166.09" r="2.4"/>
+<circle class="via" cx="614.41" cy="187.85" r="2.4"/>
+<circle class="via" cx="297.07" cy="45.86" r="2.4"/>
+<circle class="via" cx="622.66" cy="216.23" r="2.4"/>
+<circle class="via" cx="595.66" cy="174.35" r="2.4"/>
+<rect class="pad" x="787.2" y="260.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="780.0" y="260.6" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="785.46" y="256.5" text-anchor="middle">C1</text>
+<rect class="pad" x="787.2" y="304.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="780.0" y="304.3" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="785.46" y="300.2" text-anchor="middle">C2</text>
+<rect class="pad" x="623.3" y="140.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="616.1" y="140.4" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="621.63" y="136.3" text-anchor="middle">C3</text>
+<rect class="pad" x="623.3" y="173.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="616.1" y="173.2" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="621.63" y="169.1" text-anchor="middle">C4</text>
+<rect class="pad" x="798.1" y="358.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="790.9" y="358.9" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="796.38" y="354.8" text-anchor="middle">C5</text>
+<rect class="pad" x="366.2" y="369.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="349.0" y="369.8" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="359.5" y="365.7" text-anchor="middle">C6</text>
+<rect class="pad" x="710.7" y="557.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="703.5" y="557.6" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="709.01" y="553.5" text-anchor="middle">C8</text>
+<rect class="pad" x="73.6" y="282.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="51.8" y="282.4" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="64.61" y="278.3" text-anchor="middle">J1</text>
+<rect class="pad" x="427.4" y="96.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="118.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="140.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="162.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="184.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="206.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="227.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="427.4" y="249.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="249.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="227.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="206.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="184.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="162.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="140.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="118.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="571.8" y="96.8" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="501.49" y="169.1" text-anchor="middle">U1</text>
+<rect class="pad" x="743.5" y="248.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="743.5" y="265.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="743.5" y="282.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="743.5" y="299.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="743.5" y="316.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="648.9" y="316.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="648.9" y="299.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="648.9" y="282.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="648.9" y="265.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="648.9" y="248.0" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="698.09" y="278.3" text-anchor="middle">U2</text>
+<rect class="pad" x="303.5" y="44.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="325.0" y="44.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="346.5" y="44.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="368.0" y="44.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="278.6" y="105.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="393.0" y="105.9" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="337.66" y="70.8" text-anchor="middle">U4</text>
+<rect class="pad" x="297.3" y="488.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="297.3" y="382.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="133.9" y="382.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="133.9" y="488.2" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="217.52" y="431.2" text-anchor="middle">U6</text>
+<rect class="pad" x="250.9" y="133.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="250.9" y="160.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="250.9" y="229.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="250.9" y="256.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="49.3" y="133.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="49.3" y="256.8" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="151.99" y="191.0" text-anchor="middle">U5</text>
+<rect class="pad" x="459.5" y="555.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="452.3" y="555.5" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="457.8" y="551.4" text-anchor="middle">C18</text>
+<rect class="pad" x="503.2" y="555.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="496.0" y="555.5" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="501.49" y="551.4" text-anchor="middle">C19</text>
+<rect class="pad" x="546.9" y="555.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="539.7" y="555.5" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="545.18" y="551.4" text-anchor="middle">C20</text>
+<rect class="pad" x="372.1" y="276.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="364.9" y="276.9" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="370.43" y="272.8" text-anchor="middle">C21</text>
+<rect class="pad" x="669.9" y="557.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="657.0" y="557.6" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="665.32" y="553.5" text-anchor="middle">C22</text>
+<rect class="pad" x="754.4" y="18.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="747.2" y="18.2" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="752.7" y="14.1" text-anchor="middle">C23</text>
+<rect class="pad" x="798.1" y="18.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="790.9" y="18.2" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="796.38" y="14.1" text-anchor="middle">C24</text>
+<rect class="pad" x="795.3" y="93.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="795.3" y="121.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="837.4" y="121.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="837.4" y="93.5" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="818.23" y="103.6" text-anchor="middle">D2</text>
+<rect class="pad" x="770.3" y="140.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="753.1" y="140.4" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="763.62" y="136.3" text-anchor="middle">R3</text>
+<rect class="pad" x="344.4" y="260.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="327.2" y="260.6" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="337.66" y="256.5" text-anchor="middle">R7</text>
+<rect class="pad" x="344.4" y="293.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="327.2" y="293.4" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="337.66" y="289.3" text-anchor="middle">R8</text>
+<rect class="pad" x="630.6" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="652.5" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="674.3" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="696.2" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="718.0" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="739.9" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="761.7" y="107.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="630.6" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="652.5" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="674.3" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="696.2" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="718.0" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="739.9" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="761.7" y="42.2" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="698.09" y="70.8" text-anchor="middle">U7</text>
+<rect class="pad" x="543.8" y="306.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="565.3" y="306.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="586.8" y="306.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="608.3" y="306.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="518.9" y="368.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="633.2" y="368.0" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="577.94" y="332.9" text-anchor="middle">J2</text>
+<rect class="pad" x="486.4" y="500.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="469.2" y="500.9" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="479.65" y="496.8" text-anchor="middle">R4</text>
+<rect class="pad" x="530.0" y="500.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="512.8" y="500.9" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="523.33" y="496.8" text-anchor="middle">R5</text>
+<rect class="pad" x="573.7" y="500.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="556.5" y="500.9" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="567.02" y="496.8" text-anchor="middle">R6</text>
+<rect class="pad" x="663.4" y="514.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="685.3" y="514.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="707.1" y="514.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="729.0" y="514.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="663.4" y="399.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="685.3" y="399.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="707.1" y="399.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="729.0" y="399.5" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="698.09" y="453.1" text-anchor="middle">U3</text>
+<rect class="pad" x="366.2" y="424.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="349.0" y="424.4" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="359.5" y="420.3" text-anchor="middle">C7</text>
+<rect class="pad" x="628.3" y="206.0" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="611.1" y="206.0" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="621.63" y="201.9" text-anchor="middle">R1</text>
+<rect class="pad" x="628.3" y="238.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="611.1" y="238.8" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="621.63" y="234.7" text-anchor="middle">R2</text>
+<rect class="pad" x="138.0" y="282.4" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="96.7" y="282.5" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="119.22" y="278.3" text-anchor="middle">D1</text>
+<rect class="pad" x="368.5" y="550.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="390.4" y="550.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="412.2" y="550.6" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="342.2" y="486.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="438.5" y="486.1" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="392.27" y="514.2" text-anchor="middle">SW2</text>
+<rect class="pad" x="460.7" y="463.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="516.6" y="463.5" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="516.6" y="424.8" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="460.7" y="424.8" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="490.57" y="440.0" text-anchor="middle">SW3</text>
+<rect class="pad" x="584.6" y="474.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="567.4" y="474.7" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="577.94" y="470.6" text-anchor="middle">R9</text>
+<rect class="pad" x="584.6" y="439.7" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="567.4" y="439.7" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="577.94" y="435.6" text-anchor="middle">R10</text>
+<rect class="pad" x="136.8" y="337.1" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="123.9" y="337.1" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="132.29" y="332.9" text-anchor="middle">C25</text>
+<rect class="pad" x="62.7" y="413.2" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="62.7" y="370.2" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="64.61" y="387.6" text-anchor="middle">SW1</text>
+<rect class="pad" x="794.7" y="244.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="794.7" y="201.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="838.3" y="201.3" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="838.3" y="244.9" width="3.8" height="3.8" rx="0.7"/>
+<rect class="pad" x="816.5" y="223.1" width="3.8" height="3.8" rx="0.7"/>
+<text class="lbl" x="818.4" y="219.0" text-anchor="middle">J3</text>
+<text class="dim" x="10" y="7">顶层 L1（红）／底层 L2（蓝）／ANT（橙）　板宽 100 × 70 mm，线宽按实际 mil 绘制</text>
+</svg>
+  <figcaption>红色 = 顶层铜（L1），蓝色 = 底层铜（L2），橙色 = ANT 天线馈线，深色方块 = 焊盘，白圈 = 过孔，浅灰网格 = 10 mm。<b>线宽按实际 mil 绘制</b>——电源主干 20 mil、功放输出 16 mil、信号 10 mil，可以直接看出粗细层级。位号标注在各器件中心正上方。</figcaption>
+</figure>
+
+<h2>三、本轮实际改动（6 项，每项改完都复验过）</h2>
+<table>
+  <tr><th style="width:40px">#</th><th style="width:250px">原问题</th><th>怎么改的</th><th style="width:150px">现在的状态</th></tr>
+  <tr>
+    <td class="n">1</td>
+    <td><b>D2（WS2812B）电源接反</b><br>VDD→GND、VSS→+5V、DOUT 接数据、DIN 悬空</td>
+    <td>原理图符号旋转 180°，PCB 同步旋转并逐脚改焊盘网络</td>
+    <td><span class="tag ok">已修</span><br>1=+5V　3=GND<br>4=RGB_DIN　2=DOUT 悬空</td>
+  </tr>
+  <tr>
+    <td class="n">2</td>
+    <td><b>TP4056 把 B- 与 OUT- 短接</b><br>等于把 DW01 保护回路整段旁路，电池失去过放/过流保护</td>
+    <td>拆出独立网络 <code>BAT_NEG</code> = J1.2 + U5.3；<code>GND</code> 只保留 U5.4（OUT-）</td>
+    <td><span class="tag ok">已修</span><br>保护回路恢复</td>
+  </tr>
+  <tr>
+    <td class="n">3</td>
+    <td><b>R11(1Ω) + C25(100µF) 是死胡同</b><br>串在 VSYS 后面又没有第二个负载，白掉一个 1Ω 电阻</td>
+    <td>删 R11，C25.1 改接 VSYS</td>
+    <td><span class="tag ok">已修</span><br>VSYS = C6.1 / U6.1 / SW1.2 / C25.1</td>
+  </tr>
+  <tr>
+    <td class="n">4</td>
+    <td><b>天线馈线斜穿数字区</b><br>原走线长且跨层，FM 灵敏度会被数字噪声吃掉</td>
+    <td>J3 移到板边 (94,45)；ANT 改为「向东 → 向北 → 从 1/2 号焊盘中间缺口平推进内芯」，<b>实测总长 11.39 mm</b>（448 mil），全程 L1 不换层</td>
+    <td><span class="tag ok">已修</span><br>ANT = U2.10 ↔ J3.5</td>
+  </tr>
+  <tr>
+    <td class="n">5</td>
+    <td><b>馈线切穿 GND 拐角</b><br>3 处间距违规（0.40~0.60 mm 实测间距不足）</td>
+    <td>删掉挡路的两段 GND 支线；另补一条 x=78.92 的竖线，把右上角地网单独接回 y=38.1 主干</td>
+    <td><span class="tag ok">已修</span><br>GND 单块，DRC 0</td>
+  </tr>
+  <tr>
+    <td class="n">6</td>
+    <td><b>SMA 压住安装孔</b><br>3 号屏蔽脚与 (96.44,52.73) 的定位孔重叠</td>
+    <td>J3 上移 3 mm，3 号脚离孔 5.19 mm；顺带清掉 3 个失效过孔</td>
+    <td><span class="tag ok">已修</span><br>无重叠</td>
+  </tr>
+</table>
+
+<h2>四、待处理项（前面两条是更正说明）</h2>
+
+<div class="card" style="border-left:4px solid #0f7b6c">
+  <h3><span class="tag ok">已撤销</span> 充电通路 —— <b>能充电，是初版判错了</b></h3>
+  <p>U5 的符号名是 <code>TP4056充电源模块板(TYPE-C)</code>，脚名逐个读出来是：
+  <b>1=OUT+、2=B+、3=B-、4=OUT-、5=IN+、6=IN-</b>。也就是说这颗模块<b>自带 Type-C 座</b>，
+  5V 是从模块自己的 USB-C 口进去的，<b>根本不需要走 PCB 的焊盘</b>。</p>
+  <p>所以 5、6 脚（IN+/IN-）悬空是<b>完全正确的</b>——它们是给「不想插 Type-C、想从板上灌 5V」的备用焊盘。
+  初版看到「5、6 脚 NC + 全板没有 VBUS 网络」就下了「充不了电」的结论，是把备用焊盘当成了唯一入口，是我判断错了。</p>
+  <p><b>实际充电路径</b>：USB-C 线 → 模块自带座 → TP4056 → B+/B-（= J1.1 VBAT / J1.2 BAT_NEG）→ 电池。
+  这条链完全在模块内部闭合，<b>PCB 上不需要任何额外连接</b>。</p>
+  <p><b>需要你现场确认一点</b>：模块的 Type-C 座朝向板的左边（IN+/IN- 焊盘在 x≈4.8，模块右排焊盘在 x≈28.2），
+  座口离板左边框约 4 mm，中间是空的，理论上可以直接插线。<b>装壳/装电池后别把这个口堵住</b>就行。</p>
+</div>
+
+<div class="card" style="border-left:4px solid #0f7b6c">
+  <h3><span class="tag ok">已撤销</span> U6 封装不符 —— <b>封装是对的，不用重画</b></h3>
+  <p>你确认实物就是 SX1308，那 <code>MODULE_SX1308_23.0x16.3</code> 这个封装<b>与实物一致</b>，
+  4 个焊盘的接法也是对的：<b>1=VSYS(IN+)、2/3=GND、4=+5V(OUT+)</b>。初版按 MT3608（30×17）判断，作废。</p>
+  <p><b>唯一残留</b>：U6 的原理图符号还有 <b>6 个脚</b>（逐脚读过 1~6 都在，其中 5、6 已标 No-Connect），
+  而封装只有 4 个焊盘 —— 这就是原理图 DRC 里那条 <code>PIN2PAD</code> error。</p>
+  <p><b>影响：零。</b>网表里 U6 只出现 1~4 脚，PCB 上 4 个焊盘也全部正确对应，没有任何网络丢失。
+  它只是让原理图 DRC 的返回值停在 <code>false</code>。<b>要清的话</b>：把符号里的 5、6 脚删掉（改库符号，1 分钟）。</p>
+</div>
+
+<div class="card" style="border-left:4px solid #b3261e">
+  <h3><span class="tag bad">P0</span> U6 的 3、4 脚谁是 VOUT+ —— 两边的说法直接对撞，上电前必须实测</h3>
+  <p>这是本轮复核新发现的<b>唯一可能烧模块</b>的问题，比封装尺寸重要得多：</p>
+  <table style="margin:10px 0">
+    <tr><th style="width:150px">来源</th><th>说法</th></tr>
+    <tr><td><b>工程板上的实际接法</b></td><td class="mono">1 = VSYS（输入+）　2 = GND　<b>3 = GND</b>　<b>4 = +5V（输出+）</b></td></tr>
+    <tr><td><b>交接材料里的脚位表</b></td><td class="mono">1 = VIN+　2 = VIN−　<b>3 = VOUT+</b>　<b>4 = VOUT−</b></td></tr>
+  </table>
+  <p><b>如果交接材料为准</b>：pad3 是 VOUT+，而板上把它接成了 GND —— <b>升压输出被直接短路</b>，
+  上电瞬间模块限流、发烫，重则烧掉。这不是"接反"，是"输出对地短路"。</p>
+  <p><b>如果板上为准</b>：pad2 / pad3 都是地（一个输入地、一个输出地），接法正确。</p>
+  <p><b>一分钟判定（不用上电）：</b></p>
+  <ul>
+    <li><b>测法 A（推荐）</b>：模块裸着，万用表蜂鸣档量 <b>pad2 ↔ pad3</b>。
+    <b>响（≈0 Ω）</b> → 两个都是地 → 板上接法对，材料里的表错了；
+    <b>不响</b> → pad3 不是地 → 必须把 pad3 / pad4 的网络对调，<b>这个我 1 分钟能改完</b>。</li>
+    <li><b>测法 B</b>：稳压电源 3.7 V 接 pad1(+) / pad2(−)，量 pad3、pad4 对 pad2 的电压，
+    哪个是 +5 V（电位器设定值）哪个就是 VOUT+。</li>
+  </ul>
+  <p>顺带说明：U6 的封装几何是 4 个角焊盘 —— 右边一对（pad1 上 / pad2 下）、左边一对（pad4 上 / pad3 下），
+  而 pad2、pad3 都落在下边。所以"下边是公共地、上边是输入+/输出+"这个布局本身是自洽的，
+  <b>更可能错的是那份脚位表</b>；但这必须量，不能靠推断。</p>
+</div>
+
+<div class="card">
+  <h3><span class="tag warn">P1</span> D1（SS34）串在电池主供电路径上</h3>
+  <p>D1 现在是 <code>VBAT_PROT → D_SW</code>，也就是<b>全系统电流都要过这颗肖特基</b>。
+  3.7 V 电池上压降 0.3~0.5 V，等于白扔 10% 的能量，VSYS 只有 3.3 V 左右。</p>
+  <p>如果原意是「外部 5V 与电池做 OR」，那位置放错了 —— OR 二极管该在 VBUS 侧，而不是电池主路上。
+  <b>建议</b>：在主供电路径上直接短接 D1（保护已经在 U5 里了），这颗 SS34 留给将来的 USB 输入做 OR。这一项我可以直接改，风险低。</p>
+</div>
+
+<div class="card">
+  <h3><span class="tag warn">P1</span> U4（OLED 座）用的是 XH-2.5 连接器封装</h3>
+  <p>U4 的封装是 <code>CONN-SMD_4P-P2.50_DEALON_XH-4PWB</code> —— 和 J2 喇叭座<span>同一个</span> footprint。
+  如果你的 OLED 是常见的 2.54 mm 排针模块，<b>插不进去</b>。</p>
+  <p><b>请确认</b>：OLED 是「2.54 排针直插」还是「XH-2.5 线束座」？前者我换成 <code>HDR-TH_4P-P2.54</code> 即可。</p>
+</div>
+
+<div class="card">
+  <h3><span class="tag calm">P2</span> 原理图 DRC 还有 122 条 ONENETNAME 警告</h3>
+  <p><b>更正</b>：「122 条」这个数字在 CLI 下复现不出来（<code>sch_SourceDrc.check</code> 尚未实现，<code>sch_Drc.check</code> 只返回布尔值）。目前只能确认<b>原理图 DRC 整体仍返回 <code>false</code></b>，而唯一能定位的 error 是 U6 的 <code>PIN2PAD</code>。</p>
+</div>
+
+<div class="card" style="border-left:4px solid #0f7b6c">
+  <h3><span class="tag ok">已确认</span> 器件朝向与焊盘顺序（按实物照片定案，不再追问）</h3>
+  <ul>
+    <li><b>PAM8403 功放模块</b>：按实物照片，上边一排 = 喇叭输出（L∓ / R±），下边 = 5V / GND / 左右输入。
+    <b>工程封装与实物一致，焊盘布局不动。</b></li>
+    <li><b>RDA5807（RRD-102）</b>：模块竖放，按丝印方向。<b>工程封装与实物一致，不动。</b></li>
+    <li><b>SW3 四脚轻触</b>：现按「1、4 = ENC_SW，2、3 = GND」对角接，对 6×6 四脚开关是正确的。</li>
+    <li><b>EC12 编码器 A/B 相位</b>：转反了固件里取反即可，不用改板。</li>
+  </ul>
+</div>
+
+<h2>五、固件引脚表（已固化，改板子别动这几条）</h2>
+<div class="pins">
+  <div class="pin"><div class="g">GPIO 7</div><div class="s">SDA</div><div class="f">U1.3</div></div>
+  <div class="pin"><div class="g">GPIO 10</div><div class="s">SCL</div><div class="f">U1.6</div></div>
+  <div class="pin"><div class="g">GPIO 4</div><div class="s">ENC_A</div><div class="f">U1.13</div></div>
+  <div class="pin"><div class="g">GPIO 5</div><div class="s">ENC_B</div><div class="f">U1.1</div></div>
+  <div class="pin"><div class="g">GPIO 6</div><div class="s">ENC_SW</div><div class="f">U1.2</div></div>
+  <div class="pin"><div class="g">GPIO 3</div><div class="s">RGB_DATA</div><div class="f">U1.12</div></div>
+  <div class="pin"><div class="g">GPIO 1</div><div class="s">VBAT_SENSE</div><div class="f">U1.10</div></div>
+</div>
+<p style="font-size:12.5px;color:#6b7a8c">注意：2026-12-15 晚已改脚——I2C SDA=GPIO7（U1.3）、SCL=GPIO10（U1.6）；GPIO8/GPIO9 悬空（原接板载 WS2812 与 BOOT 键，会干扰 I2C）。</p>
+
+<h2>六、上电顺序（照这个来，别跳步）</h2>
+<table>
+  <tr><th style="width:50px">步</th><th style="width:220px">焊什么</th><th>量什么 / 期望值</th></tr>
+  <tr><td class="n">1</td><td>电源段：U5、D1、SW1、U6、C6、C25、C7</td><td>电池 3.7~4.2 V 接入，量 VSYS ≈ 电池电压 − 0.4 V（D1 压降）</td></tr>
+  <tr><td class="n">2</td><td>只给 U6 上电，输出空载</td><td><b>先把 SX1308 电位器调到 5.0 V</b>（空载先调，务必调完再挂负载）</td></tr>
+  <tr><td class="n">3</td><td>U1（ESP32-C3 模块）</td><td>量 +3V3 = 3.3 V ± 0.1 V；串口能下载</td></tr>
+  <tr><td class="n">4</td><td>U2（RDA5807）+ U4（OLED）</td><td>I2C 扫描能扫到 RDA5807 地址；OLED 点亮</td></tr>
+  <tr><td class="n">5</td><td>U7（74AHCT125）+ D2（WS2812B）</td><td>跑 RGB 测试；量 U7 输出高电平 ≈ 5 V（电平转换正常）</td></tr>
+  <tr><td class="n">6</td><td>U3（PAM8403）</td><td>先串 100 Ω 限流试音，正常再去掉；<b>喇叭负端绝不能接地</b>（BTL 输出）</td></tr>
+</table>
+
+<footer>
+  数据来源：嘉立创 EDA 专业版 4.1.128 实时工程（session 78c06caf），网表由 <code>sch_Netlist.getNetlist('Protel2')</code> 导出，
+  PCB 焊盘网络由 <code>pcb_PrimitiveComponent.getAllPinsByPrimitiveId</code> 逐器件遍历，
+  连通性由独立并查集脚本复核，DRC 由 <code>pcb_Drc.checkDetailed</code> 给出。板图按真实坐标绘制，未做美化偏移。
+</footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+const PCB = '5a0ce3175f7b723a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB, 30000);
+await new Promise(r=>setTimeout(r,900));
+const M = 39.3700787;
+const comps = await eda.pcb_PrimitiveComponent.getAll();
+const lines = await eda.pcb_PrimitiveLine.getAll();
+const out = { hasR11: comps.some(c=>c.designator==='R11'), bulkTraces: lines.filter(l=>l.net==='VSYS_BULK').length, batnegTraces: lines.filter(l=>l.net==='BAT_NEG').length, compCount: comps.length };
+const g = async (d,p) => { const c = comps.find(x=>x.designator===d); if(!c) return null; const ps = await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(c.primitiveId); const q = ps.find(x=>String(x.padNumber)===String(p)); return q? {net:q.net||'', x:+(q.x/M).toFixed(2), y:+(q.y/M).toFixed(2)} : null; };
+out.c25p1 = await g('C25','1'); out.j1p2 = await g('J1','2'); out.u5p3 = await g('U5','3');
+return out;

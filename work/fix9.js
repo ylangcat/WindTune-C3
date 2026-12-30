@@ -1,0 +1,18 @@
+const PAGE = 'e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PAGE);
+await eda.dmt_EditorControl.waitForDocumentReady(PAGE, 30000);
+await new Promise(r=>setTimeout(r,500));
+const proj = await eda.dmt_Project.getCurrentProjectInfo();
+const id = { projectId: proj.uuid, schematicName: 'FM主板原理图_主图', pageName: 'P1' };
+const comps = await eda.sch_PrimitiveComponent.getAll();
+const c = comps.find(x=>x.designator==='C22');
+const ps = await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(c.primitiveId);
+const p1 = ps.find(p=>p.pinNumber==='1');
+const w = await eda.sch_SourcePrimitiveWire.add({ ...id, line:[p1.x,p1.y,p1.x,p1.y-25], net:'+5V' });
+const l = await eda.sch_SourcePrimitiveAttribute.addNetLabel({ ...id, x:p1.x, y:p1.y-25, net:'+5V' });
+await eda.sch_SourceDocument.waitForPersistReady({ projectId: proj.uuid, timeoutMs: 60000 }).catch(()=>{});
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 30000 }).catch(()=>{});
+const t = String(await eda.sch_Netlist.getNetlist('Protel2'));
+const i = t.indexOf('(\r\n');
+const nets = i>=0 ? t.slice(i).split('(\r\n').filter(b=>b.trim()&&!b.includes('DESIGNATOR')) : [];
+return { p1, ok:[w.ok,l.ok], bad: nets.filter(b=>/^\$/.test(b.trim())).map(b=>b.replace(/\s+/g,' ').trim()), plus5: nets.find(b=>b.includes('+5V')).replace(/\s+/g,' ').trim() };

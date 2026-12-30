@@ -1,0 +1,15 @@
+const PCB = '5a0ce3175f7b723a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB, 30000);
+await new Promise(r=>setTimeout(r,900));
+const M = 39.3700787, mm = v => v*M;
+const mk = async (net,layer,x1,y1,x2,y2,w=20) => { try { await eda.pcb_PrimitiveLine.create(net,layer,mm(x1),mm(y1),mm(x2),mm(y2),w); return 'ok'; } catch(e){ return String(e).slice(0,90); } };
+const res = [];
+res.push(['BAT_NEG-h', await mk('BAT_NEG',2, 7.62,44.25, 28.23,44.25, 20)]);
+res.push(['VSYS-1', await mk('VSYS',1, 13.47,31.75, 13.47,33.60, 20)]);
+res.push(['VSYS-2', await mk('VSYS',1, 13.47,33.60, 15.52,33.60, 20)]);
+res.push(['VSYS-3', await mk('VSYS',1, 15.52,33.60, 15.52,32.67, 20)]);
+await eda.pcb_Document.save().catch(()=>{});
+await new Promise(r=>setTimeout(r,1000));
+const lines = await eda.pcb_PrimitiveLine.getAll();
+return { res, batneg: lines.filter(l=>l.net==='BAT_NEG').map(l=>({L:l.layer, s:[+(l.startX/M).toFixed(2),+(l.startY/M).toFixed(2)], e:[+(l.endX/M).toFixed(2),+(l.endY/M).toFixed(2)]})) };

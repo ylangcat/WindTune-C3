@@ -1,0 +1,10 @@
+const out={};
+const probe=async(name,fn)=>{ try{ const v=await fn(); out[name]=Array.isArray(v)?('OK len='+v.length):('type='+typeof v+' val='+v); }catch(e){ out[name]='ERR '+e; } };
+await probe('line', ()=>eda.pcb_PrimitiveLine.getAll());
+await probe('pad', ()=>eda.pcb_PrimitivePad.getAll());
+await probe('via', ()=>eda.pcb_PrimitiveVia.getAll());
+await probe('comp', ()=>eda.pcb_PrimitiveComponent.getAll());
+await probe('region', ()=>eda.pcb_PrimitiveRegion.getAll());
+await probe('pour', ()=>eda.pcb_PrimitivePour.getAll());
+await probe('string', ()=>eda.pcb_PrimitiveString.getAll());
+return out;

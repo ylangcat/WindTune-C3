@@ -1,0 +1,22 @@
+const PCB = '5a0ce3175f7b723a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB, 30000);
+await new Promise(r=>setTimeout(r,800));
+const M = 39.3700787;
+const pl = await eda.pcb_PrimitivePolyline.getAll();
+const rg = await eda.pcb_PrimitiveRegion.getAll();
+const out = { poly: [], region: [] };
+const dumpPoly = (p) => {
+  const o = { layer:p.layer, w:p.lineWidth, keys:Object.keys(p) };
+  const poly = p.polygon || p;
+  let pts = null;
+  if (poly && poly.polygon) pts = poly.polygon;
+  else if (p.points) pts = p.points;
+  else if (poly && Array.isArray(poly)) pts = poly;
+  if (pts) o.mm = (Array.isArray(pts[0]) ? pts : [pts]).map(q=>[+(q[0]/M).toFixed(2), +(q[1]/M).toFixed(2)]);
+  o.raw = JSON.stringify(p).slice(0,400);
+  return o;
+};
+out.poly = pl.map(dumpPoly);
+out.region = rg.map(r=>({ layer:r.layer, keys:Object.keys(r), raw:JSON.stringify(r).slice(0,500) }));
+return out;
