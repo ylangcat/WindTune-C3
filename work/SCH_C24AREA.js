@@ -1,0 +1,11 @@
+const PAGE='e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PAGE);
+await eda.dmt_EditorControl.waitForDocumentReady(PAGE,30000);
+await new Promise(r=>setTimeout(r,600));
+const ws=await eda.sch_PrimitiveWire.getAll();
+const w=ws.filter(w=>{const l=w.line||[];for(let i=0;i<l.length;i+=2){if(l[i]>=840&&l[i]<=1150&&l[i+1]>=880&&l[i+1]<=1020)return true;}return false;}).map(w=>({net:w.net,line:w.line,id:w.primitiveId}));
+const cs=await eda.sch_PrimitiveComponent.getAll();
+const comps=cs.filter(c=>c.x>=840&&c.x<=1200&&c.y>=820&&c.y<=1080).map(c=>({d:c.designator,x:c.x,y:c.y}));
+const attrs=await eda.sch_PrimitiveAttribute.getAll();
+const near=attrs.filter(a=>a.x>=820&&a.x<=1200&&a.y>=880&&a.y<=1020).map(a=>({k:a.key,v:String(a.value||'').slice(0,30),x:a.x,y:a.y,pid:a.parentPrimitiveId}));
+return {w,comps,near};

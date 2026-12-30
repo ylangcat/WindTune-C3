@@ -1,0 +1,16 @@
+const PAGE='e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PAGE);
+await eda.dmt_EditorControl.waitForDocumentReady(PAGE,30000);
+await new Promise(r=>setTimeout(r,1500));
+const proj=await eda.dmt_Project.getCurrentProjectInfo();
+const id={projectId:proj.uuid,schematicName:'FM主板原理图_主图',pageName:'P1'};
+let t=String(await eda.sch_Netlist.getNetlist('Protel2'));
+const nets=t.split(/\(\r\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>/C26/.test(s)).map(s=>s.slice(0,300));
+const ws=await eda.sch_PrimitiveWire.getAll();
+const near=ws.filter(w=>{const l=w.line||[];for(let i=0;i<l.length;i+=2){if(l[i]>=990&&l[i]<=1110&&Math.abs(l[i+1]-960)<1)return true;}return false;}).map(w=>({id:w.primitiveId,net:w.net,line:w.line}));
+const cs=await eda.sch_PrimitiveComponent.getAll();
+const c26=cs.find(c=>c.designator==='C26');
+const comp=c26?await eda.sch_SourcePrimitiveComponent.get({...id,designator:'C26'}):null;
+const attrs=await eda.sch_PrimitiveAttribute.getAll();
+const anear=attrs.filter(a=>a.x>=990&&a.x<=1110&&a.y>=940&&a.y<=980).map(a=>({k:a.key,v:String(a.value||'').slice(0,20),x:a.x,y:a.y,pid:a.parentPrimitiveId}));
+return {nets,near,anear,c26:c26?{x:c26.x,y:c26.y,id:c26.primitiveId}:null,uid:comp&&comp.value&&comp.value.properties&&comp.value.properties['Unique ID'], hasPage:!!c26};

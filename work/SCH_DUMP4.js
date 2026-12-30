@@ -1,0 +1,20 @@
+const PAGE='e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PAGE);
+await eda.dmt_EditorControl.waitForDocumentReady(PAGE,30000);
+await new Promise(r=>setTimeout(r,1200));
+const out={};
+const safe=async(fn)=>{try{return await fn();}catch(e){out.err=(out.err||[]).concat(String(e).slice(0,120)); return null;}};
+const comps=await safe(()=>eda.sch_PrimitiveComponent.getAll());
+out.nComp=comps?comps.length:0;
+out.comps=comps?comps.map(c=>({id:c.primitiveId,d:c.designator,name:c.name,x:Math.round(c.x*10)/10,y:Math.round(c.y*10)/10})):null;
+const ws=await safe(()=>eda.sch_PrimitiveWire.getAll());
+out.nW=ws?ws.length:0;
+out.wires=ws?ws.filter(w=>['GND','VSYS','VSYS_BULK','BAT_NEG','C25','J1','U5'].includes(w.net)||!w.net).map(w=>({id:w.primitiveId,net:w.net||'',line:w.line})):null;
+const ats=await safe(()=>eda.sch_PrimitiveAttribute.getAll());
+out.nA=ats?ats.length:0;
+out.labels=ats?ats.filter(a=>/net|label|flag/i.test(String(a.key)) && a.value!==undefined && String(a.value).match(/GND|VSYS|BAT|SDA|SCL|NC/i)).map(a=>({id:a.primitiveId,key:a.key,val:a.value,x:Math.round(a.x*10)/10,y:Math.round(a.y*10)/10,net:a.net||null})):null;
+const pins=await safe(()=>eda.sch_PrimitivePin.getAll());
+out.nPin=pins?pins.length:0;
+if(pins){ out.pinsJ1U5C25=pins.filter(p=>{const sn=String(p.designator||p.componentDesignator||p.parentDesignator||''); return ['J1','U5','C25'].includes(sn);}); }
+out.pinKeys=pins&&pins[0]?Object.keys(pins[0]):null;
+return out;

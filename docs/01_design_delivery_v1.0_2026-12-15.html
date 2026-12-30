@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM 收音机主板 V1.0 · 设计交付包</title>
+<style>
+  :root{
+    --ink:#12171f; --ink2:#3d4756; --line:#dfe4ea; --bg:#fbfbfc;
+    --blue:#1f5fa8; --blue-bg:#eef4fb;
+    --red:#b3261e; --red-bg:#fdeeec;
+    --amber:#8a5a00; --amber-bg:#fdf6e3;
+    --green:#1b6b3a; --green-bg:#eaf5ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:14.5px; line-height:1.75;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 28px 72px}
+  header.top{
+    border-bottom:3px solid var(--ink); padding-bottom:18px; margin-bottom:8px;
+  }
+  header.top h1{font-size:27px;margin:0 0 6px;letter-spacing:.5px}
+  header.top .sub{color:var(--ink2);font-size:13.5px}
+  .verline{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:10px;font-family:ui-monospace,Consolas,monospace}
+  h2{
+    font-size:19px;margin:44px 0 14px;padding-left:11px;
+    border-left:5px solid var(--blue);
+  }
+  h3{font-size:15.5px;margin:26px 0 8px;color:var(--ink)}
+  p{margin:8px 0}
+  code{font-family:ui-monospace,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:3px;font-size:12.8px}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.2px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f2f4f7;font-weight:600;white-space:nowrap}
+  td.mono,th.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.4px}
+  tbody tr:nth-child(even){background:#fafbfc}
+  .callout{border:1px solid var(--line);border-left:5px solid var(--blue);background:var(--blue-bg);padding:12px 16px;margin:16px 0;border-radius:4px}
+  .callout.bad{border-left-color:var(--red);background:var(--red-bg)}
+  .callout.warn{border-left-color:var(--amber);background:var(--amber-bg)}
+  .callout.good{border-left-color:var(--green);background:var(--green-bg)}
+  .callout b{display:block;margin-bottom:4px;font-size:13.5px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;vertical-align:2px;margin-right:6px;letter-spacing:.3px}
+  .t-fatal{background:var(--red);color:#fff}
+  .t-warn{background:#c08a00;color:#fff}
+  .t-ok{background:var(--green);color:#fff}
+  .t-info{background:var(--blue);color:#fff}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .kv{font-family:ui-monospace,Consolas,monospace;font-size:12.6px}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px}
+  figcaption{font-size:12.5px;color:var(--ink2);text-align:center;margin-top:8px}
+  svg{display:block;max-width:100%;height:auto;margin:0 auto}
+  .foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  @media print{body{background:#fff}.wrap{padding:0}h2{page-break-after:avoid}figure,table{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div style="background:#b3261e;color:#fff;padding:16px 22px;font:14px/1.6 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <div style="max-width:1000px;margin:0 auto">
+    <b style="font-size:16px">⚠ 本文件已作废（2026-12-13 15:05）</b>；<span style="color:#ffe082">2026-12-15 晚又改过 I2C 脚（现 U1.3=GPIO7=SDA、U1.6=GPIO10=SCL）</span><br>
+    位号体系与网表已整盘过时，<b>不要照此装配</b>。例如本文写 R1=330R、R2/R3=I2C 上拉、U3=功放、U4=74AHCT125、J4=OLED、J6=天线、U5 有 IN+→VBUS、U6=MT3608（30×17）——
+    与工程实物全部不符。正确位号是 <b>U3=PAM8403、U4=OLED、U7=74AHCT125、D2=WS2812B、J2=喇叭 4P、J3=SMA、U6=SX1308 23×16.3</b>。
+    <br>装配请以下面两份为准：<b>COLLAB_HANDOFF.md</b>（第 3 版）与 <b>NETLIST.txt</b>（2026-12-13 重导，41 器件 / 146 焊盘 / 27 网络）。
+    验证过程见 <b>FM收音机主板_验证报告_2026-12-13.html</b>。
+  </div>
+</div>
+<div class="wrap">
+
+<header class="top">
+  <h1>FM 收音机主板 · V1.0 设计交付包<span style="font-size:14px;color:#b3261e;display:block;margin-top:6px">（已作废 · 仅存历史归档价值）</span></h1>
+  <div class="sub">ESP32-C3 · RDA5807M 立体声 · PAM8403 功放 · WS2812B 灯效 · EC12 编码器 · 锂电池供电</div>
+  <div class="verline">
+    <span>BOARD: FM-RADIO-C3</span>
+    <span>SIZE: 100 × 70 mm</span>
+    <span>LAYERS: 2</span>
+    <span>THICK: 1.6 mm</span>
+    <span>REV: 1.0</span>
+  </div>
+</header>
+
+<div class="callout">
+  <b>这份文件是什么</b>
+  我按你手上<strong>实物模块</strong>（RRD-102 的 RDA5807M、21×18 的 PAM8403、MT3608 升压、5050 灯珠、EC12）把所有连接重新算了一遍，直接给出<strong>可以照着连的完整网表</strong>、布局分区、BOM 和上电顺序。前半部分是那个 AI 方案里我认为<strong>会出事</strong>的地方，逐条改了。
+</div>
+
+<h2>0. 先说结论：原方案 6 个会出事的点</h2>
+
+<table>
+<thead>
+<tr><th style="width:52px">级别</th><th style="width:210px">问题</th><th>为什么出事 / 怎么改</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="tag t-fatal">炸机</span></td>
+  <td>MT3608 先上电再接板子</td>
+  <td>你买的不是 SX1308，是 <strong>MT3608</strong>（带蓝色电位器那种）。出厂输出<strong>不是</strong> 5V，很多批次默认在 12V 甚至更高。<strong>先单独给模块 3.7V，用万用表调到 5.00V，再焊到板上</strong>。否则 ESP32 和功放直接冒烟。</td>
+</tr>
+<tr>
+  <td><span class="tag t-fatal">不亮</span></td>
+  <td>74AHCT125 的 /OE 没接地</td>
+  <td>原方案只说了"Pin2 进、Pin3 出"。<strong>74AHCT125 的 1/OE（第 1 脚）不拉低，输出就是高阻（等于没接）</strong>，灯珠永远不亮。四路 /OE：1、4、10、13 全部接 GND；闲置输入 5、9、12 接 GND，对应输出 6、8、11 悬空。</td>
+</tr>
+<tr>
+  <td><span class="tag t-fatal">炸机</span></td>
+  <td>PAM8403 是 BTL，喇叭端不能接地</td>
+  <td>功放输出是桥式（BTL），<strong>L-/R- 绝对不能接 GND，也不能和任何一个"共地"的东西相连</strong>。喇叭四根线自成回路。这是新手最常炸功放的地方（原方案完全没提）。</td>
+</tr>
+<tr>
+  <td><span class="tag t-warn">顶不住</span></td>
+  <td>MSK12C02 过流</td>
+  <td>满载估算：5V 轨 ≈ 0.7A（功放 0.45A + 灯珠 0.06A + ESP32 0.15A），3.7V 侧要 <strong>≈1.1A</strong>。MSK12C02 常见额定只有 <strong>0.5A</strong>，会发热、接触电阻变大、最后烧触点。<strong>换 2A 级拨动开关（如 SS-12F23）</strong>，或把开关只放在"低压小信号使能"位置。</td>
+</tr>
+<tr>
+  <td><span class="tag t-warn">丢步</span></td>
+  <td>"编码器不用外接电阻，100nF 撒上去就行"</td>
+  <td>ESP32 内部上拉约 <strong>45kΩ</strong>，配 100nF 时间常数 = <strong>4.5ms</strong>，快速旋转（>5 圈/秒）时会吞边沿、跳数。<strong>改成外部 10k 上拉 + 100nF（RC=1ms）</strong>，你手上正好有 10k 和 100nF。另外编码器悬空极易被灯珠 PWM 串扰，外部上拉比内部上拉稳得多。</td>
+</tr>
+<tr>
+  <td><span class="tag t-warn">读数飘</span></td>
+  <td>2×100k 分压直接进 ADC</td>
+  <td>两个 100k 串联，源阻抗 50k，ESP32-C3 ADC 采样保持电容充电不够，读数能飘 ±5%。<strong>分压中点对地并 100nF</strong>（必加），并在代码里用 <code>analogReadMilliVolts()</code> 校准曲线，不要用 <code>analogRead()</code> 直接换算。</td>
+</tr>
+<tr>
+  <td><span class="tag t-ok">保留</span></td>
+  <td>3.3V → 5V 电平转换</td>
+  <td>这条是对的。WS2812B 的 VIH = 0.7×VDD = <strong>3.5V</strong>，ESP32 的 3.3V 处在临界，直连会随机闪、颜色错。必须过 74AHCT125（AHCT 系列输入阈值是 TTL 的 2.0V，3.3V 输入完全够用，输出是干净的 5V）。</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+  <b>还有一条原方案漏掉的：EC12 的引脚顺序不是标准的</b>
+  市面 EC12（EC11 型）五个脚排列有 A/B/C/开关/开关、也有 C/A/B/开关/开关，甚至有把开关放中间的。<strong>焊之前必须用万用表蜂鸣档实测</strong>：慢慢转一格，响的那两个是 A 和 B；按下去才响的是两个开关脚；剩下那个和 A、B 都能通的，就是公共端 C。别信丝印。
+</div>
+
+<h2>1. 电源树</h2>
+
+<figure>
+<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="电源树框图">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#3d4756"/>
+    </marker>
+    <style>
+      .bx{fill:#fff;stroke:#3d4756;stroke-width:1.4;rx:6}
+      .lbl{font:12px "Segoe UI",sans-serif;fill:#12171f}
+      .lbl2{font:11px "Segoe UI",sans-serif;fill:#5b6573}
+      .net{font:bold 11.5px Consolas,monospace;fill:#1f5fa8}
+      .ln{stroke:#3d4756;stroke-width:1.4;fill:none;marker-end:url(#ar)}
+    </style>
+  </defs>
+
+  <!-- 1 USB -->
+  <rect class="bx" x="10" y="120" width="104" height="60" rx="6"/>
+  <text class="lbl" x="24" y="145">USB-C 5V</text>
+  <text class="lbl2" x="24" y="163">充电输入</text>
+
+  <!-- 2 TP4056 -->
+  <rect class="bx" x="150" y="112" width="116" height="76" rx="6"/>
+  <text class="lbl" x="164" y="136">TP4056</text>
+  <text class="lbl2" x="164" y="154">1A 线性充电</text>
+  <text class="lbl2" x="164" y="170">带 DW01 保护</text>
+
+  <!-- 3 电池 -->
+  <rect class="bx" x="150" y="16" width="116" height="58" rx="6"/>
+  <text class="lbl" x="164" y="40">3.7V 锂电</text>
+  <text class="lbl2" x="164" y="58">18650 / 软包</text>
+
+  <!-- 4 开关 -->
+  <rect class="bx" x="304" y="122" width="86" height="56" rx="6"/>
+  <text class="lbl" x="318" y="146">SW1</text>
+  <text class="lbl2" x="318" y="164">总电源</text>
+
+  <!-- 5 MT3608 -->
+  <rect class="bx" x="426" y="112" width="118" height="76" rx="6"/>
+  <text class="lbl" x="440" y="136">MT3608</text>
+  <text class="lbl2" x="440" y="154">升压 2A</text>
+  <text class="lbl2" x="440" y="170">→ 5.00V</text>
+
+  <!-- 5V 母线 -->
+  <line x1="544" y1="150" x2="596" y2="150" class="ln"/>
+  <line x1="596" y1="60" x2="596" y2="248" stroke="#1f5fa8" stroke-width="3"/>
+  <text class="net" x="602" y="46">+5V 轨</text>
+
+  <!-- 5V 负载 -->
+  <rect class="bx" x="640" y="24" width="126" height="42" rx="6"/>
+  <text class="lbl" x="652" y="50">ESP32-C3 5V</text>
+
+  <rect class="bx" x="640" y="80" width="126" height="42" rx="6"/>
+  <text class="lbl" x="652" y="106">PAM8403 +5V</text>
+
+  <rect class="bx" x="640" y="136" width="126" height="42" rx="6"/>
+  <text class="lbl" x="652" y="162">WS2812B VCC</text>
+
+  <rect class="bx" x="640" y="192" width="126" height="42" rx="6"/>
+  <text class="lbl" x="652" y="218">74AHCT125 VCC</text>
+
+  <path class="ln" d="M596 45 L636 45"/>
+  <path class="ln" d="M596 101 L636 101"/>
+  <path class="ln" d="M596 157 L636 157"/>
+  <path class="ln" d="M596 213 L636 213"/>
+
+  <!-- 3V3 -->
+  <line x1="766" y1="45" x2="812" y2="45" class="ln"/>
+  <text class="net" x="775" y="38">3V3</text>
+  <rect class="bx" x="812" y="8" width="80" height="128" rx="6" fill="#eef4fb"/>
+  <text class="lbl" x="822" y="34">+3.3V 轨</text>
+  <text class="lbl2" x="822" y="52">RDA5807M</text>
+  <text class="lbl2" x="822" y="68">OLED</text>
+  <text class="lbl2" x="822" y="84">I2C 上拉</text>
+  <text class="lbl2" x="822" y="100">编码器上拉</text>
+  <text class="lbl2" x="822" y="116">ADC 分压</text>
+  <text class="lbl2" x="822" y="72" fill="#1b6b3a"></text>
+
+  <!-- 连线 -->
+  <path class="ln" d="M114 150 L146 150"/>
+  <path class="ln" d="M266 130 L266 72 L266 60" />
+  <path class="ln" d="M208 46 L208 56 L208 0"/>
+  <path class="ln" d="M266 130 L300 130"/>
+  <path class="ln" d="M390 150 L422 150"/>
+  <text class="net" x="118" y="142">5V</text>
+  <text class="net" x="276" y="118">V_BAT</text>
+  <text class="net" x="396" y="142">V_SW</text>
+
+  <!-- 电池 -> TP4056 BAT -->
+  <path class="ln" d="M208 74 L208 108"/>
+  <text class="net" x="216" y="96">BAT</text>
+</svg>
+<figcaption>图 1 · 电源树：电池 → 开关 → 升压 5V；3.3V 由 ESP32-C3 板载 LDO 反向供给射频与显示</figcaption>
+</figure>
+
+<table>
+<thead><tr><th>轨名</th><th>来源</th><th>供给</th><th>去耦</th></tr></thead>
+<tbody>
+<tr><td class="mono">V_BAT</td><td>TP4056 OUT+（保护后）</td><td>SW1、电池分压</td><td>10µF + 100nF（放在开关前）</td></tr>
+<tr><td class="mono">V_SW</td><td>SW1 输出</td><td>MT3608 VIN</td><td>10µF（贴模块 VIN 脚）</td></tr>
+<tr><td class="mono">+5V</td><td>MT3608 VOUT</td><td>ESP32 5V、PAM8403、WS2812B、74AHCT125 VCC</td><td>10µF（模块 VOUT 旁）+ 100µF（PAM8403 旁）+ 100nF ×4</td></tr>
+<tr><td class="mono">+3V3</td><td>ESP32-C3 3V3 脚（板载 LDO 输出）</td><td>RDA5807M VDD、OLED VCC、三组上拉、ADC 分压</td><td>100nF ×3（各负载就近）</td></tr>
+<tr><td class="mono">GND</td><td>单点：TP4056 OUT-</td><td>全板</td><td>底层整片铺铜，上下层用过孔缝合</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+  <b>3.3V 由 ESP32 反向供给，要注意什么</b>
+  ESP32-C3 SuperMini 板载的是 ME6211 类 LDO，标称 500mA。RDA5807M 静态 ≈ 20mA，OLED 全亮 ≈ 30mA，上拉和分压不到 1mA，合计 <strong>≈55mA</strong>，余量充足。但<strong>不要从这个 3V3 再带功放或灯珠</strong>——那会瞬间拉崩，ESP32 直接复位（表现为"一放音乐就重启"）。
+</div>
+
+<h2>2. ESP32-C3 引脚分配</h2>
+
+<p>按 <strong>GPIO 编号</strong>分配（不同批次的 SuperMini 丝印顺序不一样，接线时以板上印的 GPIO 号为准，不要数第几根针）。</p>
+
+<table>
+<thead><tr><th style="width:88px">GPIO</th><th style="width:150px">功能</th><th style="width:120px">网络名</th><th>说明 / 坑</th></tr></thead>
+<tbody>
+<tr><td class="mono">GPIO7</td><td>I2C SDA</td><td class="mono">SDA</td><td>★2026-12-15 已由 GPIO8 改到本脚（原 GPIO8 接板载 WS2812，I2C 时会闪）。10k（R1）上拉到 3V3。</td></tr>
+<tr><td class="mono">GPIO10</td><td>I2C SCL</td><td class="mono">SCL</td><td>★2026-12-15 已由 GPIO9 改到本脚（原 GPIO9 是 BOOT 脚，按下会拉低 SCL）。10k（R2）上拉到 3V3。</td></tr>
+<tr><td class="mono">GPIO4</td><td>编码器 A 相</td><td class="mono">ENC_A</td><td>外部 10k 上拉 + 100nF 对地。</td></tr>
+<tr><td class="mono">GPIO5</td><td>编码器 B 相</td><td class="mono">ENC_B</td><td>同上。A/B 走线<strong>等长、并行走</strong>，别跨过音频线。</td></tr>
+<tr><td class="mono">GPIO6</td><td>编码器按键</td><td class="mono">ENC_SW</td><td>按下接地。10k 上拉 + 100nF（可选，按键抖动靠软件也行）。</td></tr>
+<tr><td class="mono">GPIO3</td><td>RGB 数据</td><td class="mono">RGB_DATA</td><td>经 <strong>330R</strong> 串到 74AHCT125 的 1A（第 2 脚）。</td></tr>
+<tr><td class="mono">GPIO1</td><td>电池电压采样</td><td class="mono">VBAT_SENSE</td><td>ADC1_CH1。2×100k 分压中点，<strong>必须并 100nF 到地</strong>。</td></tr>
+<tr><td class="mono">GPIO0 / 2 / 7 / 10 / 20 / 21</td><td>空闲</td><td class="mono">—</td><td>全部悬空，不接任何东西。GPIO2 也是 strapping 脚，别下拉。</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+  <b>2026-12-15 晚间更正：I2C 已从 GPIO8/9 改到 GPIO7 / GPIO10</b>
+  原因：SuperMini 的板载 WS2812 在 GPIO8（I2C 通信时灯会乱闪）、BOOT 键在 GPIO9（按下会把 SCL 拉地、干扰总线）。现网表中 <b>SDA = U1.3 (GPIO7)、SCL = U1.6 (GPIO10)</b>，上拉 R1/R2 10k 到 +3V3 不变，GPIO8/GPIO9 悬空。<b>固件必须把 I2C 的 SDA/SCL 改到 7/10</b>。以 <code>COLLAB_HANDOFF.md</code> 与 <code>NETLIST.txt</code>（2026-12-15 版）为准。
+</div>
+
+<h2>3. 完整网表（照着这个连，一个都别漏）</h2>
+
+<h3>3.1 模块与连接器</h3>
+<table>
+<thead><tr><th style="width:74px">位号</th><th style="width:190px">器件</th><th>引脚 → 网络</th></tr></thead>
+<tbody>
+<tr>
+  <td class="mono">U1</td>
+  <td>ESP32-C3 SuperMini<br><span style="color:#5b6573;font-size:12px">22.5×18mm 双排</span></td>
+  <td class="mono">5V→+5V ｜ GND→GND ｜ 3V3→+3V3 ｜ 7→SDA ｜ 10→SCL ｜ 4→ENC_A ｜ 5→ENC_B ｜ 6→ENC_SW ｜ 3→RGB_DATA ｜ 1→VBAT_SENSE</td>
+</tr>
+<tr>
+  <td class="mono">U2</td>
+  <td>RDA5807M<br><span style="color:#5b6573;font-size:12px">RRD-102 Ver2.0</span></td>
+  <td class="mono">1 GND→GND ｜ 2 R-OUT→AUD_R_M ｜ 3 L-OUT→AUD_L_M ｜ 4 RCK→<b>悬空</b> ｜ 5 FM→FM_ANT ｜ 6 DATA→I2C_SDA ｜ 7 CLOCK→I2C_SCL ｜ 8 GPIO2→<b>悬空</b> ｜ 9 GPIO3→<b>悬空</b> ｜ 10 VDD→+3V3</td>
+</tr>
+<tr>
+  <td class="mono">U3</td>
+  <td>PAM8403 功放板<br><span style="color:#5b6573;font-size:12px">21×18mm</span></td>
+  <td class="mono">L→AUD_L ｜ GND(输入侧)→GND ｜ R→AUD_R ｜ +5V→+5V ｜ GND(电源侧)→GND ｜ L-OUT+/L-OUT-→J2 ｜ R-OUT+/R-OUT-→J3</td>
+</tr>
+<tr>
+  <td class="mono">U4</td>
+  <td>74AHCT125N<br><span style="color:#5b6573;font-size:12px">DIP-14</span></td>
+  <td class="mono">14 VCC→+5V ｜ 7 GND→GND ｜ <b>1 /1OE→GND</b> ｜ <b>4 /2OE→GND</b> ｜ <b>10 /3OE→GND</b> ｜ <b>13 /4OE→GND</b> ｜ 2 1A←R1 ｜ 3 1Y→RGB_DIN ｜ 5 2A→GND ｜ 6 2Y→悬空 ｜ 9 3A→GND ｜ 8 3Y→悬空 ｜ 12 4A→GND ｜ 11 4Y→悬空</td>
+</tr>
+<tr>
+  <td class="mono">U5</td>
+  <td>TP4056 充电板</td>
+  <td class="mono">IN+→VBUS(USB-C) ｜ IN-→GND ｜ BAT+→J1+ ｜ BAT-→J1- ｜ <b>OUT+→V_BAT</b> ｜ OUT-→GND</td>
+</tr>
+<tr>
+  <td class="mono">U6</td>
+  <td>MT3608 升压板</td>
+  <td class="mono">VIN+→V_SW ｜ VIN-→GND ｜ VOUT+→+5V ｜ VOUT-→GND</td>
+</tr>
+<tr>
+  <td class="mono">D1</td>
+  <td>WS2812B 5050</td>
+  <td class="mono">1 GND→GND ｜ 2 DIN→RGB_DIN ｜ 3 VDD→+5V ｜ 4 DOUT→<b>悬空（或留测试点）</b></td>
+</tr>
+<tr>
+  <td class="mono">SW1</td>
+  <td>拨动开关</td>
+  <td class="mono">中间脚/脚2→V_BAT ｜ 侧脚→V_SW</td>
+</tr>
+<tr>
+  <td class="mono">SW2</td>
+  <td>EC12 编码器</td>
+  <td class="mono">C(公共)→GND ｜ A→ENC_A ｜ B→ENC_B ｜ S1→ENC_SW ｜ S2→GND</td>
+</tr>
+<tr>
+  <td class="mono">J1</td>
+  <td>电池焊盘 2P</td>
+  <td class="mono">+→U5 BAT+ / −→U5 BAT-</td>
+</tr>
+<tr>
+  <td class="mono">J2 / J3</td>
+  <td>喇叭焊盘 2P ×2</td>
+  <td class="mono">J2→U3 L-OUT± ｜ J3→U3 R-OUT±<br><b>两端都不接 GND</b></td>
+</tr>
+<tr>
+  <td class="mono">J4</td>
+  <td>OLED 排母 4P</td>
+  <td class="mono">1 GND→GND ｜ 2 VCC→+3V3 ｜ 3 SCL→I2C_SCL ｜ 4 SDA→I2C_SDA<br><span style="color:#b3261e">顺序按你屏的丝印，常见是 GND/VCC/SCL/SDA，也有 VCC/GND 反的</span></td>
+</tr>
+<tr>
+  <td class="mono">J5</td>
+  <td>烧写排针 3P（强烈建议）</td>
+  <td class="mono">9(BOOT) ｜ GND ｜ 3V3</td>
+</tr>
+<tr>
+  <td class="mono">J6</td>
+  <td>天线焊盘 1P</td>
+  <td class="mono">→FM_ANT（焊 75cm 软线，沿板边伸出）</td>
+</tr>
+</tbody>
+</table>
+
+<h3>3.2 电阻</h3>
+<table>
+<thead><tr><th style="width:66px">位号</th><th style="width:110px">阻值</th><th style="width:86px">封装</th><th>连接</th></tr></thead>
+<tbody>
+<tr><td class="mono">R1</td><td>330R</td><td>0805</td><td class="mono">RGB_DATA ↔ U4-2（1A）</td></tr>
+<tr><td class="mono">R2</td><td>10k</td><td>0805</td><td class="mono">I2C_SDA ↔ +3V3</td></tr>
+<tr><td class="mono">R3</td><td>10k</td><td>0805</td><td class="mono">I2C_SCL ↔ +3V3</td></tr>
+<tr><td class="mono">R4</td><td>10k</td><td>0805</td><td class="mono">ENC_A ↔ +3V3</td></tr>
+<tr><td class="mono">R5</td><td>10k</td><td>0805</td><td class="mono">ENC_B ↔ +3V3</td></tr>
+<tr><td class="mono">R6</td><td>10k</td><td>0805</td><td class="mono">ENC_SW ↔ +3V3</td></tr>
+<tr><td class="mono">R7</td><td>100k</td><td>0805/1206</td><td class="mono">V_BAT ↔ VBAT_SENSE</td></tr>
+<tr><td class="mono">R8</td><td>100k</td><td>0805/1206</td><td class="mono">VBAT_SENSE ↔ GND</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 电容</h3>
+<table>
+<thead><tr><th style="width:66px">位号</th><th style="width:110px">容值</th><th style="width:96px">封装</th><th>连接 / 位置要求</th></tr></thead>
+<tbody>
+<tr><td class="mono">C1</td><td>100µF / 10V</td><td>直插 4×7</td><td class="mono">+5V ↔ GND，<b>紧贴 PAM8403 的 +5V 脚</b>（≤5mm）</td></tr>
+<tr><td class="mono">C2</td><td>10µF</td><td>0805</td><td class="mono">V_SW ↔ GND，MT3608 VIN 旁</td></tr>
+<tr><td class="mono">C3</td><td>10µF</td><td>0805</td><td class="mono">+5V ↔ GND，MT3608 VOUT 旁</td></tr>
+<tr><td class="mono">C4</td><td>10µF</td><td>0805</td><td class="mono">V_BAT ↔ GND，TP4056 OUT 旁</td></tr>
+<tr><td class="mono">C5</td><td>100nF</td><td>0402</td><td class="mono">U1 5V ↔ GND（贴脚）</td></tr>
+<tr><td class="mono">C6</td><td>100nF</td><td>0402</td><td class="mono">U1 3V3 ↔ GND（贴脚）</td></tr>
+<tr><td class="mono">C7</td><td>100nF</td><td>0402</td><td class="mono">U2 VDD(10) ↔ GND</td></tr>
+<tr><td class="mono">C8</td><td>100nF</td><td>0402</td><td class="mono">J4 VCC ↔ GND</td></tr>
+<tr><td class="mono">C9</td><td>100nF</td><td>0402</td><td class="mono">U4 VCC(14) ↔ GND(7)</td></tr>
+<tr><td class="mono">C10</td><td>100nF</td><td>0402</td><td class="mono">D1 VDD(3) ↔ GND(1)，≤3mm</td></tr>
+<tr><td class="mono">C11</td><td>100nF</td><td>0402</td><td class="mono">U3 +5V ↔ GND（与 C1 并联）</td></tr>
+<tr><td class="mono">C12</td><td>100nF</td><td>0402</td><td class="mono"><b>音频隔直</b>：AUD_L_M ↔ AUD_L</td></tr>
+<tr><td class="mono">C13</td><td>100nF</td><td>0402</td><td class="mono"><b>音频隔直</b>：AUD_R_M ↔ AUD_R</td></tr>
+<tr><td class="mono">C14</td><td>100nF</td><td>0402</td><td class="mono">ENC_A ↔ GND</td></tr>
+<tr><td class="mono">C15</td><td>100nF</td><td>0402</td><td class="mono">ENC_B ↔ GND</td></tr>
+<tr><td class="mono">C16</td><td>100nF</td><td>0402</td><td class="mono">ENC_SW ↔ GND（可省略）</td></tr>
+<tr><td class="mono">C17</td><td>100nF</td><td>0402</td><td class="mono">VBAT_SENSE ↔ GND，贴 ADC 脚</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 音频链路（重点，别接错）</h3>
+<figure>
+<svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="音频链路">
+  <defs>
+    <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#3d4756"/>
+    </marker>
+    <style>
+      .b2{fill:#fff;stroke:#3d4756;stroke-width:1.4}
+      .t2{font:12px "Segoe UI",sans-serif;fill:#12171f}
+      .t3{font:11px "Segoe UI",sans-serif;fill:#5b6573}
+      .n2{font:11px Consolas,monospace;fill:#1f5fa8}
+      .a2{stroke:#3d4756;stroke-width:1.4;fill:none;marker-end:url(#ar2)}
+    </style>
+  </defs>
+  <rect class="b2" x="10" y="46" width="130" height="80" rx="4"/>
+  <text class="t2" x="24" y="72">RDA5807M</text>
+  <text class="t3" x="24" y="90">L-OUT (3)</text>
+  <text class="t3" x="24" y="108">R-OUT (2)</text>
+
+  <line x1="140" y1="86" x2="228" y2="86" class="a2"/>
+  <text class="n2" x="150" y="78">AUD_L_M</text>
+  <line x1="140" y1="104" x2="228" y2="104" class="a2"/>
+  <text class="n2" x="150" y="126">AUD_R_M</text>
+
+  <!-- caps -->
+  <line x1="228" y1="86" x2="252" y2="86" stroke="#3d4756"/>
+  <line x1="252" y1="74" x2="252" y2="98" stroke="#12171f" stroke-width="3"/>
+  <line x1="262" y1="74" x2="262" y2="98" stroke="#12171f" stroke-width="3"/>
+  <line x1="262" y1="86" x2="330" y2="86" class="a2"/>
+  <text class="t3" x="244" y="56">C12 100nF</text>
+
+  <line x1="330" y1="86" x2="404" y2="86" stroke="#3d4756"/>
+  <text class="n2" x="336" y="78">AUD_L</text>
+
+  <line x1="228" y1="104" x2="252" y2="104" stroke="#3d4756"/>
+  <line x1="252" y1="92" x2="252" y2="116" stroke="#12171f" stroke-width="3"/>
+  <line x1="262" y1="92" x2="262" y2="116" stroke="#12171f" stroke-width="3"/>
+  <line x1="262" y1="104" x2="330" y2="104" class="a2"/>
+  <text class="t3" x="244" y="140">C13 100nF</text>
+  <line x1="330" y1="104" x2="404" y2="104" stroke="#3d4756"/>
+  <text class="n2" x="336" y="126">AUD_R</text>
+
+  <rect class="b2" x="404" y="46" width="122" height="80" rx="4"/>
+  <text class="t2" x="416" y="72">PAM8403</text>
+  <text class="t3" x="416" y="90">L in</text>
+  <text class="t3" x="416" y="108">R in</text>
+
+  <line x1="526" y1="60" x2="600" y2="60" class="a2"/>
+  <line x1="526" y1="80" x2="600" y2="80" class="a2"/>
+  <line x1="526" y1="100" x2="600" y2="100" class="a2"/>
+  <line x1="526" y1="120" x2="600" y2="120" class="a2"/>
+  <rect class="b2" x="600" y="40" width="106" height="56" rx="4"/>
+  <text class="t2" x="612" y="66">喇叭 L</text>
+  <text class="t3" x="612" y="84">L+ / L−</text>
+  <rect class="b2" x="600" y="106" width="106" height="56" rx="4"/>
+  <text class="t2" x="612" y="132">喇叭 R</text>
+  <text class="t3" x="612" y="150">R+ / R−</text>
+
+  <text class="t3" x="608" y="24" fill="#b3261e">BTL 输出：四根线自成回路</text>
+  <text class="t3" x="608" y="178" fill="#b3261e">任何一根都不得接 GND</text>
+</svg>
+<figcaption>图 2 · 音频链路：100nF 隔直电容必须串在 L/R 上，去的是 RDA5807M 输出的直流偏置</figcaption>
+</figure>
+
+<div class="callout bad">
+  <b>音频三条铁律</b>
+  <ol style="margin:6px 0 0">
+    <li><strong>100nF 是串联</strong>（串在信号线上），不是对地。接成对地就一点声音都没有了。</li>
+    <li><strong>喇叭四根线不共地</strong>，也不能接到任何 GND 焊盘上。</li>
+    <li>音频走线要<strong>短、粗（0.3mm 以上）、两边包地</strong>，并且从编码器下面绕开——编码器转动的脉冲会串进音频，变成"咔咔"声。</li>
+  </ol>
+</div>
+
+<h2>4. 布局与走线</h2>
+
+<figure>
+<svg viewBox="0 0 900 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PCB 布局分区图">
+  <defs>
+    <style>
+      .bd{fill:#f4f6f8;stroke:#12171f;stroke-width:2}
+      .zn{stroke-width:1.2;stroke-dasharray:5 4;fill:none}
+      .mod{fill:#fff;stroke:#3d4756;stroke-width:1.3}
+      .mt{font:bold 12px "Segoe UI",sans-serif;fill:#12171f}
+      .ms{font:10.5px "Segoe UI",sans-serif;fill:#5b6573}
+      .zt{font:bold 12px "Segoe UI",sans-serif}
+      .dim{font:10px Consolas,monospace;fill:#8a5a00}
+    </style>
+  </defs>
+
+  <!-- 板框 100x70 -> 800x560 缩放8 -->
+  <rect class="bd" x="50" y="40" width="800" height="560" rx="10"/>
+
+  <!-- 分区 -->
+  <rect class="zn" x="58" y="48" width="270" height="300" stroke="#8a5a00" fill="#fdf6e3" opacity="0.55"/>
+  <text class="zt" x="66" y="66" fill="#8a5a00">① 电源区（大电流）</text>
+
+  <rect class="zn" x="336" y="48" width="230" height="330" stroke="#1f5fa8" fill="#eef4fb" opacity="0.6"/>
+  <text class="zt" x="344" y="66" fill="#1f5fa8">② 数字区</text>
+
+  <rect class="zn" x="574" y="48" width="268" height="270" stroke="#1b6b3a" fill="#eaf5ee" opacity="0.6"/>
+  <text class="zt" x="582" y="66" fill="#1b6b3a">③ 射频 / 音频区</text>
+
+  <!-- 电源区 -->
+  <rect class="mod" x="66" y="86" width="216" height="136" rx="4"/>
+  <text class="mt" x="76" y="106">U5  TP4056</text>
+  <text class="ms" x="76" y="124">USB-C 朝板边（左侧）</text>
+  <text class="ms" x="76" y="140">输入电容紧贴 IN+/IN−</text>
+  <text class="dim" x="76" y="160">27 × 17 mm</text>
+
+  <rect class="mod" x="66" y="240" width="100" height="46" rx="4"/>
+  <text class="mt" x="74" y="259">J1 电池</text>
+  <text class="ms" x="74" y="275">粗线 1.0mm</text>
+
+  <rect class="mod" x="180" y="240" width="60" height="46" rx="4"/>
+  <text class="mt" x="188" y="259">SW1</text>
+  <text class="ms" x="188" y="275">靠近板边</text>
+
+  <rect class="mod" x="66" y="304" width="230" height="124" rx="4"/>
+  <text class="mt" x="76" y="324">U6  MT3608</text>
+  <text class="ms" x="76" y="342">电感朝板内 / 朝左下</text>
+  <text class="ms" x="76" y="358">电位器靠板边，方便调压</text>
+  <text class="ms" x="76" y="374" fill="#b3261e">⚠ 电感是强磁场源</text>
+  <text class="dim" x="76" y="396">36 × 17 mm</text>
+
+  <!-- 数字区 -->
+  <rect class="mod" x="352" y="86" width="196" height="150" rx="4"/>
+  <text class="mt" x="362" y="106">U1  ESP32-C3</text>
+  <text class="ms" x="362" y="124">SuperMini 排母（双排）</text>
+  <text class="ms" x="362" y="140">USB-C 朝板边 / 便于烧写</text>
+  <text class="ms" x="362" y="156">天线区下方挖空</text>
+  <text class="dim" x="362" y="178">22.5 × 18 mm</text>
+
+  <rect class="mod" x="352" y="252" width="130" height="110" rx="4"/>
+  <text class="mt" x="362" y="272">U4  74AHCT125N</text>
+  <text class="ms" x="362" y="290">DIP-14</text>
+  <text class="ms" x="362" y="306">/OE 四脚全部接 GND</text>
+  <text class="ms" x="362" y="322">紧邻 U1 的 GPIO3</text>
+  <text class="dim" x="362" y="344">19 × 7 mm</text>
+
+  <rect class="mod" x="500" y="86" width="196" height="150" rx="4" stroke="#1f5fa8"/>
+  <text class="mt" x="510" y="106">J4  OLED 排母</text>
+  <text class="ms" x="510" y="124">0.96" 4P</text>
+  <text class="ms" x="510" y="140">屏体朝上，别被高件挡</text>
+  <text class="dim" x="510" y="162">27 × 27 mm</text>
+
+  <!-- 射频 音频 -->
+  <rect class="mod" x="590" y="86" width="180" height="130" rx="4" stroke="#1b6b3a"/>
+  <text class="mt" x="600" y="106">U2  RDA5807M</text>
+  <text class="ms" x="600" y="124">RRD-102 Ver2.0</text>
+  <text class="ms" x="600" y="140">5 脚 FM 朝板边</text>
+  <text class="ms" x="600" y="156" fill="#b3261e">下方双层挖空 Keep-out</text>
+  <text class="dim" x="600" y="178">20 × 15 mm</text>
+
+  <rect class="mod" x="590" y="450" width="180" height="130" rx="4" stroke="#1b6b3a"/>
+  <text class="mt" x="600" y="470">U3  PAM8403</text>
+  <text class="ms" x="600" y="488">输入侧朝 RDA5807M</text>
+  <text class="ms" x="600" y="504">C1 100µF 贴 +5V 脚</text>
+  <text class="ms" x="600" y="520">散热：芯片下多打过孔</text>
+  <text class="dim" x="600" y="544">21 × 18 mm</text>
+
+  <rect class="mod" x="790" y="450" width="56" height="130" rx="4" stroke="#1b6b3a"/>
+  <text class="mt" x="796" y="470" transform="rotate(90 796 470)">J2/J3 喇叭</text>
+  <text class="ms" x="798" y="560" transform="rotate(90 798 560)">2P ×2</text>
+
+  <!-- 编码器 -->
+  <rect class="mod" x="452" y="452" width="110" height="110" rx="4" stroke="#12171f" stroke-dasharray="4 3"/>
+  <text class="mt" x="460" y="472">SW2 EC12</text>
+  <text class="ms" x="460" y="490">放板边，手指能捏</text>
+  <text class="ms" x="460" y="506">A/B 并行走</text>
+  <text class="ms" x="460" y="522">10k + 100nF</text>
+  <text class="dim" x="460" y="548">12 mm</text>
+
+  <!-- WS2812 -->
+  <rect class="mod" x="820" y="86" width="30" height="30" rx="3" fill="#fdf6e3"/>
+  <text class="ms" x="812" y="130" font-size="9.5">D1</text>
+
+  <!-- 天线 -->
+  <line x1="770" y1="152" x2="856" y2="152" stroke="#1b6b3a" stroke-width="2" stroke-dasharray="3 3"/>
+  <text class="ms" x="772" y="144" fill="#1b6b3a">天线 75cm 软线 →</text>
+
+  <!-- 标注尺寸 -->
+  <line x1="50" y1="612" x2="850" y2="612" stroke="#8a5a00" stroke-width="1"/>
+  <line x1="50" y1="606" x2="50" y2="618" stroke="#8a5a00"/>
+  <line x1="850" y1="606" x2="850" y2="618" stroke="#8a5a00"/>
+  <text class="dim" x="430" y="632">100 mm</text>
+
+  <line x1="872" y1="40" x2="872" y2="600" stroke="#8a5a00" stroke-width="1"/>
+  <line x1="866" y1="40" x2="878" y2="40" stroke="#8a5a00"/>
+  <line x1="866" y1="600" x2="878" y2="600" stroke="#8a5a00"/>
+  <text class="dim" x="880" y="322" transform="rotate(90 880 322)">70 mm</text>
+</svg>
+<figcaption>图 3 · 布局分区（示意，非精确坐标）：左电源、中数字、右射频音频，编码器压在前沿</figcaption>
+</figure>
+
+<h3>4.1 布局要点</h3>
+<table>
+<thead><tr><th style="width:150px">区域</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td><b>电源区（左）</b></td><td>USB-C 口开在板边，TP4056 贴边放；电池焊盘粗线直连；<b>MT3608 的电感要朝板内、朝左下</b>，绝不能朝右上（那个方向是射频和音频）。</td></tr>
+<tr><td><b>数字区（中）</b></td><td>ESP32 模块的板载天线一侧<b>下方整层挖空</b>（上下层都不铺铜、不走线），否则 WiFi 距离腰斩。74AHCT125 紧贴 GPIO3 旁边放，1A 走线短。</td></tr>
+<tr><td><b>射频区（右上）</b></td><td>RDA5807M 贴板边，第 5 脚（FM 天线）走最短路径到板边焊盘；<b>模块正下方上下两层全部 Keep-out</b>（不铺铜、不走线），天线焊盘内缩 2mm。</td></tr>
+<tr><td><b>音频区（右下）</b></td><td>PAM8403 输入侧朝左（朝 RDA5807M），喇叭焊盘贴板边。100µF 必须压在 +5V 脚 5mm 内。<b>音频线不跨越编码器和 MT3608 电感。</b></td></tr>
+<tr><td><b>交互区（前沿）</b></td><td>EC12 放在板子前沿中间偏左，旋钮朝外，手指不打滑。编码器 A/B 双线并行、等长，长度 &lt;30mm。</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 走线规则（照着设，DRC 才能过）</h3>
+<table>
+<thead><tr><th style="width:230px">网络</th><th style="width:120px">线宽</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td class="mono">V_BAT / V_SW / +5V（主干）</td><td class="mono"><b>1.0 mm</b>（或铺铜）</td><td>1.1A 电流，别用 0.3mm 硬扛；也可直接画成 3mm 宽的铜皮</td></tr>
+<tr><td class="mono">+5V（到灯珠 / 到 74AHCT125）</td><td class="mono">0.5 mm</td><td>单灯电流小，但要过 100nF 就近</td></tr>
+<tr><td class="mono">+3V3</td><td class="mono">0.4 mm</td><td>RDA5807M 与 OLED 分两路走，各自 100nF</td></tr>
+<tr><td class="mono">GND</td><td class="mono">铺铜</td><td>底层整片 + 顶层补，过孔缝合间距 ≤5mm；功放地单独一块，单点接主地</td></tr>
+<tr><td class="mono">AUD_L / AUD_R</td><td class="mono">0.3 mm</td><td>两侧包地，长度 &lt;25mm，不换层</td></tr>
+<tr><td class="mono">I2C_SDA / SCL</td><td class="mono">0.25 mm</td><td>远离 MT3608 电感 ≥10mm，不跨分割地</td></tr>
+<tr><td class="mono">ENC_A / ENC_B</td><td class="mono">0.25 mm</td><td>并行等长，包地</td></tr>
+<tr><td class="mono">RGB_DATA / RGB_DIN</td><td class="mono">0.25 mm</td><td>串联 330R 靠 ESP32 侧放</td></tr>
+<tr><td class="mono">FM_ANT</td><td class="mono">0.5 mm</td><td>最短、最直，周围不铺铜</td></tr>
+</tbody>
+</table>
+
+<h2>5. BOM（按你现有料 + 需补的）</h2>
+
+<table>
+<thead><tr><th style="width:70px">位号</th><th>名称</th><th style="width:120px">规格</th><th style="width:86px">封装</th><th style="width:56px">数量</th><th style="width:76px">状态</th></tr></thead>
+<tbody>
+<tr><td class="mono">U1</td><td>ESP32-C3 SuperMini</td><td>带 USB-C / LDO</td><td>模块 22.5×18</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">U2</td><td>RDA5807M 收音模块</td><td>RRD-102 Ver2.0</td><td>模块 20×15</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">U3</td><td>PAM8403 功放板</td><td>2×3W D 类</td><td>模块 21×18</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">U4</td><td>74AHCT125N</td><td>四路三态缓冲</td><td>DIP-14</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">U5</td><td>TP4056 充电板</td><td>Type-C 带保护</td><td>模块</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">U6</td><td>MT3608 升压板</td><td>2A 可调</td><td>模块 36×17</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">D1</td><td>WS2812B</td><td>5050 内置 IC</td><td>5050</td><td>1~4</td><td>已有</td></tr>
+<tr><td class="mono">SW1</td><td>拨动开关</td><td><b>≥1A 额定</b>（SS-12F23）</td><td>插件</td><td>1</td><td style="color:#b3261e">需换</td></tr>
+<tr><td class="mono">SW2</td><td>EC12 编码器</td><td>带按压，20 定位</td><td>插件</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">R1</td><td>电阻</td><td>330R</td><td>0805</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">R2~R6</td><td>电阻</td><td>10k</td><td>0805</td><td>5</td><td>已有</td></tr>
+<tr><td class="mono">R7,R8</td><td>电阻</td><td>100k</td><td>0805</td><td>2</td><td>已有</td></tr>
+<tr><td class="mono">C1</td><td>铝电解</td><td>100µF / 10V</td><td>直插 4×7</td><td>1</td><td>已有</td></tr>
+<tr><td class="mono">C2~C4</td><td>贴片电容</td><td>10µF / 16V</td><td>0805</td><td>3</td><td>已有</td></tr>
+<tr><td class="mono">C5~C17</td><td>贴片电容</td><td>100nF / 50V</td><td>0402</td><td>13</td><td>已有</td></tr>
+<tr><td class="mono">J4</td><td>OLED 屏</td><td>0.96" I2C SSD1306</td><td>4P 排母</td><td>1</td><td>已有?</td></tr>
+<tr><td class="mono">J1,J2,J3</td><td>焊盘 / 接线端子</td><td>2P</td><td>—</td><td>3</td><td>—</td></tr>
+<tr><td class="mono">J5</td><td>排针</td><td>1×3 2.54</td><td>—</td><td>1</td><td>需补</td></tr>
+<tr><td class="mono">—</td><td>喇叭</td><td><b>8Ω 2W</b>（别用 4Ω）</td><td>—</td><td>2</td><td>—</td></tr>
+<tr><td class="mono">—</td><td>锂电池</td><td>3.7V 1000mAh+</td><td>—</td><td>1</td><td>—</td></tr>
+<tr><td class="mono">—</td><td>天线线</td><td>75cm 软导线</td><td>—</td><td>1</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+  <b>喇叭选 8Ω，不要 4Ω</b>
+  PAM8403 在 5V / 4Ω 下峰值能吃到 1.2A 以上，MT3608（2A 输入）和你的电池保护板都会被顶到极限，表现是"低音一响就掉电重启"。<strong>8Ω 2W 喇叭在 5V 下约 0.45A，整机才稳</strong>。音量也够，桌面用完全没问题。
+</div>
+
+<h2>6. 上电顺序（一步都不能跳）</h2>
+
+<table>
+<thead><tr><th style="width:44px">步</th><th style="width:250px">焊什么</th><th>测什么 / 合格标准</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>空板</td><td>蜂鸣档量 <b>+5V↔GND、+3V3↔GND</b>，都必须不响。响了先找短路，别上电。</td></tr>
+<tr><td>1</td><td>只焊 U5 + J1 + SW1 + U6（<b>不焊 U1~U4、D1</b>）</td><td>电池上电、开关打开，量 U6 输出：<b>调到 5.00V ±0.05</b>。调不到就是电位器方向不对（逆时针降）。这一步做完再往下。</td></tr>
+<tr><td>2</td><td>焊 U1（ESP32）</td><td>量 U1 的 3V3 脚 = <b>3.3V ±0.1</b>；板载 LED 亮；USB 能识别串口。</td></tr>
+<tr><td>3</td><td>焊 R2/R3 上拉、J5 排针</td><td>烧 <code>Wire.begin(8,9)</code> + I2C 扫描：OLED 未焊时应该扫不到东西（正常），扫到 <b>0x10 或 0x11</b> 说明 RDA5807M 在（如果已焊）。</td></tr>
+<tr><td>4</td><td>焊 J4 + C8，插 OLED</td><td>屏幕点亮，扫到 <b>0x3C</b>。花屏/不亮先查 VCC-GND 有没有接反。</td></tr>
+<tr><td>5</td><td>焊 U2 + C7 + J6 天线</td><td>扫到 <b>0x10</b>；写频率 87.5~108，接耳机（先别接功放）能听到台，底噪正常。</td></tr>
+<tr><td>6</td><td>焊 C12/C13 隔直、U3 + C1 + C11</td><td>先不接喇叭，量 U3 静态电流 ≈ <b>15~25mA</b>；接 8Ω 喇叭出声，无"噗噗"自激。</td></tr>
+<tr><td>7</td><td>焊 U4 + R1 + D1 + C9/C10</td><td>跑彩虹测试，颜色正确不闪。若全白/乱闪 → <b>/OE 没接地</b> 或 DIN/DOUT 接反。</td></tr>
+<tr><td>8</td><td>焊 SW2 + R4~R6 + C14~C16</td><td>串口打印 A/B 状态，慢转一格只跳一个数，快转不丢步、不反向。</td></tr>
+</tbody>
+</table>
+
+<h2>7. 上电后最容易踩的 4 个坑</h2>
+
+<div class="grid2">
+<div class="callout bad" style="margin:0">
+<b>① 一放音乐就重启</b>
+功放瞬间拉流把 5V 拉塌，ESP32 复位。原因：C1（100µF）离功放太远，或 5V 走线太细。<br>
+解法：C1 焊在功放 +5V 脚 <b>5mm 内</b>；5V 主干 1.0mm 以上；换 8Ω 喇叭。
+</div>
+<div class="callout bad" style="margin:0">
+<b>② 灯珠不亮 / 只亮第一个</b>
+90% 是 <b>74AHCT125 的 /OE 悬空</b>（输出高阻），其次是 DIN 接成了 DOUT。<br>
+解法：1/4/10/13 脚全部接 GND；DIN 是<b>第 2 脚</b>，第 3 脚才是输出。
+</div>
+<div class="callout bad" style="margin:0">
+<b>③ 旋钮反转、跳数</b>
+A/B 接反 → 方向反（软件里交换即可）。跳数是消抖不够：<b>100nF 必须配外部 10k</b>，只靠内部 45k 会吞边沿。
+</div>
+<div class="callout bad" style="margin:0">
+<b>④ 收音全是"沙沙"+ 啸叫</b>
+天线太短或贴着铺铜。RDA5807M 下方必须挖空，天线用 <b>75cm</b> 软线沿板边伸出；功放增益别开满。
+</div>
+</div>
+
+<h2>8. 还差什么（需要你定）</h2>
+
+<table>
+<thead><tr><th style="width:200px">待定项</th><th>我的默认取值</th></tr></thead>
+<tbody>
+<tr><td>OLED 屏的引脚顺序</td><td>按 GND / VCC / SCL / SDA（SSD1306 最常见）。你的屏丝印不一样的话告诉我。</td></tr>
+<tr><td>灯珠数量</td><td>1 颗（板角）。想围一圈就告诉我几颗，我按链条改网表。</td></tr>
+<tr><td>板子尺寸</td><td>100 × 70 mm，2 层，1.6mm，嘉立创 5 片约 ¥30。要更小可以压到 90×60，但要牺牲走线余量。</td></tr>
+<tr><td>烧写方式</td><td>用 SuperMini 自带 USB-C / BOOT 键（GPIO9 现已不接 I2C，拉低不再影响总线）。</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<b>下一步：把这张板真正画进嘉立创EDA</b>
+设计已经闭合，可以直接开画。但我这边起不来编辑器窗口——<strong>嘉立创EDA 的 CLI 用 WMIC 拉起窗口，而这台机器的安全中心把 WMIC 拉黑了</strong>（我试了三次，都一样报 <code>SPAWN_OWNER_FAILED</code>）。<br><br>
+你只要做一件事：<strong>手动双击打开嘉立创EDA专业版，新建一个工程（或者告诉我工程放哪）</strong>，我就能通过 CLI 接管，把原理图、封装、布局、走线一路画完，并导出网表/BOM/Gerber 给你。
+</div>
+
+<div class="foot">
+文件生成于 2026-12-11 · FM-RADIO-C3 · REV 1.0 · 网表与布局均按实物模块核对
+</div>
+
+</div>
+</body>
+</html>

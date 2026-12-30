@@ -1,0 +1,22 @@
+const PAGE='e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PAGE);
+await eda.dmt_EditorControl.waitForDocumentReady(PAGE,30000);
+await new Promise(r=>setTimeout(r,800));
+const proj=await eda.dmt_Project.getCurrentProjectInfo();
+const id={projectId:proj.uuid,schematicName:'FM主板原理图_主图',pageName:'P1'};
+const cs=await eda.sch_PrimitiveComponent.getAll();
+const c=cs.find(x=>x.designator==='C26');
+const info={fields:{addIntoBom:c.addIntoBom,addIntoPcb:c.addIntoPcb,componentType:c.componentType,designator:c.designator,uniqueId:c.uniqueId,name:c.name}};
+const g=await eda.sch_SourcePrimitiveComponent.get({...id,designator:'C26'});
+const props=Object.assign({},g.value.properties);
+const res={info};
+for(const k of ['Symbol','SymbolName','Device','DeviceName','Devices','Footprint','FootprintName','Footprints','Unique ID']) delete props[k];
+props['Convert to PCB']='yes';
+try{ res.upd=await eda.sch_SourcePrimitiveComponent.update({...id,primitiveId:g.value.primitiveId,properties:props}); }catch(e){ res.updErr=String(e).slice(0,300); }
+await new Promise(r=>setTimeout(r,2000));
+let t=String(await eda.sch_Netlist.getNetlist('Protel2'));
+res.has=t.includes('C26');
+const cs2=await eda.sch_PrimitiveComponent.getAll();
+const c2=cs2.find(x=>x.designator==='C26');
+res.after=c2?{addIntoBom:c2.addIntoBom,addIntoPcb:c2.addIntoPcb}:null;
+return res;

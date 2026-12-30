@@ -1,0 +1,11 @@
+const proj=await eda.dmt_Project.getCurrentProjectInfo();
+const t=String(await eda.sch_Netlist.getNetlist('Protel2'));
+const all=t.split(/\(\r\n/).map(s=>s.replace(/\s+/g,' ').trim());
+const nets=all.filter(s=>/C26/.test(s)).map(s=>s.slice(0,300));
+const page='e98faaf326b0ff2a';
+const ws=await eda.sch_PrimitiveWire.getAll();
+const near=ws.filter(w=>{const l=w.line||[];for(let i=0;i<l.length;i+=2){if(l[i]>=990&&l[i]<=1110&&Math.abs(l[i+1]-960)<1)return true;}return false;}).map(w=>({id:w.primitiveId,net:w.net,line:w.line}));
+const attrs=await eda.sch_PrimitiveAttribute.getAll();
+const anear=attrs.filter(a=>a.x>=990&&a.x<=1110&&a.y>=940&&a.y<=980&&a.key==='Name').map(a=>({v:String(a.value||''),x:a.x,y:a.y,pid:a.parentPrimitiveId}));
+const comp=await eda.sch_SourcePrimitiveComponent.get({projectId:proj.uuid,schematicName:'FM主板原理图_主图',pageName:'P1',designator:'C26'});
+return {nets, near, anear, uid:comp.value && comp.value.properties && comp.value.properties['Unique ID'], c26:comp.value && {x:comp.value.x,y:comp.value.y,id:comp.value.primitiveId,pins:comp.value.pins}};

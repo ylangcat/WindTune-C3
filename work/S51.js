@@ -1,0 +1,13 @@
+const U=39.3700787, X=v=>+(v*U).toFixed(4);
+const log=[],err=[];
+const DEL=["f7bbe82602de2f58", "31236e410245617d", "66693ffc28311133", "63df8ea70ddd5603", "326e5e5fe2e3d6c5", "67ad9965b91ba318", "4bd0c8d47b410e0d", "a32b9ade3cf605f6", "c6c38cec2df6f402", "a5e02108e01cfbfe", "b789274f7daf3f55", "a86cf753a115b11f", "569fa9d511156c8b", "34904cd885a67a40", "34632a1b124f964a", "676df3567edcf044", "296b832e9dd83978", "5b02d0cd63653d71", "c7c1d6119518231a", "b71b0f627c38ff7c", "dcc591c325768ca5", "cbb100ad659c0919", "9c1300fa2bba321d", "8a0319abe45e343c", "8b5342bd3c2da5a9", "38e69064c4a62edf", "09f06ff030d80e72", "1a2017b00d21a2d5", "14c565efaea0a3e9", "a19231e72d266eb3", "49482877b4dcf955", "045b09ea9ffe5693", "2ed2c9413a923b16", "72b13afb3898fb00", "ae0823b6977ad3be", "d109fca7f8c44b29", "889ce16a37ca5bac", "2a842edce661a33c", "5f57a9e98f091ba4"];
+for(const id of DEL){
+  try{ await eda.pcb_PrimitiveString.delete(id); log.push('d'); }catch(e){ err.push('del '+id+': '+String(e&&e.message||e).slice(0,60)); }
+  await new Promise(r=>setTimeout(r,80));
+}
+const MOV=[["3646108279e0b675", 71.12, 47.59, 0.71, 0.13], ["7667bf2c7ad30255", 95.0, 17.1, 0.71, 0.13], ["1b1cabb0aadc00ee", 71.12, 43.78, 0.71, 0.13], ["ffde585973cc3946", 54.61, 13.3, 0.71, 0.13], ["5ba4b4321a922928", 59.69, 13.3, 0.71, 0.13], ["0e75fd0b91a70eed", 64.77, 13.3, 0.71, 0.13], ["09ecc0c2abf381d0", 95.0, 13.099, 0.71, 0.13], ["f1f40a8954a2b0f7", 40.64, 28.59, 0.71, 0.13], ["3abd561a46b9c4c2", 40.64, 23.002, 0.71, 0.13], ["0c42a31a74931c51", 87.63, 55.21, 0.71, 0.13], ["c7a2351b7c57da21", 38.1, 41.24, 0.71, 0.13], ["ec365a7ce1b06b02", 38.1, 37.43, 0.71, 0.13], ["902f97d2eb090a0f", 90.17, 38.84, 0.71, 0.13], ["94bf613124a1d189", 53.06, 6.54, 0.71, 0.13], ["e197e359e5931870", 57.15, 6.55, 0.71, 0.13], ["23af78f3f3643f9c", 90.17, 35.76, 0.71, 0.13], ["56fd5010ded422db", 62.23, 6.55, 0.71, 0.13], ["deb7f613b09344d9", 41.91, 38.935, 0.71, 0.13], ["00785129a108f2ea", 71.0, 6.35, 0.71, 0.13], ["9ee35de44fe65c0e", 86.36, 68.634, 0.71, 0.13], ["6baa405d71d0f896", 91.44, 67.034, 0.71, 0.13], ["174a2fa2e33d6408", 14.224, 33.55, 0.71, 0.13], ["8597c2bb9f87815a", 71.12, 54.81, 0.71, 0.13], ["e6b04dea7cd7e525", 71.12, 51.0, 0.71, 0.13], ["e9ed47bf509ca0ba", 89.9, 4.601, 0.71, 0.13], ["48c257fad0b68e40", 81.28, 4.296, 0.71, 0.13]];
+for(const [id,x,y,fs,lw] of MOV){
+  try{ await eda.pcb_PrimitiveString.modify(id,{x:X(x),y:X(y),fontSize:X(fs),lineWidth:X(lw),alignMode:5,rotation:0,mirror:false}); log.push('m'); }catch(e){ err.push('mov '+id+': '+String(e&&e.message||e).slice(0,60)); }
+  await new Promise(r=>setTimeout(r,80));
+}
+return {del:log.filter(x=>x=='d').length,mov:log.filter(x=>x=='m').length,err};
