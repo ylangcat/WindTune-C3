@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>WindTune C3 主板 · 丝印修正与整板验证报告</title>
+<style>
+  :root{--ink:#1c2430;--muted:#5b6778;--line:#dfe5ec;--bg:#f6f8fb;--card:#fff;--ok:#177245;--warn:#b45309;--bad:#b91c1c;--accent:#1456b8;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","Segoe UI",Arial,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 48px}
+  header{background:linear-gradient(135deg,#0f2d52,#1456b8);color:#fff;border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  header h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px}
+  header p{margin:2px 0;color:#dbe7ff;font-size:13px}
+  .badges{margin-top:10px}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;margin:0 6px 4px 0;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28)}
+  .badge.g{background:#0d7a4d;border-color:#25b77c}
+  h2{font-size:17px;margin:24px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:14px;margin:16px 0 6px;color:#243247}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 2px rgba(20,40,70,.04)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .kpi b{display:block;font-size:20px;color:#0f2d52;margin-bottom:2px}
+  .kpi span{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+  th{background:#eef3f9;color:#22324a;font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:12px}
+  ul{margin:6px 0 4px 18px;padding:0} li{margin:3px 0}
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+  figure img{width:100%;display:block;border-radius:6px}
+  figcaption{font-size:12px;color:var(--muted);padding:6px 2px 0}
+  .full{grid-column:1/-1}
+  .note{background:#fff8e8;border:1px solid #f1d59a;border-radius:10px;padding:10px 13px;margin:10px 0;color:#66440a;font-size:13px}
+  footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
+  @media(max-width:800px){.grid2,.figs{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>WindTune C3 · FM 收音机主板 — 丝印修正与整板验证报告</h1>
+  <p>工程：WindTune C3（100×70 mm，四角 R3 mm 圆角） · EDA：EasyEDA Pro V4.1.140 · 日期：2026-12-26</p>
+  <div class="badges">
+    <span class="badge g">丝印已修正并保存</span>
+    <span class="badge g">全板 27 网连通 OPEN=0</span>
+    <span class="badge g">排布重叠 0</span>
+    <span class="badge">EDA DRC 剩 1 条（原理图/PCB 网表差异，非铜皮/间距）</span>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>40 / 141</b><span>器件 / 焊盘</span></div>
+  <div class="kpi"><b>262 / 27</b><span>走线段 / 过孔</span></div>
+  <div class="kpi"><b>73 / 40</b><span>丝印字符串 / 位号（全部正向）</span></div>
+  <div class="kpi"><b>0.156 mm</b><span>全板最小形状感知间距（JLC 下限 0.127 mm）</span></div>
+</div>
+
+<h2>1. 丝印修正明细（第 11 版）</h2>
+<div class="card">
+<table>
+<tr><th>类别</th><th>对象 / 位置</th><th>修正前问题</th><th>修正后</th></tr>
+<tr><td>倒置位号</td><td>U6、C18、C19、C20、C23、C24、R9、R10</td><td>位号旋转 180°/−180°，显示倒置；R9/R10 还在板边被挤成竖向</td><td>40 个位号统一 rotation=0，全部正向；R9/R10 移至元件右侧 (98.92,14.50 / 18.00)</td></tr>
+<tr><td>压器件轮廓</td><td>U1 / ESP32-C3</td><td>“ESP32-C3” 被模块顶边穿过，“U1” 在轮廓内</td><td>“U1” (56.0,62.20)、“ESP32-C3” (52.7,63.20)，整体位于轮廓上方，间隙 ≥1.0 mm</td></tr>
+<tr><td>压器件轮廓</td><td>C23 位号 / 100nF</td><td>C23 位号压 0805 外框，100nF 压在上边线</td><td>C23 (59.95,67.05) 左移，距外框 ≥0.4 mm；100nF (62.15,68.65) 上移，距外框/板边均留空</td></tr>
+<tr><td>贴焊盘</td><td>R7 / R8 的 100kΩ</td><td>文字右端紧贴 R7.1 / R8.2 焊盘（间隙 0 mm），R8 值与位号过近</td><td>100kΩ 左移到 x=32.55；R8 值下移到 y=32.45，与焊盘间隙 ≥1.4 mm</td></tr>
+<tr><td>贴外框</td><td>C21 / C7 的位号与值</td><td>位号几乎贴 0805 外框/焊盘</td><td>位号 x=42.45、值 x=42.05，距外框 ≥0.25 mm</td></tr>
+<tr><td>排布过紧</td><td>R4/R5/R6 + C18/C19/C20 两列</td><td>值标签夹在两列之间，100nF 距下一颗焊盘仅 0.09 mm</td><td>每列改竖向堆叠：位号(R)→10kΩ→位号(C)→100nF，居中对齐；间距均 ≥0.6 mm，100nF 放在电容下方 y=2.55</td></tr>
+<tr><td>排布过紧</td><td>R1 / R2 / C3 / R3 / C4 右侧标签列</td><td>位号与值仅 0.08 mm 间隙，视觉几乎粘连</td><td>位号上移 0.15、值下移 0.15（位号 y=中心+0.30，值 y=中心−1.00），间隙 ≥0.4 mm</td></tr>
+<tr><td>板边/方向</td><td>R9 / R10 的 10kΩ</td><td>位号贴右边框且倒置；值压在器件下方过近</td><td>位号正向置于右侧并留板边距；值改 y=12.40 / 15.95，避开相邻器件</td></tr>
+<tr><td>重复标记</td><td>C25、C22 的 “+” 字符串</td><td>封装自带 “+” 极性标记，又叠加了字符串 “+”，与圆框/焊盘重叠</td><td>删除 2 个重复 “+”；保留封装自带极性标记</td></tr>
+<tr><td>极性区拥挤</td><td>J1 电池座</td><td>“+ J1 −” 三者在连接器下方挤成一排，负号压在轮廓角上不可见</td><td>位号 J1 移到左侧 (2.55,37.85)；加号放 (4.95,36.00)，负极改为清晰 “NEG” (7.03,36.00)，与上下轮廓均有间隙</td></tr>
+<tr><td>其他微调</td><td>C1/C2 的 1uF、C26 的 100nF、D2 位号</td><td>1uF 紧贴焊盘/外框；C26 标注贴近本体；D2 位号贴近外形</td><td>1uF x→91.85；C26 100nF y→59.20；D2 (90.5,56.10)；均已复核无重叠</td></tr>
+</table>
+<p style="margin:8px 0 0;color:var(--muted);font-size:12px">结果：丝印字符串 75 → 73（删除 2 个重复 +），位号 40 个全部正向；丝印自检（压焊盘/互相重叠/出板）0 项；逐区放大截图复核通过。</p>
+</div>
+
+<div class="figs">
+  <figure class="full"><img src="work/final_all28.png" alt="整板丝印"><figcaption>整板预览：全部位号正向、各功能区的标注不再叠字/压焊盘</figcaption></figure>
+  <figure><img src="work/final_top28.png" alt="上部 U1/C23/U7"><figcaption>上部：ESP32-C3 与 U1 移出模块轮廓；C23 位号/100nF 清晰分离</figcaption></figure>
+  <figure><img src="work/final_pwr28.png" alt="电源区"><figcaption>电源区：J1 位号左移，+ / NEG 明确，C25/C22 仅保留封装自带 + 标记</figcaption></figure>
+  <figure><img src="work/final_rc28.png" alt="编码器 RC 列"><figcaption>编码器/按键 RC 列：每列竖向堆叠 R→10kΩ→C→100nF，等距对齐</figcaption></figure>
+  <figure><img src="work/final_right28.png" alt="右侧音频/功放"><figcaption>右侧：R9/R10 正向、值标注清晰；C1/C2 1uF 与位号留空</figcaption></figure>
+</div>
+
+<h2>2. 整板逻辑 / 电气连通性验证</h2>
+<div class="card">
+<p style="margin:0 0 8px">按网表逐网核对（共 27 个有网络名的网络，141 个焊盘）并与实时走线做并查集连通检查：<b class="ok">OPEN = 0</b>，无断网、无短路。</p>
+<table>
+<tr><th>功能链</th><th>实际连接</th><th>结论</th></tr>
+<tr><td>电池输入 / 充电</td><td>J1.1 VBAT → U5.2(BAT+)；J1.2 BAT_NEG → U5.3(BAT−)；U5 板载 USB-C 输入；U5.4 GND</td><td class="ok">正确</td></tr>
+<tr><td>保护输出 / 总开关</td><td>U5.1 OUT+ → VBAT_PROT → D1(2→1, SS34) → D_SW → SW1 → VSYS；“K” 标在 D_SW 侧（阴极）</td><td class="ok">方向正确</td></tr>
+<tr><td>VSYS 滤波 / 升压</td><td>VSYS：C25(100µF)+C6(10µF) → U6.1(VIN)；U6.4(OUT)=+5V；U6.2/3=GND；U6 为 SX1308 升压模块</td><td class="ok">正确</td></tr>
+<tr><td>+5V 负载与去耦</td><td>+5V → U1.16(5V)、U7.14(VCC)、D2.1(VDD)、U3.1(5V+)、C7/C22/C23/C24/C5/C8；C22 为 100µF 主储能</td><td class="ok">正确</td></tr>
+<tr><td>+3V3 产生与分配</td><td>U1.14（SuperMini 板载 LDO 3V3）→ U2.5(RDA5807)、U4.2(OLED)、C26、R1/R2/R4/R5/R6 上拉、C3/C4 去耦</td><td class="ok">正确（3.3V 负载约数十 mA，模块 LDO 余量足够）</td></tr>
+<tr><td>I²C 总线</td><td>U1.3(SDA) ↔ U2.1 ↔ U4.4；U1.6(SCL) ↔ U2.2 ↔ U4.3；R1/R2 10k 上拉到 +3V3</td><td class="ok">正确</td></tr>
+<tr><td>旋转编码器</td><td>SW2.A → ENC_A → R4(10k↑)+C18(100nF↓) → U1.13；SW2.B → ENC_B → R5+C19 → U1.1；SW2.C/4/5 → GND</td><td class="ok">正确（硬件 RC 消抖 1 ms）</td></tr>
+<tr><td>按键 KEY</td><td>SW3.1/4 → ENC_SW → R6(10k↑)+C20(100nF↓) → U1.2；SW3.2/3 → GND</td><td class="ok">正确</td></tr>
+<tr><td>电池电压采样</td><td>VBAT → R7(100k) → VBAT_SENSE → R8(100k) → GND；C21(100nF) 滤波；VBAT_SENSE → U1.10(ADC)</td><td class="ok">正确（1:1 分压，量程 0–3.3V 对应 0–6.6V）</td></tr>
+<tr><td>FM 收音 / 天线</td><td>J3.5(ANT) → U2.10；J3.1–4 屏蔽脚 → GND；U2 由 +3V3/GND 供电，I²C 接 U1</td><td class="ok">正确</td></tr>
+<tr><td>音频耦合 / 混音 / 功放</td><td>U2.7/8(AUDIO_L/R) → C1/C2(1µF) → PAM_L/PAM_R → R9/R10(10k) → MONO → U3.3(L-IN) 与 U3.4(R-IN)；U3 输出 SPK_L±/SPK_R± 为单焊盘飞线网络</td><td class="ok">正确（立体声经 10k 无源混成单声道，双声道功放同相驱动）</td></tr>
+<tr><td>RGB 灯珠电平转换</td><td>U1.12 RGB_DATA → R3(330Ω) → RGB_1A → U7.2(1A)；U7.3(1Y) → RGB_DIN → D2.4(DIN)；U7 由 +5V 供电；U7 的 1/4/10/13(低有效 OE#) 接地使能，未用输入 5/9/12 接地、未用输出 6/8/11 悬空；D2.2(DOUT) 悬空（链尾）</td><td class="ok">正确，符合 CMOS 未用脚处理</td></tr>
+<tr><td>未用 / 预留脚</td><td>U1 的 4/5/7/8/9/11；U2.4；U5.5/6（模块外壳/USB 侧焊盘）；U3 的 SPK_L±/SPK_R± 四个喇叭输出</td><td>均为设计性未连接；喇叭由用户飞线，J2 已按要求删除</td></tr>
+</table>
+<p style="margin:10px 0 0"><b>逻辑结论：</b>电源链路、充电与保护、升压、3.3V 分配、I²C、编码器/按键、电池采样、FM 收音与功放音频、RGB 电平转换均按设计导通，无断网或误连，<b class="ok">整板逻辑可以正常运行</b>。</p>
+</div>
+
+<h2>3. 线宽与载流能力核查（1 oz 外层，IPC-2221）</h2>
+<div class="card">
+<table>
+<tr><th>实际线宽</th><th>IPC 载流 @ΔT=10°C</th><th>@ΔT=20°C</th><th>使用网络与评估</th></tr>
+<tr><td class="mono">1.00 mm</td><td class="mono">2.39 A</td><td class="mono">3.24 A</td><td>VBAT 主干、VBAT_PROT 主干、D_SW、VSYS 主干、+5V 主干（U6→U3）、+5V 至功放/灯珠主干。供 5V/1.4A 峰值（PAM8403 2×3W）及充电 1A 均有 ≥1.7× 余量</td></tr>
+<tr><td class="mono">0.80 mm</td><td class="mono">2.03 A</td><td class="mono">2.76 A</td><td>BAT_NEG 充电回流、VSYS→U6 输入支路、+5V→U1/U7/D2 及 +5V→U3 末段支路、+5V 去耦主干。满足 1A 充电与功放支路峰值</td></tr>
+<tr><td class="mono">0.60 mm</td><td class="mono">1.65 A</td><td class="mono">2.24 A</td><td>+5V 就近去耦支路（C5/C8/C22/C23/C24 等），只承载局部脉冲电流</td></tr>
+<tr><td class="mono">0.51 mm</td><td class="mono">1.47 A</td><td class="mono">1.99 A</td><td>VBAT_SENSE 采样支路、R7 分压支路（实际 &lt;0.1 mA），以及少量去耦短支路</td></tr>
+<tr><td class="mono">0.50 mm</td><td class="mono">1.45 A</td><td class="mono">1.96 A</td><td>+3V3 分配，负载为 OLED + RDA5807 + 上拉，约数十 mA，余量 &gt;10×</td></tr>
+<tr><td class="mono">0.25 mm</td><td class="mono">0.88 A</td><td class="mono">1.19 A</td><td>全部信号线（I²C/编码器/按键/采样/音频/RGB），实际电流 mA 级；GND 回流由顶层+底层双面铺铜与 3 个 GND 过孔/44 个 GND 焊盘承担</td></tr>
+</table>
+</div>
+
+<h2>4. 间距 / DRC 核查结果</h2>
+<div class="card">
+<ul>
+  <li><b>EDA 原生 DRC：</b>仅 1 条 <span class="mono">Import Changes / Netlist Error</span>（原理图仍保留已删除的 J2 及 U3 引脚定义，与 PCB 网表不完全匹配）；<b>无任何 Clearance / Short / Unconnected 类错误</b>。</li>
+  <li><b>形状感知间距复核：</b>圆形/椭圆焊盘按真实外形计算，最小间距 <b class="ok">0.156 mm</b>，全板无 &lt;0.127 mm（嘉立创 1 oz 最小线距）的项目。</li>
+  <li><b>0.156–0.248 mm 的偏紧点共 26 处</b>（均高于工艺下限、EDA DRC 通过）：RGB_1A 邻近 C3/R2 约 0.156–0.183 mm；GND 邻近 U7.14 / U1.16 约 0.156 mm；SDA 邻近 R1.1 约 0.156 mm；RGB_1A 过孔–SDA 约 0.157 mm；SCL 过孔–U1.12 约 0.173 mm；MONO 邻近 C5/C8 约 0.174–0.192 mm；GND–VSYS 0.224 mm；+3V3 过孔–GND 0.225 mm；SDA–U1.15 0.228 mm；+5V–MONO 0.235 mm；GND–U7.11 0.236 mm；GND–U5.2/3 0.248 mm。</li>
+  <li><b>其他：</b>器件重叠 0；焊盘距板边最小 1.19 mm（U7.14，满足边缘安全距离）；铺铜：顶层 GND + 底层 GND 已重建并保存；GND 缝合过孔 3 个（(82.53,4.60)、(89.51,4.60)、(70.45,51.83)）。</li>
+</ul>
+</div>
+
+<div class="note">
+<b>说明 / 建议</b>
+<ul>
+  <li>丝印修改仅在顶层丝印与位号属性上完成，未改动任何铜皮、走线、焊盘或网络，因此电气验证结果与修改前一致。</li>
+  <li>功放喇叭输出（SPK_L±、SPK_R±）按要求不设 J2，保留模块焊盘用于飞线；这四个网络为单焊盘飞线网络，属正常状态。</li>
+  <li>若要把 EDA DRC 清零，只需在原理图删除 J2 并同步 U3 删脚后的网表；这不影响 PCB 实际运行。</li>
+  <li>首次上电建议用限流电源从 J1 供电，先确认 VSYS / +5V / +3V3 电压后，再装上功放模块与喇叭。</li>
+</ul>
+</div>
+
+<footer>WindTune C3 · 丝印修正与整板验证报告 · 2026-12-26 · 数据来自最终保存的 EDA 工程（40 器件 / 141 焊盘 / 262 走线 / 27 过孔 / 2 铺铜）</footer>
+</div>
+</body>
+</html>

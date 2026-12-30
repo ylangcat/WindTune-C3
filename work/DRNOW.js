@@ -1,0 +1,16 @@
+const PCB='5a0ce3175f7b723a', SCH='e98faaf326b0ff2a';
+await eda.dmt_EditorControl.openDocument(PCB);
+await eda.dmt_EditorControl.waitForDocumentReady(PCB,30000);
+await new Promise(r=>setTimeout(r,400));
+const comps=await eda.pcb_PrimitiveComponent.getAll();
+const pads=await eda.pcb_PrimitivePad.getAll();
+const u1=comps.find(c=>c.designator==='U1');
+const out={u1pads:pads.filter(p=>u1&&p.primitiveId.indexOf(u1.primitiveId)===0).map(p=>({n:String(p.padNumber),net:p.net||''})).sort((a,b)=>+a.n-+b.n)};
+await eda.dmt_EditorControl.openDocument(SCH);
+await eda.dmt_EditorControl.waitForDocumentReady(SCH,30000);
+await new Promise(r=>setTimeout(r,500));
+const t=String(await eda.sch_Netlist.getNetlist('Protel2'));
+const blk=(name)=>{ const i=t.indexOf('\n'+name+'\n'); if(i<0){ const j=t.indexOf('\n'+name+' \n'); if(j<0) return null; return t.slice(j,j+500);} return t.slice(i,i+500); };
+out.sda=blk('SDA'); out.scl=blk('SCL'); out.c26in=[...t.matchAll(/C26-\d/g)].map(m=>m[0]).slice(0,5);
+out.has3v3=blk('+3V3');
+return out;
