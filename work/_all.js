@@ -1,0 +1,1 @@
+await eda.dmt_EditorControl.openDocument('5a0ce3175f7b723a');await eda.dmt_EditorControl.waitForDocumentReady('5a0ce3175f7b723a',30000);await eda.dmt_EditorControl.zoomToAllPrimitives();return 1;

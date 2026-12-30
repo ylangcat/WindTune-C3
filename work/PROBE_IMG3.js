@@ -1,0 +1,13 @@
+const r={};
+const S=fn=>{ try{ return String(fn).slice(0,900); }catch(e){ return 'ERR'; } };
+r.imgCreate=S(eda.pcb_PrimitiveImage.create);
+r.imgModify=S(eda.pcb_PrimitiveImage.modify);
+r.regionCreate=S(eda.pcb_PrimitiveRegion.create);
+r.polyCreate=S(eda.pcb_PrimitivePolyline.create);
+r.fillCreate=S(eda.pcb_PrimitiveFill.create);
+r.strCreate=S(eda.pcb_PrimitiveString.create);
+r.addCustomLayer=S(eda.pcb_Layer.addCustomLayer);
+r.sysFS=Object.getOwnPropertyNames(Object.getPrototypeOf(eda.sys_FileSystem));
+r.sysDlg=Object.getOwnPropertyNames(Object.getPrototypeOf(eda.sys_Dialog));
+r.sysFC=Object.getOwnPropertyNames(Object.getPrototypeOf(eda.sys_FormatConversion||{}));
+return r;
