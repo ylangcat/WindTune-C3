@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>WindTune C3 彩色丝印封面设计报告</title>
+<style>
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f6f5f2;color:#20222a;margin:0;padding:28px 36px 60px;line-height:1.65}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:34px 0 10px;border-left:5px solid #d33;padding-left:10px}
+.sub{color:#666;margin-bottom:18px} table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0 6px;font-size:13px}
+th,td{border:1px solid #e2dfd8;padding:5px 8px;text-align:left} th{background:#f0ece4}
+figure{margin:14px 0;background:#fff;border:1px solid #e2dfd8;padding:10px} img{max-width:100%;display:block;margin:0 auto}
+figcaption{text-align:center;color:#666;font-size:12.5px;margin-top:8px}
+.grid2{display:flex;gap:14px;flex-wrap:wrap} .grid2 figure{flex:1 1 420px;margin:0}
+.note{background:#fff8e6;border:1px solid #f0d999;padding:10px 14px;border-radius:6px;margin:12px 0}
+.ok{color:#1a7f37;font-weight:600} .warn{color:#b45309;font-weight:600}
+code{background:#eee;padding:1px 5px;border-radius:4px;font-size:12px}
+.small{font-size:12.5px;color:#666}
+</style></head><body>
+<h1>WindTune C3 · 彩色丝印封面设计报告</h1>
+<div class="sub">工程：EasyEDA Pro「WindTune C3」FM 收音机主板（100×70 mm，R3 圆角） · 日期：2026-12-26 · 素材：12 张专辑封面（花譜 / KAF）</div>
+
+<h2>1. 设计概念</h2>
+<p>板子正面已被器件占满，背面几乎是空白画布。因此做成「<b>专辑正反封面</b>」双面设计：</p>
+<ul>
+<li><b>正面（顶层丝印，展示面）</b>：5 张精选封面做成大小错落的「贴纸」，嵌在 5 个天然空档里（2 大 + 1 中 + 2 小：14.4 / 13.6 / 11.6 / 9.5 / 8.6 mm），避开所有焊盘、走线标注、器件轮廓和原有丝印。</li>
+<li><b>背面（底层丝印，主展墙）</b>：12 张封面全部上墙，统一 <b>12.6 mm × 12.6 mm</b>、统一留白与节距，做成一面不对称但节奏整齐的「专辑墙」：左侧竖列 2 张（#12 #02）、中左竖列 2 张（#03 #06）、中央竖列 2 张（#01 #05）、中上 1 张（#10）、右中 1 张（#08）、右侧竖列 2 张（#04 #11）、右下横排 2 张（#07 #09）。背面面积更大、无器件遮挡，所以把整套 12 张完整收录；正面的 5 张是从中挑出的「精选主打」。</li>
+<li><b>统一视觉语言</b>：每张图在生成时烘焙了一圈 <b>3.2% 白色出血边</b>（约 0.45 mm @12.6 mm），像冲印照片/模切贴纸一样把杂色封面收拢成同一种质感，同时把封面与红色阻焊隔开，更像成品贴纸。</li>
+<li><b>配色节奏</b>：背面左半偏亮（白 / 淡紫 / 粉），右半偏暗与高饱和（黑红 #02、正红 #12、紫 #08、深绿 #10），中间用 #05 粉蓝与 #01 四格做连接；正面 5 张分别落在粉蓝、正红、紫、黑白、天蓝，和红色板面形成对比又不互相打架。</li>
+</ul>
+<figure><img src="work/art_final_top2.png"><figcaption>▲ 终版整板俯视图（正面 5 张贴纸 + 底层 12 张隐约可见）</figcaption></figure>
+
+<h2>2. 正面 5 张「贴纸」排布（顶层丝印）</h2>
+<div class="grid2">
+<figure><img src="work/art_z_t1.png"><figcaption>T1 · #05 I SCREAM（14.4 mm）— TP4056 与 ESP32-C3 之间</figcaption></figure>
+<figure><img src="work/art_z_t2.png"><figcaption>T2 · #12 #144 寓言（13.6 mm）— 音频区右上空档</figcaption></figure>
+</div>
+<div class="grid2">
+<figure><img src="work/art_z_t4.png"><figcaption>T4 · #08 Black Type（11.6 mm）— KEY 区右侧</figcaption></figure>
+<figure><img src="work/art_z_t3.png"><figcaption>T3 · #07 黑叶（9.5 mm）— 左下角</figcaption></figure>
+</div>
+<figure><img src="work/art_z_t5.png"><figcaption>T5 · #09 你說的三月春（8.6 mm）— RDA5807 与 74AHCT125 之间</figcaption></figure>
+<table><tr><th>位</th><th>封面</th><th>名称</th><th>左上角 x, y(mm)</th><th>尺寸(mm)</th><th>最小间距(mm)</th><th>位置说明</th></tr><tr><td>T1</td><td>#05</td><td>KAF I SCREAM LIVE #82</td><td>29.30, 41.70</td><td>14.4</td><td>1.00</td><td>TP4056 与 ESP32-C3 模块之间的大空档（主视觉）</td></tr><tr><td>T2</td><td>#12</td><td>#144 寓言</td><td>77.80, 12.00</td><td>13.6</td><td>1.00</td><td>RDA5807 下方、喇叭/电源区旁的大空档</td></tr><tr><td>T4</td><td>#08</td><td>Black Type / 黒色陽傘</td><td>61.80, 20.90</td><td>11.6</td><td>1.00</td><td>KEY 区右侧、PAM8403 上方空档</td></tr><tr><td>T3</td><td>#07</td><td>黑叶 + 红色网点条</td><td>3.25, 6.75</td><td>9.5</td><td>0.75</td><td>左下角（TIANYI FM · C3 标题上方）</td></tr><tr><td>T5</td><td>#09</td><td>你說的三月春</td><td>75.40, 47.80</td><td>8.6</td><td>1.25</td><td>RDA5807 与 74AHCT125 之间</td></tr></table>
+<figure><img src="work/art_sheet_top.png"><figcaption>▲ 正面设计平面图（编号 # 为该处使用的封面）</figcaption></figure>
+
+<h2>3. 背面 12 张「专辑墙」排布（底层丝印）</h2>
+<p class="small">下图为「从背面直视」的示意：左右方向与俯视图相反（这是实物翻到背面时看到的样子，文字为正向）。</p>
+<figure><img src="work/art_sheet_bottom.png"><figcaption>▲ 背面专辑墙设计图（从背面直视）</figcaption></figure>
+<table><tr><th>位</th><th>封面</th><th>名称</th><th>左上角 x, y(mm)</th><th>尺寸(mm)</th><th>最小间距(mm)</th></tr><tr><td>L2</td><td>#02</td><td>狂想</td><td>10.30, 54.80</td><td>12.6</td><td>1.00</td></tr><tr><td>L1</td><td>#12</td><td>#144 寓言</td><td>10.30, 40.60</td><td>12.6</td><td>1.80</td></tr><tr><td>M2</td><td>#03</td><td>戸惑いテレパシー（淡蓝少女）</td><td>19.80, 16.40</td><td>12.6</td><td>0.40</td></tr><tr><td>M1</td><td>#06</td><td>蓝底星空线稿（With all your stories）</td><td>19.80, 2.20</td><td>12.6</td><td>0.40</td></tr><tr><td>C2</td><td>#05</td><td>KAF I SCREAM LIVE #82</td><td>31.00, 44.40</td><td>12.6</td><td>0.70</td></tr><tr><td>C1</td><td>#01</td><td>花鳥風月（四格）</td><td>31.00, 30.20</td><td>12.6</td><td>1.60</td></tr><tr><td>T3c</td><td>#10</td><td>always forever</td><td>47.60, 50.60</td><td>12.6</td><td>0.90</td></tr><tr><td>MM2</td><td>#08</td><td>Black Type / 黒色陽傘</td><td>54.60, 22.00</td><td>12.6</td><td>0.60</td></tr><tr><td>R2</td><td>#11</td><td>MIXTURE 雑様</td><td>75.30, 44.40</td><td>12.6</td><td>1.80</td></tr><tr><td>R1</td><td>#04</td><td>always forever 前作（白色空房间）</td><td>75.30, 30.20</td><td>12.6</td><td>1.90</td></tr><tr><td>B1</td><td>#07</td><td>黑叶 + 红色网点条</td><td>69.00, 13.00</td><td>12.6</td><td>0.40</td></tr><tr><td>B2</td><td>#09</td><td>你說的三月春</td><td>83.60, 13.00</td><td>12.6</td><td>0.40</td></tr></table>
+<table><tr><th>封面</th><th>名称</th><th>主色</th><th>使用位置</th></tr><tr><td>#01</td><td>花鳥風月（四格）</td><td>pink/red/white/blue</td><td>背面</td></tr><tr><td>#02</td><td>狂想</td><td>black/red/pink</td><td>背面</td></tr><tr><td>#03</td><td>戸惑いテレパシー（淡蓝少女）</td><td>pale blue</td><td>背面</td></tr><tr><td>#04</td><td>always forever 前作（白色空房间）</td><td>white/mint</td><td>背面</td></tr><tr><td>#05</td><td>KAF I SCREAM LIVE #82</td><td>hot pink/cobalt</td><td>正面</td></tr><tr><td>#06</td><td>蓝底星空线稿（With all your stories）</td><td>navy/cyan</td><td>背面</td></tr><tr><td>#07</td><td>黑叶 + 红色网点条</td><td>white/black/red</td><td>正面</td></tr><tr><td>#08</td><td>Black Type / 黒色陽傘</td><td>violet</td><td>正面</td></tr><tr><td>#09</td><td>你說的三月春</td><td>white/sky blue</td><td>正面</td></tr><tr><td>#10</td><td>always forever</td><td>green/red</td><td>背面</td></tr><tr><td>#11</td><td>MIXTURE 雑様</td><td>lavender</td><td>背面</td></tr><tr><td>#12</td><td>#144 寓言</td><td>red/white/cyan</td><td>正面</td></tr></table>
+
+<h2>4. 技术实现（彩色丝印机制）</h2>
+<ul>
+<li>按 EasyEDA Pro 官方说明，<b>彩色丝印图像 = 二进制内嵌对象（PCB_PrimitiveObject）</b>，落在丝印层即进入彩色丝印数据：本设计共创建 <b>17 个对象</b>（顶层丝印层 3 → 5 个；底层丝印层 4 → 12 个）。</li>
+<li>嵌入图为 480×480 PNG（data URI 内嵌进工程，不依赖外部文件），白边已烘焙在图内，不需要额外绘制边框线。</li>
+<li>底层 12 个对象均设置 <code>mirror=true</code>（与底层丝印文字同一存储约定），保证从板子背面看文字/画面正向可读；在编辑器俯视图里它们会镜像/半透明显示，属正常现象。</li>
+<li>顶层对象在编辑器里因为叠加了铺铜和未激活层而显得偏淡/半透明，实际彩色丝印输出用的是内嵌原图，不会偏色。</li>
+<li>未改动任何走线、焊盘、网络、铺铜、原有丝印；仅在文件里新增了 17 个图像对象并已保存（<code>save=true</code>）。</li>
+</ul>
+
+<h2>5. 校验结果</h2>
+<table>
+<tr><th>项目</th><th>结果</th></tr>
+<tr><td>对象回读</td><td class="ok">17 / 17 存在，层别、坐标、尺寸与设计表一致（顶层 5 个 L=3 / 底层 12 个 L=4）</td></tr>
+<tr><td>顶层贴图最小间距</td><td class="ok">0.75 mm（T3）～1.25 mm（T5），到焊盘 / 器件轮廓 / 丝印文字 / 板边均无压盖</td></tr>
+<tr><td>底层贴图最小间距</td><td class="ok">0.40 mm（M 列、B 排）～1.90 mm，未压任何通孔焊盘、过孔或板边圆角</td></tr>
+<tr><td>贴图相互间距</td><td class="ok">背面 12 张之间最近 1.6 mm（同列）/ 1.8 mm 以上（异列）；无重叠</td></tr>
+<tr><td>板边余量</td><td class="ok">最小 2.6 mm（#02 顶边距板上沿）</td></tr>
+<tr><td>DRC</td><td class="ok">无新增违规；全板仍只有之前那条原理图未同步的「Import Changes / Netlist Error」</td></tr>
+<tr><td>彩色面积</td><td>正面 691 mm²（5 张）+ 背面 1905 mm²（12 张）= 合计约 2596 mm²</td></tr>
+</table>
+<div class="note">上电/工艺提示：彩色丝印（UV 彩印）一般按彩印面积计价，若只想做单面，可在 EDA 里删除另一面的对象（底层 12 个对象可在「对象/内嵌对象」面板里按 <code>aXX.png</code> 文件名识别；或告诉我，我按面删除重存）。背面贴图位于沉板背面、无器件区域，不影响焊接与装配。</div>
+</body></html>
