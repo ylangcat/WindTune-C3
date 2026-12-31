@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoardLens · 板鉴 — AI PCB 评审工作台</title>
+<style>
+:root{--bg:#07111d;--panel:#0d1b2c;--panel2:#122338;--line:#1e3852;--txt:#e2ecf7;--muted:#8aa3bc;--accent:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#93c5fd}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.16),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(52,211,153,.08),transparent 60%),var(--bg);min-height:100vh}
+.top{display:flex;align-items:center;gap:16px;padding:16px 26px;border-bottom:1px solid var(--line);background:rgba(7,17,29,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font-size:22px;color:var(--accent)}
+.brand{font-weight:800;font-size:19px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.brand .zh{color:var(--muted);font-weight:500;font-size:14px;margin-left:2px}
+.doc-title{color:var(--muted);font-size:14px;padding-left:16px;border-left:1px solid var(--line)}
+.top .spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#a5e3ff;background:#0b2b40;border:1px solid #17527a;border-radius:999px;padding:4px 11px}
+.tabs{display:flex;gap:8px;padding:16px 26px 0;max-width:1360px;margin:0 auto;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--muted);border:1px solid transparent;border-bottom:2px solid transparent;padding:9px 16px;border-radius:10px 10px 0 0;font:inherit;font-weight:600;cursor:pointer}
+.tabs button:hover{color:var(--txt);background:rgba(255,255,255,.03)}
+.tabs button.active{color:var(--txt);background:var(--panel);border-color:var(--line);border-bottom-color:var(--accent)}
+main{max-width:1360px;margin:0 auto;padding:18px 26px 30px}
+section{margin-top:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:16px}
+.panel h2{margin:0 0 12px;font-size:16px;color:#cfe9ff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#0b2138,#0d2b3e 60%,#103a47);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 15px;font-weight:700;font-size:13px}
+.b-PASS{background:#064e3b;color:#a7f3d0}.b-PASS_WITH_WARNINGS{background:#5b3a09;color:#fde68a}.b-FAIL{background:#641c1c;color:#fecaca}
+.hero .score{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.hero .score small{font-size:13px;color:var(--muted);font-weight:500}
+.hero .meta{font-size:13px;color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.stat{background:rgba(7,17,29,.55);border:1px solid var(--line);border-radius:12px;padding:8px 13px;min-width:86px}
+.stat b{display:block;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.board{background:#07111d;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;justify-content:center}
+.board svg{width:100%;height:auto;max-height:470px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid #172c42;vertical-align:top}
+th{color:var(--muted);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.p-pass,.p-info{background:#0b3550;color:#a5e3ff}.p-warn,.p-warning{background:#4a3308;color:#fde68a}
+.p-fail,.p-error{background:#4c1717;color:#fecaca}.p-low{background:#064e3b;color:#a7f3d0}
+.p-medium{background:#4a3308;color:#fde68a}.p-high{background:#4c1717;color:#fecaca}.p-unknown{background:#1e293b;color:#cbd5e1}
+.muted{color:var(--muted);font-size:12.5px}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input[type=text],input:not([type]){flex:1;min-width:220px;background:#081523;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 13px;font:inherit;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:600}
+button:hover{border-color:#2f5a80}
+button.primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff}
+button.primary:hover{filter:brightness(1.1)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.provider{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:rgba(8,21,35,.5);cursor:pointer}
+.provider.disabled{opacity:.55;cursor:not-allowed}
+.provider input{margin-top:4px;accent-color:var(--accent)}
+.provider .pname{font-weight:700}
+.provider .pmeta{font-size:12.5px;color:var(--muted);word-break:break-all}
+.notice{font-size:13px;color:#fde68a;background:#3a2a08;border:1px solid #6b4d0c;border-radius:10px;padding:9px 13px;margin:8px 0}
+.status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+.status.err{color:#fecaca}
+.consensus{border:1px solid #1d5f86;background:linear-gradient(180deg,rgba(14,116,144,.22),rgba(13,27,44,.6));border-radius:14px;padding:15px 17px;margin-top:16px}
+.consensus .big{font-size:15.5px;font-weight:700;margin-bottom:4px}
+.model{border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-top:14px;background:rgba(9,23,38,.6)}
+.model .mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.model .mname{font-weight:800}
+.finding{border-left:4px solid #3b5a78;background:#0a1a2b;border-radius:0 10px 10px 0;padding:9px 13px;margin:9px 0}
+.finding.error{border-left-color:var(--bad)}.finding.warning{border-left-color:var(--warn)}.finding.info{border-left-color:var(--accent)}
+.finding .ft{font-weight:700;font-size:13.5px}
+.finding .fe,.finding .fs{font-size:13px;margin-top:2px;color:#c7d8e8}
+.finding .lbl{color:var(--muted);font-weight:600}
+ol.actions{margin:6px 0 0 18px;padding:0}ol.actions li{margin:3px 0;font-size:13.5px}
+.err{background:#3a1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:9px 13px;font-size:13px;margin:8px 0}
+.answer{font-size:15px;line-height:1.8;white-space:pre-wrap;margin-top:12px}
+.answer .cite{color:var(--accent);font-weight:700}
+.sample{font-size:12.5px;color:#a5e3ff;border:1px dashed #1d4f70;border-radius:999px;padding:3px 11px;cursor:pointer;background:transparent;font-weight:500}
+.sample:hover{background:#0b2b40}
+.kv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11.5px;background:#0b2538;border:1px solid #17405e;color:#9dd7f5;border-radius:6px;padding:1px 7px}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:6px}
+pre.raw{background:#050d17;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;max-height:240px;overflow:auto;color:#cbd5e1;white-space:pre-wrap}
+footer{max-width:1360px;margin:0 auto;padding:8px 26px 34px;color:#6c86a0;font-size:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◆</span>BoardLens <span class="zh">板鉴 · AI PCB 评审工作台</span></div>
+  <div class="doc-title" id="docTitle">加载中…</div>
+  <div class="spacer"></div>
+  <span class="chip">本地确定性审计</span>
+  <span class="chip">智谱 GLM / DeepSeek / OpenAI 兼容</span>
+</header>
+<nav class="tabs">
+  <button data-tab="overview" class="active">① 总览 &amp; 本地审计</button>
+  <button data-tab="review">② AI 评审 &amp; 多模型共识</button>
+  <button data-tab="ask">③ 项目文档问答</button>
+</nav>
+<main>
+  <section id="tab-overview">
+    <div class="hero">
+      <div>
+        <div class="badge b-PASS" id="verdict">…</div>
+        <div class="meta" id="verdictMeta" style="margin-top:6px"></div>
+      </div>
+      <div class="score"><span id="score">–</span><small> / 100</small></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>版图 <small id="boardMeta"></small></h2><div class="board" id="boardSvg"><span class="muted">渲染中…</span></div></div>
+      <div class="panel"><h2>本地审计检查项 <small>确定性 · 零网络</small></h2><div id="checks"></div></div>
+    </div>
+    <div class="panel"><h2>问题清单 <small id="issueMeta"></small></h2><div id="issues"></div></div>
+  </section>
+
+  <section id="tab-review" hidden>
+    <div class="panel">
+      <h2>模型选择 <small>勾选一个或多个已配置的提供方</small></h2>
+      <div id="providers"><span class="muted">读取配置中…</span></div>
+      <div class="row">
+        <input id="modelOverride" placeholder="模型覆盖（可选，如 glm-4.7-flash / deepseek-chat；留空用默认）">
+        <button id="btnReview" class="primary">运行 AI 评审</button>
+        <button id="btnOffline">离线规则评审</button>
+        <button id="btnExport" title="按当前所选 provider 运行并下载自包含 HTML 报告">导出 HTML 报告</button>
+      </div>
+      <div id="reviewStatus" class="status"></div>
+    </div>
+    <div id="reviewResult"></div>
+  </section>
+
+  <section id="tab-ask" hidden>
+    <div class="panel">
+      <h2>问项目文档 <small>BM25 检索 + 带引用回答；文档源：README / 6 份报告 / 网表</small></h2>
+      <div class="row">
+        <input id="question" placeholder="例如：为什么 U2 要反装？高阻走线优化了多少？现在还有哪些没做？">
+        <button id="btnAsk" class="primary">提问</button>
+        <button id="btnAskOffline">仅检索（不调用模型）</button>
+      </div>
+      <div class="row" id="sampleQs"></div>
+      <div id="askStatus" class="status"></div>
+      <div id="answer" class="answer"></div>
+      <div id="sources"></div>
+    </div>
+  </section>
+</main>
+<footer>BoardLens v1.0.0 · 本地审计为确定性规则，模型输出仅供辅助参考，不替代人工复核与嘉立创 EDA 官方 DRC/DFM 检查 · 仓库 github.com/ylangcat/WindTune-C3</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = {board:null, providers:[], busy:false};
+const CAT = {connectivity:'连通性', drc:'DRC / 规则', process:'工艺能力', dfm:'DFM / 可制造性', consistency:'原理图 / 一致性', other:'其他'};
+
+// ---------- tabs ----------
+document.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('main > section').forEach(sec => { sec.hidden = sec.id !== 'tab-' + btn.dataset.tab; });
+}));
+
+function pill(text, cls) { return `<span class="pill p-${esc(cls || text)}">${esc(text)}</span>`; }
+
+// ---------- overview ----------
+async function loadBoard() {
+  const r = await fetch('/api/board');
+  const data = await r.json();
+  if (!data.ok) throw new Error(data.error || '加载失败');
+  state.board = data;
+  renderOverview();
+}
+function renderOverview() {
+  const b = state.board, ev = b.evidence, s = ev.summary, st = ev.stats, proc = ev.process;
+  document.getElementById('docTitle').textContent = b.title + ' · 数据源 ' + b.dump;
+  const v = document.getElementById('verdict');
+  v.className = 'badge b-' + s.verdict;
+  v.textContent = {PASS:'PASS · 通过', PASS_WITH_WARNINGS:'PASS · 带警告通过', FAIL:'FAIL · 存在阻断项'}[s.verdict] || s.verdict;
+  document.getElementById('verdictMeta').textContent = `error ${s.errors} ｜ warning ${s.warnings} ｜ info ${s.infos} ｜ 生成 ${ev.generated_at}`;
+  document.getElementById('score').textContent = s.score;
+  const stats = [['元件',st.comps],['焊盘',st.pads],['走线',st.lines],['过孔',st.vias],['非 GND 网络',st.non_gnd_nets],['铺铜',st.pours],['丝印',st.silkscreen_strings],['彩印对象',st.art_objects],['最小线宽',proc.min_width_mm+' mm'],['过孔外径',proc.min_via_pad_mm+' mm']];
+  $('#stats').innerHTML = stats.map(([k,v]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+  $('#boardSvg').innerHTML = b.svg;
+  $('#boardMeta').textContent = `板框 ${ev.board.width_mm} × ${ev.board.height_mm} mm（${ev.board.source}）`;
+  $('#checks').innerHTML = '<table><thead><tr><th style="width:64px">状态</th><th style="width:150px">检查项</th><th>结果</th></tr></thead><tbody>' +
+    ev.checks.map(c => `<tr><td>${pill(c.status, {pass:'pass',warn:'warn',fail:'fail'}[c.status])}</td><td><b>${esc(c.title)}</b></td><td>${esc(c.detail)}</td></tr>`).join('') + '</tbody></table>';
+  $('#issueMeta').textContent = `共 ${ev.issues.length} 条`;
+  $('#issues').innerHTML = ev.issues.length ? '<table><thead><tr><th style="width:70px">级别</th><th style="width:120px">类别</th><th><b>问题</b></th><th>建议</th></tr></thead><tbody>' +
+    ev.issues.map(i => `<tr><td>${pill(i.severity, i.severity)}</td><td>${esc(CAT[i.category] || i.category)}</td><td><b>${esc(i.title)}</b><div class="muted">${esc(i.detail)}</div></td><td>${esc(i.suggestion)}</td></tr>`).join('') + '</tbody></table>'
+    : '<span class="muted">本地审计未发现问题。</span>';
+}
+
+// ---------- providers ----------
+async function loadProviders() {
+  const r = await fetch('/api/providers');
+  const data = await r.json();
+  state.providers = data.providers || [];
+  renderProviders();
+}
+function renderProviders() {
+  const box = $('#providers'); const ps = state.providers;
+  const anyCfg = ps.some(p => p.configured);
+  let html = ps.map(p => `<label class="provider ${p.configured ? '' : 'disabled'}">
+      <input type="checkbox" value="${esc(p.provider)}" ${p.configured ? 'checked' : 'disabled'}>
+      <div><div class="pname">${esc(p.label)} ${p.configured ? pill('已配置', 'pass') : pill('未配置 Key', 'warn')}</div>
+      <div class="pmeta">默认模型 <b>${esc(p.model || '—')}</b> · 端点 <span class="mono">${esc(p.base_url || '—')}</span> · Key 来源：${esc(p.key_source)}</div>
+      ${p.configured ? '' : `<div class="pmeta">设置环境变量 <b>${esc(p.env_key)}</b>（或在仓库根目录 .env 写入）后重启本服务即可启用。</div>`}</div></label>`).join('');
+  if (!anyCfg) html += '<div class="notice">未检测到任何模型 API Key：仍可使用“离线规则评审”和“仅检索”；配置 ZHIPU_API_KEY / DEEPSEEK_API_KEY 后重启服务即可启用在线评审。</div>';
+  box.innerHTML = html;
+}
+function selectedProviders() {
+  const names = Array.from(document.querySelectorAll('#providers input[type=checkbox]:checked')).map(x => x.value);
+  return names.length ? names.join(',') : 'auto';
+}
+
+// ---------- review ----------
+async function runReview(provider) {
+  if (state.busy) return;
+  state.busy = true;
+  const btns = ['#btnReview','#btnOffline','#btnExport'].map($); btns.forEach(b => b.disabled = true);
+  const st = $('#reviewStatus'); st.className = 'status';
+  st.textContent = provider === 'offline' ? '离线规则评审中…' : '模型评审中，推理模型可能需要 10–60 秒，请稍候…';
+  const t0 = performance.now();
+  try {
+    const model = $('#modelOverride').value.trim();
+    const r = await fetch('/api/review', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({provider, model: model || undefined})});
+    const data = await r.json();
+    if (!data.ok) throw new Error(data.error || '评审失败');
+    renderReview(data.review);
+    st.textContent = `完成：模式 ${data.review.mode}，用时 ${((performance.now()-t0)/1000).toFixed(1)} 秒。`;
+  } catch (e) {
+    st.className = 'status err'; st.textContent = '失败：' + e.message;
+  } finally {
+    state.busy = false; btns.forEach(b => b.disabled = false);
+  }
+}
+function findingHtml(f) {
+  return `<div class="finding ${esc(f.severity)}">
+    <div class="ft">${esc(f.title)} ${pill(f.severity, f.severity)} <span class="muted">${esc(CAT[f.category] || f.category)}</span></div>
+    <div class="fe"><span class="lbl">证据：</span>${esc(f.evidence)}</div>
+    <div class="fs"><span class="lbl">建议：</span>${esc(f.suggestion)}</div></div>`;
+}
+function renderReview(bundle) {
+  const cons = bundle.consensus || {};
+  const ratio = cons.agreement_ratio;
+  const modeLabel = {offline:'离线规则评审（未调用模型）','offline(auto)':'未配置模型 → 自动降级离线评审', single:'单模型评审', multi:'多模型评审'}[bundle.mode] || bundle.mode;
+  let html = `<div class="consensus">
+    <div class="big">${esc(cons.summary || '（无结果）')}</div>
+    <div class="muted">模式 ${esc(modeLabel)} ｜ 模型数 ${esc(cons.models)} ｜ 风险 ${pill(cons.risk_level || 'unknown', cons.risk_level || 'unknown')} ｜ 类别一致率 ${ratio === null || ratio === undefined ? '—' : Math.round(ratio*100)+'%'}</div>
+  </div>`;
+  const cats = cons.categories || [];
+  if (cats.length) {
+    html += `<div class="panel"><h2>类别一致性</h2><table><thead><tr><th>类别</th><th>一致性</th><th>提出模型</th><th>最高级别</th></tr></thead><tbody>` +
+      cats.map(c => `<tr><td><b>${esc(c.label)}</b> <span class="muted">${esc(c.category)}</span></td><td>${c.agreed ? pill('一致关注','pass') : pill(cons.models > 1 ? '单模型命中':'命中','info')}</td><td>${esc((c.providers||[]).join(', ') || '—')}</td><td>${pill(c.max_severity, c.max_severity)}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+  if ((cons.consensus_actions || []).length) {
+    html += `<div class="panel"><h2>共识下一步 <small>按提出模型数排序、去重</small></h2><ol class="actions">` +
+      cons.consensus_actions.slice(0,8).map(a => `<li>${esc(a.text)} <span class="muted">（${esc(a.providers.join('、'))}${a.count>1 ? ' ×'+a.count : ''}）</span></li>`).join('') + '</ol></div>';
+  }
+  (bundle.errors || []).forEach(e => { html += `<div class="err"><b>${esc(e.provider)}</b>（${esc(e.model||'')}）：${esc(e.message)}</div>`; });
+  (bundle.results || []).forEach(r => {
+    if (!r.ok) return;
+    const u = r.usage || {};
+    html += `<div class="model"><div class="mhead"><div><span class="mname">${esc(r.label || r.provider)}</span> <span class="muted">${esc(r.provider)} ｜ ${esc(r.model)}</span></div>
+      <div class="muted">风险 ${pill(r.risk_level || 'unknown', r.risk_level || 'unknown')} ｜ 用时 ${esc(r.latency_ms)} ms ｜ tokens ${esc(u.prompt_tokens ?? '—')} → ${esc(u.completion_tokens ?? '—')}（共 ${esc(u.total_tokens ?? '—')}）</div></div>
+      <p style="margin:10px 0 4px"><b>结论：</b>${esc(r.summary || '')}</p>
+      ${(r.findings || []).map(findingHtml).join('')}
+      ${(r.next_actions || []).length ? '<div class="muted" style="margin-top:8px"><b>下一步</b></div><ol class="actions">' + r.next_actions.map(a => `<li>${esc(a)}</li>`).join('') + '</ol>' : ''}
+      ${r.parse_error && r.raw_text ? `<details><summary>查看模型原始回复（未能解析为 JSON）</summary><pre class="raw">${esc(r.raw_text)}</pre></details>` : ''}
+    </div>`;
+  });
+  const comp = cons.comparison || [];
+  if (comp.length) {
+    html += `<div class="panel"><h2>模型对比</h2><table><thead><tr><th>Provider</th><th>模型</th><th>风险</th><th>Findings</th><th>耗时 ms</th><th>总 tokens</th><th>解析失败</th></tr></thead><tbody>` +
+      comp.map(c => `<tr><td><b>${esc(c.provider)}</b></td><td class="mono">${esc(c.model)}</td><td>${pill(c.risk_level, c.risk_level)}</td><td>${esc(c.findings)}</td><td>${esc(c.latency_ms)}</td><td>${esc(c.total_tokens ?? '—')}</td><td>${c.parse_error ? '是' : '否'}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+  $('#reviewResult').innerHTML = html;
+}
+
+// ---------- ask ----------
+const SAMPLES = ['为什么 U2 要反装？', '高阻走线优化了多少？', 'MONO 走线与 +5V 间距改到多少？', '现在还有哪些没做？', '彩色丝印封面写了什么？'];
+$('#sampleQs').innerHTML = SAMPLES.map(q => `<button class="sample" type="button">${esc(q)}</button>`).join('');
+$('#sampleQs').addEventListener('click', e => { if (e.target.classList.contains('sample')) { $('#question').value = e.target.textContent; ask(false); } });
+
+async function ask(offline) {
+  const q = $('#question').value.trim();
+  if (!q) { $('#askStatus').textContent = '请输入问题。'; return; }
+  const st = $('#askStatus'); st.className = 'status'; st.textContent = offline ? '检索中…' : '检索并请求模型中…';
+  $('#answer').innerHTML = ''; $('#sources').innerHTML = '';
+  try {
+    const body = {question: q, provider: offline ? 'offline' : selectedProviders()};
+    const model = $('#modelOverride').value.trim(); if (model) body.model = model;
+    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const data = await r.json();
+    if (!data.ok) throw new Error(data.error || '问答失败');
+    const res = data.result;
+    let ans = esc(res.answer || '').replace(/\[(\d+)\]/g, '<span class="cite">[$1]</span>');
+    $('#answer').innerHTML = ans;
+    const mode = res.mode === 'online' ? `在线 · ${esc(res.label || res.provider)} / ${esc(res.model)}` : (res.mode === 'error' ? '模型调用失败，已降级为检索结果：' + esc(res.error || '') : '离线检索（未调用模型）');
+    st.textContent = `${mode} ｜ 检索到 ${res.retrieved} 个片段`;
+    if (res.mode === 'error') st.className = 'status err';
+    $('#sources').innerHTML = (res.sources || []).length ? '<div class="panel"><h2>出处 <small>按相关度排序</small></h2>' +
+      res.sources.map(s => `<div class="finding"><div class="ft">[${s.n}] ${esc(s.source)} <span class="muted">score ${esc(s.score)}</span></div><div class="fe">${esc(s.snippet)}</div></div>`).join('') + '</div>' : '';
+  } catch (e) {
+    st.className = 'status err'; st.textContent = '失败：' + e.message;
+  }
+}
+
+// ---------- bind & init ----------
+$('#btnReview').addEventListener('click', () => runReview(selectedProviders()));
+$('#btnOffline').addEventListener('click', () => runReview('offline'));
+$('#btnExport').addEventListener('click', () => {
+  const p = selectedProviders(); const m = $('#modelOverride').value.trim();
+  window.open('/api/report?provider=' + encodeURIComponent(p) + (m ? '&model=' + encodeURIComponent(m) : ''), '_blank');
+});
+$('#btnAsk').addEventListener('click', () => ask(false));
+$('#btnAskOffline').addEventListener('click', () => ask(true));
+$('#question').addEventListener('keydown', e => { if (e.key === 'Enter') ask(false); });
+Promise.all([loadBoard(), loadProviders()]).catch(e => { document.getElementById('docTitle').textContent = '加载失败：' + e.message; });
+</script>
+</body>
+</html>
