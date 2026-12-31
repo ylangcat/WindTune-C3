@@ -3,6 +3,7 @@
 
 命令：
   audit      本地确定性审计（不联网）→ 文本 / JSON / SVG
+  diff       对比两份 dump（改板前后差异与回归判断）→ 文本 / JSON / Markdown
   review     AI 评审（单模型 / 多模型 / 离线规则），可导出 HTML / Markdown / JSON
   compare    直接用 zhipu + deepseek（所有已配置模型）做多模型共识对比
   ask        检索项目文档并带出处回答
@@ -11,13 +12,16 @@
   selftest   自检（离线全链路 + 可选 --live 真实模型连通性）
 """
 import argparse
+import copy
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 from . import __version__
 from .core.audit import audit, evidence_digest, load_dump
+from .core.diff import diff_dumps, render_diff_markdown
 from .core.knowledge import KnowledgeBase
 from .core.render import render_svg
 from .llm.client import LLMError, chat_completion, list_models
@@ -69,7 +73,10 @@ def _dump_from_args(args):
     path = Path(args.dump) if args.dump else DEFAULT_DUMP
     if not path.exists():
         raise ConfigError("找不到 dump 文件：%s（用 --dump 指定嘉立创 EDA 导出的 PCB dump JSON）" % path)
-    return load_dump(path)
+    try:
+        return load_dump(path)
+    except (ValueError, OSError) as e:
+        raise ConfigError("无法解析 dump 文件 %s：%s" % (path, e))
 
 
 def _load_evidence(args):
@@ -119,6 +126,71 @@ def cmd_audit(args):
     return 1 if ev["summary"]["verdict"] == "FAIL" else 0
 
 
+def _print_diff(df):
+    _out("BoardLens 改板差异 · %s → %s" % (df["old"]["name"], df["new"]["name"]))
+    _out("  结论: %s（%s）" % (df["verdict"], df["verdict_label"]))
+    _out("  摘要: %s" % df["summary"])
+    _out("  评分: %d → %d（%+d）| 审计判定: %s → %s" % (
+        df["score"]["old"], df["score"]["new"], df["score"]["delta"],
+        df["audit_verdict"]["old"], df["audit_verdict"]["new"]))
+    if df["stats"]["delta"]:
+        _out("  规模变化: " + "，".join("%s %+d" % (k, v["delta"]) for k, v in df["stats"]["delta"].items()))
+    else:
+        _out("  规模变化: 无")
+    comps = df["components"]
+    _out("  元件: 新增 %d / 删除 %d / 修改 %d" % (len(comps["added"]), len(comps["removed"]), len(comps["changed"])))
+    for c in comps["added"]:
+        _out("      + %s (value: %s; device: %s)" % (c["designator"], c.get("value") or "—", c.get("device") or "—"))
+    for c in comps["removed"]:
+        _out("      - %s (value: %s; device: %s)" % (c["designator"], c.get("value") or "—", c.get("device") or "—"))
+    for c in comps["changed"]:
+        _out("      ~ %s %s: %s → %s" % (c["designator"], c["field"], c.get("old") or "（空）", c.get("new") or "（空）"))
+    nets = df["nets"]
+    if nets["newly_open"]:
+        _out("  新增 OPEN: %s" % ", ".join(nets["newly_open"]))
+    if nets["fixed"]:
+        _out("  已修复 OPEN: %s" % ", ".join(nets["fixed"]))
+    if nets["added"] or nets["removed"]:
+        _out("  网络增减: +%s -%s" % (", ".join(nets["added"]) or "无", ", ".join(nets["removed"]) or "无"))
+    drc = df["drc"]
+    if drc["groups_changed"]:
+        _out("  DRC 分组变化: " + "，".join("%s %d→%d" % (k, v["old"], v["new"]) for k, v in drc["groups_changed"].items()))
+    if df["process"]["values"]:
+        _out("  工艺指标变化: " + "，".join(
+            "%s %s→%s" % (v["label"], v["old"], v["new"]) for v in df["process"]["values"].values()))
+    if df["issues"]["added"]:
+        _out("  新增问题（%d）:" % len(df["issues"]["added"]))
+        for i in df["issues"]["added"]:
+            _out("      + [%s/%s] %s" % (i.get("severity"), i.get("category"), i.get("title")))
+    if df["issues"]["resolved"]:
+        _out("  已解决问题（%d）:" % len(df["issues"]["resolved"]))
+        for i in df["issues"]["resolved"]:
+            _out("      - [%s/%s] %s" % (i.get("severity"), i.get("category"), i.get("title")))
+
+
+def cmd_diff(args):
+    for label, p in (("旧版", args.old), ("新版", args.new)):
+        if not Path(p).is_file():
+            raise ConfigError("找不到%s dump 文件：%s" % (label, p))
+    try:
+        old_d, old_meta = load_dump(args.old)
+        new_d, new_meta = load_dump(args.new)
+    except (ValueError, OSError) as e:
+        raise ConfigError("无法解析 dump 文件：%s" % e)
+    df = diff_dumps(old_d, new_d, old_meta, new_meta)
+    if args.json:
+        _write_file(args.json, json.dumps(df, ensure_ascii=False, indent=2) + "\n")
+    if args.md:
+        _write_file(args.md, render_diff_markdown(df))
+    if not args.quiet:
+        _print_diff(df)
+        if args.json:
+            _out("  JSON 已写入: %s" % args.json)
+        if args.md:
+            _out("  Markdown 已写入: %s" % args.md)
+    return 1 if df["regressions"] else 0
+
+
 def cmd_providers(args):
     rows = provider_table(root=ROOT)
     if args.json:
@@ -153,7 +225,6 @@ def _review_common(parser, provider_default="auto"):
 
 def _run_review_cmd(args):
     # 允许通过环境变量 BOARDLENS_OFFLINE=1 全局强制离线（测试/演示用）
-    import os
     offline = args.offline or os.environ.get("BOARDLENS_OFFLINE") == "1"
     d, meta, ev = _load_evidence(args)
     provider = "offline" if offline else args.provider
@@ -216,8 +287,9 @@ def cmd_ask(args):
     if not question:
         _out("请提供问题，例如：python -m boardlens ask \"为什么 U2 要反装？\"")
         return 2
-    res = ask_question(question, provider="offline" if args.offline else args.provider,
-                       top_k=args.top_k, root=ROOT, model=args.model, offline=args.offline)
+    offline = args.offline or os.environ.get("BOARDLENS_OFFLINE") == "1"
+    res = ask_question(question, provider="offline" if offline else args.provider,
+                       top_k=args.top_k, root=ROOT, model=args.model, offline=offline)
     if args.json:
         _write_file(args.json, json.dumps(res, ensure_ascii=False, indent=2) + "\n")
     if not args.quiet:
@@ -327,6 +399,22 @@ def cmd_selftest(args):
         assert cons["consensus_actions"][0]["text"] == "同步原理图" and cons["consensus_actions"][0]["count"] == 2
         return "一致类别=%s 一致率=%s 最高风险=%s" % (cons["shared_categories"], cons["agreement_ratio"], cons["risk_level"])
 
+    def t_diff():
+        same = diff_dumps(state["d"], copy.deepcopy(state["d"]), state["meta"], state["meta"])
+        assert same["verdict"] == "UNCHANGED", same["verdict"]
+        tiny = {"comps": [], "pads": [], "lines": [], "vias": [], "pours": 0, "strs": [], "objs": [],
+                "drcTotal": 0, "groups": []}
+        tiny["pads"] = [
+            {"id": "p1", "n": "1", "net": "NET_A", "x": 0, "y": 0, "rot": 0, "pad": ["RECT", 40, 40, 0], "layer": 1},
+            {"id": "p2", "n": "2", "net": "NET_A", "x": 400, "y": 0, "rot": 0, "pad": ["RECT", 40, 40, 0], "layer": 1},
+        ]
+        tiny["lines"] = [{"id": "l1", "net": "NET_A", "layer": 1, "x1": 0, "y1": 0, "x2": 400, "y2": 0, "w": 10}]
+        broken = copy.deepcopy(tiny)
+        broken["lines"] = []
+        df = diff_dumps(tiny, broken)
+        assert df["verdict"] == "REGRESSED" and "NET_A" in df["nets"]["newly_open"], df["summary"]
+        return "自比 UNCHANGED；删走线 → REGRESSED（NET_A 新增 OPEN）"
+
     def t_knowledge():
         kb = KnowledgeBase(ROOT).load()
         st = kb.stats()
@@ -372,6 +460,7 @@ def cmd_selftest(args):
         c.run("证据摘要（模型输入）", t_digest)
         c.run("SVG 版图渲染", t_svg)
         c.run("离线规则评审", t_offline_review)
+        c.run("改板差异对比", t_diff)
         c.run("模型 JSON 提取与容错", t_json_extract)
         c.run("多模型共识合并", t_consensus)
         c.run("文档检索（BM25）", t_knowledge)
@@ -426,6 +515,14 @@ def build_parser():
     sp.add_argument("--digest", help="输出给模型看的压缩证据文本到该路径")
     sp.add_argument("--quiet", action="store_true", help="不打印文本摘要")
     sp.set_defaults(func=cmd_audit)
+
+    sp = sub.add_parser("diff", help="对比两份 dump：改板前后差异与回归判断（不联网）")
+    sp.add_argument("old", help="旧版 dump JSON 路径")
+    sp.add_argument("new", help="新版 dump JSON 路径")
+    sp.add_argument("--json", help="把差异 JSON 写入该路径")
+    sp.add_argument("--md", help="把差异 Markdown 报告写入该路径")
+    sp.add_argument("--quiet", action="store_true", help="不打印文本摘要")
+    sp.set_defaults(func=cmd_diff)
 
     sp = sub.add_parser("providers", help="查看模型提供方配置状态（不显示 Key）")
     sp.add_argument("--json", action="store_true", help="以 JSON 输出")

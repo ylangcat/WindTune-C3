@@ -290,7 +290,9 @@ def audit(dump, dump_name="dump.json", dump_meta=None, board_size=None):
             "detail": "drcTotal=%d 全部来自 Netlist Error：通常是原理图/PCB 器件型号未同步（例如 U2 仍为旧型号）。" % drc_total,
             "suggestion": "同步原理图与 BOM 中的器件型号并重新导入；确认无电气差异后再下单。",
         })
-    elif drc_total:
+    elif drc_total and not blocking and not other_groups:
+        # 只有"既非阻断项、也非 Netlist Error"的剩余 DRC 才记为待核对警告；
+        # 阻断项与未归类错误已在上方作为 error 列出，不重复报。
         issues.append({
             "id": "drc.other", "severity": "warning", "category": "drc",
             "title": "DRC 尚有 %d 条非阻断项" % drc_total,

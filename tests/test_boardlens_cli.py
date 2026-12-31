@@ -111,6 +111,12 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("配置错误", err)
         self.assertIn("找不到 dump", err)
+        not_a_dump = self.tmpdir / "not_a_dump.json"
+        not_a_dump.write_text("{\"hello\": 1}", encoding="utf-8")
+        code, out, err = run_cli(["audit", "--dump", str(not_a_dump)])
+        self.assertEqual(code, 2)
+        self.assertIn("无法解析 dump 文件", err)
+        self.assertNotIn("Traceback", err)
 
     def test_providers_command(self):
         code, out, err = run_cli(["providers", "--json"])
@@ -235,6 +241,14 @@ class TestCli(unittest.TestCase):
         self.assertNotIn("项目文档摘录", self.mock.requests[-1]["body"]["messages"][1]["content"])
 
     # ---------- ask ----------
+    def test_ask_env_offline(self):
+        env = dict(self.env_both, BOARDLENS_OFFLINE="1")
+        code, out, err = run_cli(["ask", "为什么 U2 要反装？", "--provider", "zhipu"], env_extra=env)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("离线检索", out)
+        self.assertIn("出处:", out)
+        self.assertEqual(self.mock.requests, [])
+
     def test_ask_offline(self):
         j = self.tmpdir / "ask.json"
         code, out, err = run_cli(["ask", "为什么 U2 要反装？", "--offline", "--json", str(j)])
@@ -268,7 +282,8 @@ class TestCli(unittest.TestCase):
     def test_selftest(self):
         code, out, err = run_cli(["selftest"])
         self.assertEqual(code, 0, out + err)
-        self.assertIn("合计：10/10 通过", out)
+        self.assertIn("合计：11/11 通过", out)
+        self.assertIn("改板差异对比", out)
         self.assertNotIn("[FAIL]", out)
         code, out, _ = run_cli(["selftest", "--dump", str(self.tmpdir / "missing.json")])
         self.assertEqual(code, 1)
