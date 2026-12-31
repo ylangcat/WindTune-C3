@@ -1,47 +1,193 @@
-# WindTune C3 · ESP32-C3 四波段网络收音机 + 立体声功放主板
+# WindTune C3 · BoardLens（板鉴）
 
-**`#嘉立创EDA AI生态热身赛`**
+**`#嘉立创EDA AI生态热身赛`** · 参赛赛道：**AI Agent 赛道（Workflow）**
 
-> 一台用嘉立创 EDA 专业版完成、由 AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，带整版原创彩色丝印封面，100 × 70 mm 双层板，已完成打样下单（5 片，0 元，嘉立创彩色丝印工艺）。
+> **BoardLens（板鉴）** —— 面向 **嘉立创 EDA 专业版** 的本地确定性审计 + 多模型 AI PCB 评审工作台。纯 Python 标准库、零第三方依赖；离线可用，联网时支持 **智谱 GLM / DeepSeek / 任意 OpenAI 兼容端点**，输出离线规则评审、多模型共识对比、文档检索问答与自包含 HTML 报告。代码在 [`boardlens/`](boardlens/README.md)。
+>
+> **WindTune C3** —— 用嘉立创 EDA 专业版完成、由 AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，带整版原创彩色丝印封面，100 × 70 mm 双层板，已完成打样下单（5 片，0 元，嘉立创彩色丝印工艺）。它是 BoardLens 的**真实硬件验证案例**：BoardLens 读取的 `data/dump10.json` 就是这块板的设计快照。
 
 ![WindTune C3 终版版图（2026-12-27，Silk 修正后）](media/images/board_final_2026-12-27.png)
 
-> **说明：原始嘉立创 EDA 工程（含封面彩印原图）不公开。** 本仓库只包含可公开的源码、脚本与验证材料：`work/` 下的 Python / JS 脚本、`hardware/NETLIST.txt`、`data/dump10.json`、`docs/` 6 份 HTML 报告、`media/` 板图截图与视频素材、`tests/` 三个自动化测试。
+> **状态速览（2026-12-31）**
+> - **BoardLens**：v1.0.0 已可用；离线自检 10/10 通过；**114 个离线测试全部通过**；智谱 `glm-4.7-flash` **真实评审已验证**；DeepSeek 协议兼容由 Mock 测试覆盖，真实调用因账户余额不足（HTTP 402）暂被阻塞，充值后一条命令即可复跑。
+> - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
+>
+> **说明：原始嘉立创 EDA 工程（含封面彩印原图）不公开。** 本仓库只包含可公开的源码、脚本与验证材料：`boardlens/` 软件、`work/` 下的 Python / JS 脚本、`hardware/NETLIST.txt`、`data/dump10.json`、`docs/` 报告与验证记录、`media/` 板图截图与视频素材、`tests/` 自动化测试。
 
 ---
 
 ## 目录
 
-- [1. 项目定位](#1-项目定位)
-- [2. 最新硬指标（2026-12-26/27 实测，取自 dump10）](#2-最新硬指标2026-12-2627-实测取自-dump10)
-- [3. 功能与 BOM 速查（40 个元件）](#3-功能与-bom-速查40-个元件)
-- [4. 硬件架构与电源树](#4-硬件架构与电源树)
-- [5. 设计细节与关键数据](#5-设计细节与关键数据)
-- [6. 目标验收表](#6-目标验收表)
-- [7. 仓库结构](#7-仓库结构)
-- [8. 快速开始 / 复现](#8-快速开始--复现)
-- [9. 现有限制与已知问题（诚实清单）](#9-现有限制与已知问题诚实清单)
-- [10. 演示视频与文案](#10-演示视频与文案)
-- [11. 开发时间线与提交批次](#11-开发时间线与提交批次)
-- [12. 参赛说明 / 许可](#12-参赛说明--许可)
+- [1. 项目定位与赛道选择](#1-项目定位与赛道选择)
+- [2. BoardLens 板鉴：参赛软件](#2-boardlens-板鉴参赛软件)
+- [3. 最新硬指标](#3-最新硬指标)
+- [4. 功能与 BOM 速查](#4-功能与-bom-速查)
+- [5. 硬件架构与电源树](#5-硬件架构与电源树)
+- [6. 设计细节与关键数据](#6-设计细节与关键数据)
+- [7. 目标验收表](#7-目标验收表)
+- [8. 仓库结构](#8-仓库结构)
+- [9. 快速开始与复现](#9-快速开始与复现)
+- [10. 现有限制与已知问题](#10-现有限制与已知问题)
+- [11. 演示视频与文案](#11-演示视频与文案)
+- [12. 真实开发时间线与提交批次](#12-真实开发时间线与提交批次)
+- [13. 参赛说明与许可](#13-参赛说明与许可)
 
 ---
 
-## 1. 项目定位
+## 1. 项目定位与赛道选择
 
-**WindTune C3** —— 用嘉立创 EDA 专业版完成、AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，100 × 70 mm 双层板，配整版原创彩色丝印封面（「华夏风韵，洛水天依 / TIANYI FM · C3」），已完成打样下单。
+本仓库是「**嘉立创EDA AI生态热身赛**」的参赛作品，**只报一个赛道：AI Agent 赛道（Workflow）**。
 
-三个卖点：
+| 交付物 | 角色 | 说明 |
+|---|---|---|
+| **BoardLens（板鉴）** `boardlens/` | 参赛软件（AI Agent Workflow） | 把嘉立创 EDA 专业版导出的 PCB dump 变成可核验的本地证据包，再由一个或多个大模型（智谱 / DeepSeek / custom）做结构化评审，并给出多模型共识、文档问答与报告导出。形态：CLI + 本地 Web 工作台 + 可导入的 Python 库 |
+| **WindTune C3** 硬件项目 | 真实验证案例 | 一块从原理图到打样下单完整走完的 ESP32-C3 四波段收音机 + 立体声功放主板；它的 `dump10.json`、网表、6 份 HTML 报告与 README 就是 BoardLens 的输入与知识库 |
+
+为什么选 **AI Agent 赛道** 而不是工具生态赛道：
+
+- BoardLens 的核心是一条**可复现的评审工作流**：`本地确定性工具（算事实） → 证据摘要 → 多模型评审（各出结构化 JSON） → 多模型共识 → 人工按证据复核`；模型只允许引用证据包里的数字，不允许凭空"看图评板"。
+- 它做了赛事鼓励的**多模型验证**：同一份证据包同时给智谱 GLM 与 DeepSeek，对比类别一致率与风险等级；默认不绑定单一厂商，任何 OpenAI 兼容端点都可接入。
+- 它自带**失败降级**：没有 Key、断网、某家 402/429/5xx/超时，都不影响工作流给出可用结果（自动回退离线规则评审），这符合 Agent 工作流对"工具失败时仍要可交付"的要求。
+
+WindTune C3 的三个卖点：
 
 - **全流程 EDA 内闭环**：原理图 → 布局布线 → 铺铜 → DRC → 丝印 → 彩色封面 → 打样下单，全部由 AI 用脚本 / 接口驱动完成，动作可追溯（脚本都在 `work/`）。
-- **第一次做板即可手焊点亮**：整板用 0805 贴片 + 成品模块（ESP32-C3 SuperMini、Si4734 四波段模块、PAM8403 功放板、TP4056、SX1308），无需细间距芯片。
+- **手焊友好的首版验证板**：整板用 0805 贴片 + 成品模块（ESP32-C3 SuperMini、Si4734 四波段模块、PAM8403 功放板、TP4056、SX1308），无需细间距芯片；能否一次上电点亮待回货后实测。
 - **「作品化」设计**：1 张整版彩印封面 + 中文题字 + 规格值 / 极性 / 位号完整丝印，不是一块纯功能板。
 
-> 状态速览：**PCB 设计、丝印、彩印、打样下单已完成**；**板未回货**（预计 2027-01-02 发货），上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 9 节。
+> 诚实边界：硬件"已完成"仅指**设计 / 下单**层面；涉及实物的上电、点亮、收台、固件均为**待回货 / 未开始**。软件"已验证"与"被阻塞"在下方逐项标注，不把 Mock 测试写成真实调用，不把离线规则写成大模型结论。
 
 ---
 
-## 2. 最新硬指标（2026-12-26/27 实测，取自 dump10）
+## 2. BoardLens 板鉴：参赛软件
+
+> 完整文档：[`boardlens/README.md`](boardlens/README.md) · 操作手册：[`docs/07_boardlens_manual.md`](docs/07_boardlens_manual.md)
+
+### 2.1 解决什么问题
+
+| 痛点 | BoardLens 的做法 |
+|---|---|
+| 大模型直接"看图评板"容易编造数字 | 先由**本地确定性引擎**算出连通性 / DRC / 工艺 / DFM 事实，模型只能引用证据包，提示词禁止编造 |
+| 只信一个模型有偏差 | 支持智谱 + DeepSeek 同时评审，输出**类别一致率、共识下一步、模型对比表** |
+| 评审结论散落在终端里 | 导出**自包含 HTML 报告**（内嵌 SVG 版图，无外部资源，离线可看）与 JSON / Markdown |
+| 没有 Key / 断网 / 余额不足就没法用 | 自动降级为**离线规则评审**；文档问答降级为**纯检索**；单个模型失败不影响其他模型 |
+| 项目文档多（README、6 份报告、网表、手册）查起来慢 | 内置 BM25 风格的中英文混合检索（RAG-lite），回答带 `[编号]` 出处 |
+
+### 2.2 快速体验（离线，三条命令）
+
+```powershell
+# 在仓库根目录执行，仅需 Python >= 3.9，无需安装任何第三方包
+python -m boardlens selftest                                        # 离线全链路自检（10 项，不联网）
+python -m boardlens audit  --svg board.svg --json evidence.json     # 本地审计：摘要 + 完整证据包 + SVG 版图
+python -m boardlens review --provider offline --html report.html --md report.md   # 离线规则评审 + 报告
+```
+
+预期结果（本机 2026-12-31 实测）：
+
+- `selftest`：10/10 通过，退出码 0。逐项覆盖：dump 读取（`dump10.json`，119374 字节）、本地审计（`PASS_WITH_WARNINGS`，97 分，40 元件 / 141 焊盘 / 262 走线 / 41 过孔 / 27 网络，OPEN = 0）、证据摘要、SVG 版图、离线评审、模型 JSON 提取容错、多模型共识、BM25 文档检索、HTML/Markdown 报告、Web 接口。
+- `audit`：打印同一口径的摘要；`evidence.json` 为完整证据包，`board.svg` 为自包含板图（约 55 KB）。
+- `review --provider offline`：`risk_level=medium`、3 条发现（`drc.netlist` 警告：1 条 Netlist Error；`dfm.single_pad_nets` 提示：SPK_L+ / SPK_L− / SPK_R+ / SPK_R− 四个单焊盘网络；`dfm.empty_pads` 提示：13 个空网络焊盘）。
+
+> 离线评审保守地给出 medium 而不是 low：DRC 仍有 1 条 Netlist Error（原理图未同步 Si4734），且硬件尚未回货实测。模型/硬件没有闭环之前不宣称低风险。
+
+**本地审计的确定性规则**（可复跑、可审计）：
+
+- **连通性**：每个网络把焊盘 / 走线 / 过孔按几何接触（焊盘形状、层别、线宽、过孔直径、0.02 mm 容差）做并查集；非 GND 网络必须恰好 1 个连通岛，否则记 `conn.open.<NET>`；GND 依赖铺铜，只报告几何岛数与铺铜数量，不参与单连通断言。
+- **DRC**：`Clearance / Connection / Physical / Creepage / 差分对 / 拼板` 分组属于制板阻断项；`Netlist Error` 属于原理图与 PCB 同步问题，记为警告；未归类分组按阻断处理；分组之和必须等于 `drcTotal`。
+- **工艺能力**（嘉立创 2 层板常规能力）：最小线宽 ≥ 0.127 mm（5 mil）、过孔钻孔 ≥ 0.30 mm、过孔外径 ≥ 0.50 mm、单边焊环 ≥ 0.10 mm。
+- **评分**：100 分起，每个 error −10（OPEN 网络再额外 −15）、每个 warning −3；有 error 即 `FAIL`，仅 warning 为 `PASS_WITH_WARNINGS`。
+
+### 2.3 接入大模型（智谱 / DeepSeek / 任意 OpenAI 兼容）
+
+```powershell
+# 方式 A：环境变量（推荐，优先级最高）
+$env:ZHIPU_API_KEY    = "你的智谱 Key"
+$env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
+
+# 方式 B：把仓库根目录 .env.example 复制为 .env 并填写（.env 已被 .gitignore 忽略）
+python -m boardlens providers      # 查看配置状态与来源；只显示来源，不显示 Key
+```
+
+| provider | 默认端点 | 默认模型 | 环境变量 | 备注 |
+|---|---|---|---|---|
+| `zhipu` | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.7-flash` | `ZHIPU_API_KEY` | 推理模型，思考过程在 `reasoning_content`，会占用 `max_tokens`（实测 8192 稳定） |
+| `deepseek` | `https://api.deepseek.com` | `deepseek-v4-pro` | `DEEPSEEK_API_KEY` | `/models` 当前返回 `deepseek-flash`、`deepseek-v4-pro`；可用 `DEEPSEEK_MODEL` 覆盖 |
+| `custom` | 自行设置 | 自行设置 | `BOARDLENS_API_KEY` / `BOARDLENS_BASE_URL` / `BOARDLENS_MODEL` | 任意 OpenAI 兼容 `/chat/completions` 端点（本地 vLLM、Ollama、网关…） |
+
+优先级：**命令行参数 > 环境变量 > `.env`（当前目录 → 仓库根 → `~/.boardlens/.env`）> 内置默认值**。Key 只从环境变量 / `.env` 读取，**不硬编码、不写入任何报告或日志**；客户端显式直连（忽略失效的系统代理）。
+
+```powershell
+# 单个模型评审
+python -m boardlens review --provider zhipu    --html report_zhipu.html    --json review_zhipu.json
+python -m boardlens review --provider deepseek --html report_deepseek.html --json review_deepseek.json
+
+# 多模型共识对比（所有已配置的模型；失败自动降级离线）
+python -m boardlens compare --provider all --html report.html --json compare.json
+
+# 文档检索问答（带 [编号] 出处）
+python -m boardlens ask "为什么 U2 要反装？"
+python -m boardlens ask "现在项目还有哪些没做？" --offline
+```
+
+- `review` / `compare` 默认 `--provider auto`：按 `zhipu → deepseek → custom` 选第一个已配置的模型；都没配则自动降级离线评审并说明原因。`compare` 等价于 `review --provider all`。
+- 提示词要求模型只输出 JSON（`summary / risk_level / findings[] / next_actions[]`），每条 `evidence` 必须引用证据包里的数字或检查项；禁止把"待回货 / 未验证"说成"已点亮"。
+- **JSON 容错**：整段 JSON → ```json 围栏 → 扫描配平大括号；仍失败则保留 `raw_text` 并标记 `parse_error`，不中断流程。
+- **共识**：按类别汇总各模型命中情况，`agree_count ≥ 2` 记为"一致关注"；`agreement_ratio = 一致类别数 / 全部类别数`；`next_actions` 去重合并并统计提出模型数；风险取最高等级。
+- **降级**：某模型 401/402/429/5xx/超时只记入 `errors[]`；请求的在线模型**全部失败**时回退离线规则评审（退出码 3）。`BOARDLENS_OFFLINE=1` 可强制零网络请求。
+
+### 2.4 本地 Web 工作台
+
+```powershell
+python -m boardlens web --open        # 默认 http://127.0.0.1:8765/，只监听本机
+```
+
+三个标签页：**总览 & 本地审计**（评分、统计卡片、SVG 版图、12 项检查、问题清单）、**AI 评审 & 多模型共识**（勾选 provider → 运行评审 / 离线评审 / 导出 HTML）、**项目文档问答**（提问或点示例 → 带 `[编号]` 的回答与原文片段）。接口：`GET /api/health`、`/api/board`、`/api/providers`、`/api/report`，`POST /api/review`、`/api/ask`；任何接口都不返回 Key。服务无鉴权，请勿绑定到公网地址。
+
+### 2.5 测试与真实模型验证
+
+```powershell
+# BoardLens 的 6 组离线测试（114 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度）
+python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers `
+                   tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli
+# 预期：Ran 114 tests in ~17s ... OK
+
+# 原有 3 个硬件校验（连通性 / DRC / 线宽与过孔）
+python tests/test_connectivity.py
+python tests/test_drc.py
+python tests/test_process.py
+
+# 真实模型端到端验证（需自备 Key，会消耗少量额度；无 Key 时自动跳过并返回 0）
+python tests/live_model_check.py --provider all --out docs/validation
+```
+
+| 测试文件 | 覆盖内容 |
+|---|---|
+| `tests/test_boardlens_audit.py` | 真实 dump10 回归（40/141/262/41/27、OPEN=0、97 分）+ 合成板：OPEN 检测、阻断 DRC、线宽 / 过孔违规、空焊盘、SVG、digest |
+| `tests/test_boardlens_knowledge.py` | HTML 清洗、中英文分词、切块、BM25、GBK 回退、仓库真实文档召回（U2 反装 / MONO 间距 / 待回货…） |
+| `tests/test_boardlens_providers.py` | 配置优先级、`.env` 解析、Key 不泄露、请求格式、智谱 `reasoning_content`、DeepSeek `content`、402/401 不重试、429/500 重试、超时、`/models`、失效代理免疫 |
+| `tests/test_boardlens_consensus.py` | JSON 提取容错、规范化、离线评审、单模型、双模型共识、缺 Key 跳过、单模型坏回复 / 402、全部失败降级、文档问答 |
+| `tests/test_boardlens_web.py` | 真实启动 `http.server`：页面、`/api/board` 缓存、`/api/providers`、离线 / 在线评审、`max_tokens` 钳制、问答、报告导出、并发 |
+| `tests/test_boardlens_cli.py` | 子进程端到端：`version/help`、`audit` 退出码、`providers`、`review/compare` 单 / 多模型、部分失败 / 全部失败退出码、`BOARDLENS_OFFLINE`、`ask`、`selftest` |
+
+`tests/mock_llm_server.py` 是一个监听 `127.0.0.1` 随机端口的 OpenAI 兼容假服务（支持脚本化响应队列、错误码、慢响应），BoardLens 的在线路径全部靠它离线验证。
+
+**真实模型验证矩阵（诚实记录）**
+
+| 提供方 | 模型 | `/models` | 真实 PCB 评审 | 文档问答 | 证据 |
+|---|---|---|---|---|---|
+| 智谱 BigModel | `glm-4.7-flash` | ✅ 返回 13 个模型（默认模型不在列表，但可正常调用） | ✅ **通过**：`finish_reason=stop`，`reasoning_tokens=2799`，总 tokens 5482，耗时约 85 s；JSON 解析成功，给出 4 条发现（1 warning + 3 info）、风险 `low`、5 条下一步 | ✅ 在线回答带 `[编号]` 出处，正确说明硬件尚未回货 | [`docs/validation/summary.md`](docs/validation/summary.md)、[`docs/validation/zhipu_glm-4.7-flash.json`](docs/validation/zhipu_glm-4.7-flash.json) |
+| DeepSeek | `deepseek-v4-pro` | ✅ 返回 2 个模型 | ⚠️ **被阻塞**：`POST /chat/completions` 返回 `HTTP 402 Insufficient Balance`（代码已做友好中文提示、不重试） | 降级为纯检索 | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md) |
+| DeepSeek（协议兼容） | Mock 服务 | — | ✅ 请求格式 / `Authorization` / `content` 解析 / 402 不重试 / 429 与 500 重试 / 超时，均由 `test_boardlens_providers.py` 等 114 个离线用例覆盖 | ✅ Mock 覆盖 | `tests/test_boardlens_*.py` |
+
+- 智谱真实验证时模型给出的 4 条发现：① warning `consistency`：DRC Netlist Error=1，U2 器件型号仍为 `RDA5807MRRD-102V2.0` 而文档显示应为 Si4734 模块，建议同步网表；② info `dfm`：4 个单焊盘网络；③ info `dfm`：13 个空网络焊盘；④ info `process`：GND 几何岛 27 个、由 2 块铺铜连通，建议确认铺铜与缝合孔满足 EMC。与本地离线评审关注的类别（`drc.netlist` / `dfm.single_pad_nets` / `dfm.empty_pads`）一致，且证据数字来自证据包，未出现编造。
+- DeepSeek 充值后复跑：`python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek`；恢复后再跑 `python -m boardlens compare --html report.html` 即可得到真实双模型共识。
+- 真实调用记录由 `tests/live_model_check.py` 自动生成，评测只从环境变量读取 Key，写入的文件**不含任何 Key**。
+
+---
+
+## 3. 最新硬指标
+
+（WindTune C3，2026-12-26/27 实测，取自 dump10）
 
 | 项 | 值 |
 |---|---|
@@ -61,7 +207,9 @@
 
 ---
 
-## 3. 功能与 BOM 速查（40 个元件）
+## 4. 功能与 BOM 速查
+
+（40 个元件）
 
 | 位号 | 器件 | 作用 |
 |---|---|---|
@@ -96,7 +244,7 @@
 
 ---
 
-## 4. 硬件架构与电源树
+## 5. 硬件架构与电源树
 
 ```mermaid
 flowchart LR
@@ -127,7 +275,7 @@ flowchart LR
 
 ---
 
-## 5. 设计细节与关键数据
+## 6. 设计细节与关键数据
 
 - **高阻音频节点优化**：R9 / R10（10 kΩ）从板中搬到 C1 / C2 旁，高阻走线 **51.7 → 4.2 mm**（阻抗 × 线长 741 → 172 kΩ·mm，约 **12 dB** 改善）。
 - **MONO 音频线重布**：去掉 V 形折返，与 +5V 的边到边间距 **0.575 → 1.775 mm**，中间填出约 **1.2 mm** 接地共面屏蔽带（折弯 1.39 mm、底横段 1.97 mm、板边 3.48 mm）。
@@ -151,7 +299,26 @@ flowchart LR
 
 ---
 
-## 6. 目标验收表
+## 7. 目标验收表
+
+### 7.1 BoardLens（参赛软件）
+
+| 验收项 | 目标 | 状态 | 证据 |
+|---|---|---|---|
+| 离线确定性审计引擎 | dump 解析 / 连通性 / DRC / 工艺 / DFM / SVG 版图 | ✅ 已完成 | `python -m boardlens selftest`；`tests/test_boardlens_audit.py` |
+| 多模型 AI 评审 | 智谱 / DeepSeek / 任意 OpenAI 兼容端点，严格 JSON、容错与离线降级 | ✅ 已完成（协议与流程由 114 个离线用例覆盖） | `boardlens/llm/`；`tests/test_boardlens_providers.py`、`test_boardlens_consensus.py` |
+| 多模型共识对比 | 类别一致率、共识下一步、最高风险、失败隔离 | ✅ 已完成（Mock 双模型验证） | `python -m boardlens compare ...`；`test_boardlens_consensus.py`、`test_boardlens_cli.py` |
+| 文档检索问答 | BM25 中英文检索、在线回答带 `[编号]` 出处、失败降级纯检索 | ✅ 已完成 | `python -m boardlens ask ...`；`test_boardlens_knowledge.py` |
+| 本地 Web 工作台 | 总览 / AI 评审 / 文档问答三标签页，仅监听 127.0.0.1 | ✅ 已完成 | `python -m boardlens web --open`；`tests/test_boardlens_web.py` |
+| 自包含报告 | HTML（内嵌 SVG）+ Markdown + JSON | ✅ 已完成 | `report.py`；`docs/07_boardlens_manual.md` |
+| 真实模型验证（智谱） | 真实调用 `/models` + 评审 + 问答 | ✅ 已完成 | [`docs/validation/summary.md`](docs/validation/summary.md) |
+| 真实模型验证（DeepSeek） | 真实调用 `/models` + 评审 + 问答 | ⚠️ **被阻塞**：`/models` 成功，`/chat/completions` 返回 402 余额不足；充值后一条命令复跑 | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md) |
+| 真实双模型共识 | 智谱 + DeepSeek 同场对比 | ⏳ 待 DeepSeek 账户有余额后复跑 | — |
+| 自动测试 ≥ 3 个 | 可运行、有预期结果 | ✅ 已远超：9 个测试文件（3 硬件 + 6 BoardLens），114 个离线用例 + 3 个硬件脚本 + 1 个真实模型脚本 | 见第 2.5 / 9 节 |
+| 演示视频（BoardLens 实操 + 实物实拍） | 真实操作过程、可核验结果、异常处理 | ⏳ 待拍摄（v1 为设计演示素材；实物实拍待回货） | 见第 11 节 |
+| 社媒发布与参与奖 | 活动期内（2026-12-11 ~ 2027-01-15）公开带话题发布 | ⏳ 待发布后回填链接 | 见第 11、12 节 |
+
+### 7.2 WindTune C3（硬件验证案例）
 
 | 验收项 | 目标 | 状态 | 证据 |
 |---|---|---|---|
@@ -163,37 +330,57 @@ flowchart LR
 | 实物点亮 / 四波段收台 | 上电、I2C 扫描、收台 | ⏳ **待回货（预计 2027-01-02 发货）** | — |
 | 固件 | Si4734 驱动 + UI | ⏳ 未开始 | — |
 
-> 表中“已完成”仅指**设计 / 下单**层面；凡涉及实物的项目一律为**待回货（预计 2027-01-02 发货）**，本项目尚未做任何上电 / 点亮 / 收台验证。
+> 硬件表中“已完成”仅指**设计 / 下单**层面；凡涉及实物的项目一律为**待回货（预计 2027-01-02 发货）**，本项目尚未做任何上电 / 点亮 / 收台验证。
 
 ---
 
-## 7. 仓库结构
+## 8. 仓库结构
 
 ```text
 WindTune-C3/
 ├── README.md                     # 本文件
-├── requirements.txt              # 测试依赖（仅标准库，无第三方包）
+├── requirements.txt              # 仅标准库（无第三方包）
+├── pyproject.toml                # BoardLens 可编辑安装配置（零依赖，可选）
+├── .env.example                  # 模型 Key 配置样例（真实 .env 不入库）
 ├── .gitignore
+├── boardlens/                    # ★ 参赛软件：BoardLens v1.0.0
+│   ├── __init__.py  __main__.py  cli.py  report.py  README.md
+│   ├── core/                     # audit.py  geometry.py  render.py  knowledge.py
+│   ├── llm/                      # config.py  client.py  prompts.py  review.py
+│   └── web/                      # server.py  static/index.html
 ├── data/
-│   └── dump10.json               # 2026-12-27 17:49 最终工程 dump（测试数据源）
+│   └── dump10.json               # 2026-12-27 17:49 最终工程 dump（审计与测试数据源）
 ├── hardware/
 │   └── NETLIST.txt               # 最终网表（2026-12-16 生成，含位号 / 引脚 / 网络）
-├── docs/                         # 6 份 HTML 报告（按时间顺序编号）
+├── docs/                         # 6 份 HTML 报告（按时间顺序编号）+ 手册 + 验证记录
 │   ├── 01_design_delivery_v1.0_2026-12-15.html
 │   ├── 02_verification_report_2026-12-13.html
 │   ├── 03_final_verification_report_2026-12-15.html
 │   ├── 04_layout_review_2026-12-26.html
 │   ├── 05_silkscreen_fix_verification_2026-12-26.html
-│   └── 06_color_silkscreen_cover_design_2026-12-26.html
+│   ├── 06_color_silkscreen_cover_design_2026-12-26.html
+│   ├── 07_boardlens_manual.md    # BoardLens 使用手册
+│   └── validation/               # 真实模型验证记录（脚本生成，不含 Key）
+│       ├── summary.md            # 智谱 glm-4.7-flash 真实评审通过
+│       ├── zhipu_glm-4.7-flash.json
+│       └── deepseek/             # HTTP 402 余额不足的复现记录
 ├── media/
-│   ├── WindTune_C3_submission_v1.mp4   # 提交版 v1（2:50，1080p30，片头/片尾带话题）
+│   ├── WindTune_C3_submission_v1.mp4   # 提交版 v1（2:50，1080p30，设计演示 + 实录素材）
 │   ├── WindTune_C3_82s.mp4             # 原始设计演示素材（2026-12-20，中间版本）
 │   ├── WindTune_C3_实录_76s.mp4         # 原始实录素材（2026-12-20，中间版本）
 │   └── images/                         # 板图截图（终版 / 关键步骤）
 ├── tests/
 │   ├── test_connectivity.py      # T1 连通性（27 网 / 26 非 GND 单连通 / 0 OPEN）
 │   ├── test_drc.py               # T2 DRC（Clearance/Connection/Physical=0，Netlist=1 预期）
-│   └── test_process.py           # T3 线宽 / 过孔工艺
+│   ├── test_process.py           # T3 线宽 / 过孔工艺
+│   ├── test_boardlens_audit.py   # BoardLens 审计引擎（真实 dump10 + 合成板）
+│   ├── test_boardlens_knowledge.py
+│   ├── test_boardlens_providers.py
+│   ├── test_boardlens_consensus.py
+│   ├── test_boardlens_web.py
+│   ├── test_boardlens_cli.py
+│   ├── mock_llm_server.py        # 本地 OpenAI 兼容 Mock 服务（仅 127.0.0.1）
+│   └── live_model_check.py       # 真实模型验证脚本（需 Key；无 Key 自动跳过）
 └── work/                         # 97 个 .py + 702 个 .js（AI 协同脚本，已脱敏本机路径）
     ├── FIX_MONO*.js / MOVE_R9R10.js / ADD_VIA_GND.js / SILK_*.js / DEL_ZERO.js
     ├── DUMP*.js / audit_*.py / verify_board.py / gen_netlist.py
@@ -204,7 +391,7 @@ WindTune-C3/
 
 ---
 
-## 8. 快速开始 / 复现
+## 9. 快速开始与复现
 
 **运行前提**：Python ≥ 3.9，仅标准库，不依赖嘉立创 EDA 客户端；数据源为 `data/dump10.json`。
 
@@ -213,9 +400,50 @@ git clone https://github.com/ylangcat/WindTune-C3.git
 cd WindTune-C3
 pip install -r requirements.txt        # 仅标准库，实际不安装任何第三方包
 
+# ① BoardLens：离线自检，预期 10/10 通过
+python -m boardlens selftest
+
+# ② BoardLens：离线审计 + 评审（不联网）
+python -m boardlens audit --svg board.svg --json evidence.json
+python -m boardlens review --provider offline --html report.html --md report.md
+
+# ③ BoardLens：接入模型后（可选；不配 Key 自动降级离线）
+export ZHIPU_API_KEY="你的智谱 Key"       # PowerShell: $env:ZHIPU_API_KEY = "..."
+export DEEPSEEK_API_KEY="你的 DeepSeek Key"
+python -m boardlens review  --provider zhipu --html report_zhipu.html
+python -m boardlens compare --provider all   --html report.html --json compare.json
+python -m boardlens ask "为什么 U2 要反装？"
+python -m boardlens web --open            # http://127.0.0.1:8765/
+
+# ④ BoardLens：离线测试（114 个用例）+ 真实模型验证（需 Key）
+python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers \
+                   tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli
+python tests/live_model_check.py --provider all --out docs/validation
+
+# ⑤ 硬件校验（原有 3 个）
 python tests/test_connectivity.py      # T1 连通性
 python tests/test_drc.py               # T2 DRC / 规则
 python tests/test_process.py           # T3 线宽与过孔工艺
+```
+
+> Windows PowerShell 换行符用反引号 `` ` ``；PowerShell 5.1 下若中文输出乱码可加 `-X utf8`（如 `python -X utf8 -m boardlens selftest`）。
+
+**BoardLens 预期输出**
+
+```text
+# python -m boardlens selftest（末行）
+合计：10/10 通过
+# 其中关键行：
+  [PASS] 本地确定性审计  verdict=PASS_WITH_WARNINGS score=97 comps=40 pads=141 lines=262 vias=41 nets=27 open=0
+  [PASS] 离线规则评审    risk=medium findings=3
+  [PASS] HTML / Markdown 报告
+
+# python -m boardlens review --provider offline ...
+# 退出码 0；risk=medium；findings = drc.netlist(warning) + dfm.single_pad_nets(info) + dfm.empty_pads(info)
+
+# python -m unittest tests.test_boardlens_...
+Ran 114 tests in 16.6s
+OK
 ```
 
 **T1 预期输出（末段）**
@@ -256,6 +484,8 @@ RESULT: PASS
 
 > 说明：T3 的“最小焊盘 0.599 mm”指**过孔焊盘**（via 外径 23.6 mil），不是元件焊盘；元件焊盘最小外形尺寸为 1.001 mm。三脚本均可传可选参数指定其他 dump 路径，如 `python tests/test_drc.py data/dump10.json`。
 
+**BoardLens 退出码**：`0` 成功 / `1` audit 阻断或 selftest 失败 / `2` 配置或输入错误 / `3` 请求的在线模型全部失败（结果已降级为离线）。`BOARDLENS_OFFLINE=1` 强制离线；`--json / --html / --md / --svg` 导出产物；`--model`、`--max-tokens`、`--no-context` 可调。
+
 **待回货后再补的硬件验收项（现在还没做，先列目标）**
 
 | 编号 | 测试 | 通过标准 | 状态 |
@@ -264,22 +494,40 @@ RESULT: PASS
 | T5 | 关 SW1 测电源轨对地电阻 | +5V、+3V3 对地 > 1 kΩ | ⏳ 待回货（预计 2027-01-02 发货） |
 | T6 | 放 1 kHz 音源测 SPK 两端 | THD / 功率达标（PAM8403 BTL 额定） | ⏳ 待回货（预计 2027-01-02 发货） |
 
+**待 DeepSeek 账户有余额后补的真实模型项**
+
+| 编号 | 命令 | 通过标准 | 状态 |
+|---|---|---|---|
+| L1 | `python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek` | 评审 JSON 解析成功、问答为 online | ⚠️ 当前 402 余额不足 |
+| L2 | `python -m boardlens compare --provider all --html report.html --json compare.json` | 智谱 + DeepSeek 同场；`consensus.models = 2`，无 `errors` | ⏳ 待 L1 解除阻塞 |
+
 ---
 
-## 9. 现有限制与已知问题（诚实清单）
+## 10. 现有限制与已知问题
+
+**BoardLens（软件）**
+
+1. **本地审计是辅助复查**：线宽 / 过孔 / 焊环按常规 2 层板能力做静态判定，不替代嘉立创 EDA 官方 DRC / DFM 与嘉立创下单审核；GND 回流、铺铜孤岛、射频阻抗、热与装配问题仍需人工确认。
+2. **SVG 版图只用于直观展示**：不渲染铺铜、丝印文字与彩印图片，**不作为制造依据**。
+3. **模型输出仅供参考**：可能出错或遗漏，请以本地审计、数据手册和实物实测为准；BoardLens 不修改任何 EDA 工程文件，也不自动投板。
+4. **DeepSeek 真实调用被余额阻塞**：协议兼容已有 Mock 覆盖，但真实双模型共识尚未取得（见第 2.5 节）。
+5. **默认直连不走系统代理**：避免本机失效代理干扰；若网络必须走代理才能访问模型端点，请用 `custom` 指向本地网关。
+6. **Web 工作台无鉴权**：只监听 `127.0.0.1`，请勿绑定到公网地址。
+
+**WindTune C3（硬件）**
 
 1. **固件未开始**：NVS / 调谐 / UI 全须重写（Si4734 指令集，I2C 0x11）；仓库内目前没有 `.ino` / PlatformIO 代码。
 2. **原理图 / BOM 未同步 Si4734 模块**：U2 的 value 仍为 `RDA5807MRRD-102V2.0`，DRC 那条 `Netlist Error` 即来源于此（PCB 不受影响）。
 3. **无硬件三路天线切换**：FM / MW / SW / LW 用软件分时切换；LW / MW / SW 实际靠外接磁棒 / 拉杆天线，小尺寸下 LW / SW 接收效果受限。
 4. **U3、D2 旁缺本地 10 µF**（现由 30 mm 外 C22 顶上；可选在 C5 / C24 上并 10 µF 0805 16–25 V X5R，不必改板）。
 5. **零机械设计**：无安装孔、无电池仓 / 出音孔 / 挂绳孔；外壳 / 亚克力未做。
-6. **板未回货**：2027-01-02 发货，**实物运行视频、上电测试、点亮 LED 之前拍不到**；现有视频是设计 / 动画演示素材。
+6. **板未回货**：预计 2027-01-02 发货，**实物运行视频、上电测试、点亮 LED 之前拍不到**；现有视频是设计 / 动画演示素材。
 7. **首版手焊验证板**：40 个位号中有 13 个焊盘 net 为空（U3 裸焊盘、J2 裸焊盘），属模块座 / 裸焊盘设计，手工焊按 `hardware/NETLIST.txt`。
 8. **视频素材为中间版本**：两段原始素材录于 2026-12-20（当时数字为 147 焊盘 / 344 走线 / 51 过孔 / DRC 10→9 等），与 2026-12-27 终版（141 / 262 / 41 / DRC 1）不同；一切以本 README 与 `data/dump10.json` 为准。
 
 ---
 
-## 10. 演示视频与文案
+## 11. 演示视频与文案
 
 **提交版 v1**：`media/WindTune_C3_submission_v1.mp4`（2 分 50 秒，1920×1080，30 fps，H.264 + AAC）
 
@@ -290,14 +538,26 @@ RESULT: PASS
 | 1:26–2:43 | 真实操作（实录 76.7s） | 嘉立创 EDA 专业版 + Agent Console 的 DRC / 核验过程屏幕实录（2026-12-20） |
 | 2:43–2:50 | 片尾卡 | 完成度与限制（✅ 设计 / 下单 · ⏳ 待回货 · ⏳ 未开始）、仓库地址、复现命令、话题 |
 
-> 两段原始素材均为 2026-12-20 的**中间版本**，片头 / 片尾卡已明示差异；板回货（预计 2027-01-02 发货）后补拍实物运行实拍，更新为 v2。
+> **现状说明（不夸大）**：v1 是"设计过程演示 + 屏幕实录素材"，录于 2026-12-20 的中间版本，**不含实物上电后的最终效果**。按赛事与社媒活动要求（视频须包含实际操作过程及最终效果，且须在活动期内发布），**v1 不作为最终提交视频**。板回货（预计 2027-01-02 发货）后补拍实物运行实拍，并补录 BoardLens 的真实操作（`selftest` → `audit` → 多模型评审 → 导出报告 → 问答，含 DeepSeek 402 → 自动降级等异常处理），更新为 v2 再发布与提交。
+
+**v2 计划结构（待拍摄，2026-12-31 拟定）**
+
+| 时间 | 段落 | 内容 |
+|---|---|---|
+| 0:00–0:30 | 目标用户 / 场景 / 问题 | 嘉立创 EDA 用户做完版图后，如何用 AI 做可核验的复查，而不是让模型"看图编数字" |
+| 0:30–1:30 | BoardLens 离线部分 | `selftest` 10/10、`audit` 输出证据包与 SVG、`review --provider offline` 导出报告；对着证据逐条核对 |
+| 1:30–3:00 | BoardLens 多模型部分 | 智谱 `glm-4.7-flash` 真实评审；DeepSeek（余额恢复后）同场对比；展示共识表与 JSON 容错；若仍 402 则展示错误提示与自动降级（异常处理） |
+| 3:00–3:40 | 文档问答 + Web | 提问"为什么 U2 要反装？"看 `[编号]` 出处；Web 工作台演示 |
+| 3:40–5:00 | WindTune C3 实物实拍（待回货） | 上电 → OLED 亮 → 旋钮调频 FM → 切 MW → 播放（喇叭出声）→ 编码器按键 → LED 变色；插 Type-C 看充电；如实说明遇到的问题 |
+| 5:00–5:40 | 完成度 / 限制 / 复现 | 对照验收表逐项说明；GitHub 地址 + 命令 + 预期输出；片尾带话题 |
 
 **视频标题（备选，均含话题）**
 
 - `WindTune C3｜用嘉立创EDA专业版做一块 ESP32-C3 四波段收音机主板（AI 协同设计全流程） #嘉立创EDA AI生态热身赛`
 - `AI 协同设计的 ESP32-C3 四波段收音机主板 WindTune C3｜设计复盘 + 实录 #嘉立创EDA AI生态热身赛`
+- `BoardLens 板鉴｜给嘉立创EDA 版图做本地审计 + 智谱/DeepSeek 多模型评审（含 WindTune C3 实测） #嘉立创EDA AI生态热身赛`
 
-**视频简介**
+**视频简介（v1 现用，提交 v2 时同步替换）**
 
 ```text
 WindTune C3 —— 用嘉立创 EDA 专业版完成、AI 深度协同设计的 ESP32-C3 四波段（FM/MW/SW/LW）网络收音机 + 立体声功放主板。
@@ -308,7 +568,7 @@ https://github.com/ylangcat/WindTune-C3
 #嘉立创EDA AI生态热身赛
 ```
 
-**发布状态**：发布平台与链接 —— **待发布后回填**（计划 B站 / 抖音 / 视频号同步；视频文件与文案已就绪）。
+**发布状态**：发布平台与链接 —— **待发布后回填**（计划 B站 / 抖音 / 视频号同步；视频文件与文案已就绪；实际发布时间以平台回填为准，不早于 2026-12-31，且在社媒活动期 2026-12-11 ~ 2027-01-15 内）。
 
 **口播 / 字幕脚本（≤4 分钟，回货后补拍版沿用）**
 
@@ -321,27 +581,47 @@ https://github.com/ylangcat/WindTune-C3
 
 ---
 
-## 11. 开发时间线与提交批次
+## 12. 真实开发时间线与提交批次
 
-项目从 2026-12-11 起步，仓库按真实交付节点分 8 批提交（提交时间与各交付物实际生成日期对齐）：
+### 12.1 真实时间线（先看这段）
 
-| 批次 | 内容 | 对应时间节点 |
+- 硬件设计工作自 2026-12-11 起在**本地**完成（原始嘉立创 EDA 工程与封面彩印原图不公开），2026-12-15 ~ 12-29 形成网表、报告、脚本、测试与视频素材。
+- **2026-12-30 19:00–19:07（+08:00）**：首次把 8 批历史交付物导入并推送到公开仓库。这 8 条 commit 的 git 时间戳是**实际导入时间**，提交信息里保留了各交付物的原始生成日期（例如 `docs: 彩色封面设计报告 + 演示素材（2026-12-27）` 是 12-27 的产物在 12-30 导入）。导入后仓库历史保持连续，不删除、不改写。
+- **2026-12-31 起**：BoardLens 从零开发，按真实完成顺序分批提交（先引擎、再多模型、再 Web、再测试、再文档与 README），**提交时间即真实时间，不再回填日期**。
+- 后续（板回货 / DeepSeek 充值后）：固件、实物验收与实拍、v2 视频、README 验收表回填、真实双模型共识，均按实际发生日期提交。
+
+### 12.2 已导入的 8 批历史交付物（commit 时间 2026-12-30 19:00–19:07 +08:00）
+
+| 批次 | 内容 | 交付物原始日期 |
 |---|---|---|
 | c1 | `chore: init repo, 设计基线`（初版网表、早期设计脚本） | 2026-12-11 |
 | c2 | `feat(hw): 器件选型 / 网表 / 验证方案`（验证报告 12-13） | 2026-12-15 |
-| c3 | `feat(hw): 布局布线第一版 + 铺铜`（最终验证报告 12-15 / V1.0 交付包） | 2026-12-15 |
+| c3 | `feat(hw): 布局布线第一版 + 铺铜 + 最终验证`（最终验证报告 12-15 / V1.0 交付包） | 2026-12-15 |
 | c4 | `feat(hw): 丝印规格值 / 极性、U2 换 Si4734、左下角题字`（NETLIST、丝印验证报告） | 2026-12-16 / 12-26 |
 | c5 | `feat(hw): 高阻节点迁移 + MONO 走线修正 + GND 缝合孔`（布局复核报告、FIX_MONO* / MOVE_R9R10 / ADD_VIA_GND） | 2026-12-26 / 12-27 |
-| c6 | `docs: 彩色封面设计报告 + 演示素材`（封面报告、两段原始 mp4、提交版 v1） | 2026-12-26 |
-| c7 | `test: 3 个自动化校验用例`（tests/ + data/dump10.json + requirements.txt） | 2026-12-28 |
-| c8 | `docs: README、验收表、参赛说明` | 2026-12-29 |
+| c6 | `docs: 彩色封面设计报告 + 演示素材（2026-12-27）`（封面报告、两段原始 mp4、提交版 v1） | 2026-12-26 / 12-27 |
+| c7 | `test: 3 个自动化校验用例（连通性 / DRC / 线宽与过孔）`（tests/ + data/dump10.json + requirements.txt） | 2026-12-28 |
+| c8 | `docs: README、目标验收表、参赛说明` | 2026-12-29 |
+
+### 12.3 2026-12-31 起的实时提交（BoardLens）
+
+| 批次 | 内容 |
+|---|---|
+| b1 | `feat(boardlens): 本地确定性 PCB 审计引擎`（dump 解析 / 连通性 / DRC / 工艺 / DFM / SVG 版图 / BM25 文档检索 + 对应测试） |
+| b2 | `feat(boardlens): 多模型 AI 评审与共识对比`（智谱 / DeepSeek / custom、JSON 容错、离线降级、Mock 服务 + 对应测试） |
+| b3 | `feat(boardlens): 自包含报告与本地 Web 工作台`（HTML / Markdown / JSON 报告、`127.0.0.1` 服务 + 对应测试） |
+| b4 | `feat(boardlens): CLI 与真实模型验证脚本`（`audit/review/compare/ask/providers/web/selftest`、`live_model_check.py` + 对应测试） |
+| b5 | `docs(boardlens): 使用文档与真实模型验证记录`（`pyproject.toml`、`.env.example`、BoardLens README、`docs/07`、`docs/validation/`） |
+| b6 | `docs: 重新定位为 AI Agent 赛道并补全 README`（真实时间线、验收表、软件与硬件整合） |
 
 ---
 
-## 12. 参赛说明 / 许可
+## 13. 参赛说明与许可
 
-- **赛事话题**：`#嘉立创EDA AI生态热身赛`
+- **赛事话题**：`#嘉立创EDA AI生态热身赛`（README 与视频标题 / 简介 / 片尾均完整携带）
+- **参赛赛道**：AI Agent 赛道（Workflow），只报一个赛道
 - **署名**：ylangcat
 - **原始工程声明**：原始嘉立创 EDA 工程文件与封面彩印原图不公开；本仓库内容为可公开的源码、脚本、数据快照、报告与视频素材，仅用于本次赛事评审与学习交流。
-- **数据口径**：所有数字以 `data/dump10.json`（2026-12-27 17:49）为准；`COLLAB_HANDOFF.md` 等早期文档数字已过期，不再随仓库分发。
-- **版权**：设计文件、文档、图片与视频版权归作者所有；引用请注明出处，未经许可不得商用。
+- **数据口径**：所有硬件数字以 `data/dump10.json`（2026-12-27 17:49）为准；软件数字以 `python -m boardlens selftest` 与 `docs/validation/` 为准；`COLLAB_HANDOFF.md` 等早期文档数字已过期，不再随仓库分发。
+- **隐私与密钥**：仓库不含任何本机个人路径、账号、邮箱或 API Key；`.env` 已被忽略，只提交 `.env.example`；`docs/validation/` 的验证记录不含 Key。
+- **版权**：设计文件、文档、图片、软件与视频版权归作者所有；引用请注明出处，未经许可不得商用。
