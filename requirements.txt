@@ -1,3 +1,5 @@
-# WindTune C3 · 测试依赖
-# tests/ 下三个脚本仅使用 Python 标准库（Python >= 3.9），不依赖任何第三方包。
-# 保留本文件以配合 README 中的 `pip install -r requirements.txt` 复现命令。
+# WindTune C3 · 测试与 BoardLens 依赖
+# - tests/ 下的硬件校验脚本（test_connectivity / test_drc / test_process）与 BoardLens（boardlens/）
+#   全部仅使用 Python 标准库（Python >= 3.9），不依赖任何第三方包。
+# - 保留本文件以配合 README 中的 `pip install -r requirements.txt` 复现命令（安装为空操作）。
+# - 模型调用所需的 API Key 通过环境变量或 .env 提供，不写入本文件。

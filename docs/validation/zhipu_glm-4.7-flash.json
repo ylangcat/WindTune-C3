@@ -1,0 +1,118 @@
+{
+  "provider": "zhipu",
+  "label": "智谱 BigModel (GLM)",
+  "base_url": "https://open.bigmodel.cn/api/paas/v4",
+  "model": "glm-4.7-flash",
+  "started_at": "2026-12-31T18:35:42+0800",
+  "ok": true,
+  "models_endpoint": {
+    "ok": true,
+    "count": 13,
+    "models": [
+      "glm-4.5",
+      "glm-4.5-air",
+      "glm-4.6",
+      "glm-4.7",
+      "glm-5",
+      "glm-5-turbo",
+      "glm-5.1",
+      "glm-5.2",
+      "glm-5.3",
+      "glm-5.3-flash",
+      "glm-5.3-flashx",
+      "glm-5.3-flashx-legal",
+      "glm-5.4"
+    ],
+    "default_model_in_list": false
+  },
+  "review": {
+    "summary": "设计工艺与电气连接良好（97分），主要存在原理图与PCB器件型号未同步的流程问题，硬件尚未回货。",
+    "risk_level": "low",
+    "findings": [
+      {
+        "severity": "warning",
+        "category": "consistency",
+        "title": "原理图与PCB器件型号未同步",
+        "evidence": "DRC Netlist Error=1，U2器件型号仍为RDA5807MRRD-102V2.0，而项目文档显示需使用Si4734模块。",
+        "suggestion": "同步原理图与PCB网表，修正U2器件型号后再进行后续验证。"
+      },
+      {
+        "severity": "info",
+        "category": "dfm",
+        "title": "存在单焊盘网络",
+        "evidence": "检测到4个单焊盘网络(SPK_L+, SPK_L-, SPK_R+, SPK_R-)。",
+        "suggestion": "装配时按网表/丝印确认与喇叭端子的连接关系。"
+      },
+      {
+        "severity": "info",
+        "category": "dfm",
+        "title": "存在空网络焊盘",
+        "evidence": "检测到13个未分配网络的焊盘。",
+        "suggestion": "装配时按硬件网表文件逐脚确认连接关系。"
+      },
+      {
+        "severity": "info",
+        "category": "process",
+        "title": "GND网络分割较多",
+        "evidence": "GND按走线/过孔几何分为27个岛，仅靠2块铺铜连通。",
+        "suggestion": "确认铺铜连接符合EMC要求，必要时增加缝合孔。"
+      }
+    ],
+    "next_actions": [
+      "同步原理图与PCB网表，修正U2器件型号。",
+      "等待硬件回货（预计2027-01-02）。",
+      "上电前确认13个空网络焊盘的连接定义。",
+      "验证天线切换逻辑（软件分时切换）。",
+      "检查GND铺铜连接的完整性。"
+    ],
+    "parse_error": false,
+    "raw_text": "",
+    "provider": "zhipu",
+    "model": "glm-4.7-flash",
+    "label": "智谱 BigModel (GLM)",
+    "ok": true,
+    "usage": {
+      "completion_tokens": 3297,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2799
+      },
+      "prompt_tokens": 2185,
+      "prompt_tokens_details": {
+        "cached_tokens": 5
+      },
+      "total_tokens": 5482
+    },
+    "latency_ms": 85456,
+    "finish_reason": "stop",
+    "reasoning_chars": 5738
+  },
+  "ask": {
+    "mode": "online",
+    "provider": "zhipu",
+    "model": "glm-4.7-flash",
+    "answer": "**结论：** 文档未说明 U2 反装的具体原因，仅描述了操作；项目目前实物上电、点亮、收台及固件均处于待回货或未开始状态。\n\n**依据：**\n1. 关于 U2 反装：文档仅提及“Si4734 模块换装 / 180° 反装” [1]，未解释原因。\n2. 关于未完成事项：实物上电、点亮、四波段收台、固件均为待回货或未开始状态 [1]；固件、实物验收待回货 [1]；硬件验收项（T4-T6）待回货 [3]；发布状态待回填 [1]。",
+    "retrieved": 5,
+    "usage": {
+      "completion_tokens": 1322,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1163
+      },
+      "prompt_tokens": 2194,
+      "prompt_tokens_details": {
+        "cached_tokens": 3
+      },
+      "total_tokens": 3516
+    },
+    "latency_ms": 32846,
+    "error": null,
+    "status": null,
+    "sources": [
+      "README.md",
+      "README.md",
+      "README.md",
+      "docs/01_design_delivery_v1.0_2026-12-15.html",
+      "README.md"
+    ]
+  },
+  "elapsed_s": 118.6
+}
