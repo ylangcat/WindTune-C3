@@ -1,0 +1,47 @@
+# GitHub Actions 工作流模板（见 ci/README.md）。
+# 启用：复制到 .github/workflows/tests.yml，用带 workflow 权限的令牌提交并推送。
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: BoardLens offline selftest
+        run: python -m boardlens selftest
+
+      - name: BoardLens offline tests (7 groups, local mock only)
+        run: |
+          python -m unittest \
+            tests.test_boardlens_audit \
+            tests.test_boardlens_knowledge \
+            tests.test_boardlens_providers \
+            tests.test_boardlens_consensus \
+            tests.test_boardlens_web \
+            tests.test_boardlens_cli \
+            tests.test_boardlens_diff
+
+      - name: Hardware validation scripts (T1-T3)
+        run: |
+          python tests/test_connectivity.py
+          python tests/test_drc.py
+          python tests/test_process.py

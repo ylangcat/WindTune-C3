@@ -14,14 +14,18 @@ BoardLens 是本仓库（WindTune C3）在「嘉立创EDA AI生态热身赛」�
 | 只信一个模型有偏差 | 支持 智谱 + DeepSeek 同时评审，输出**类别一致率、共识下一步、模型对比表** |
 | 评审结论散落在终端里 | 导出**自包含 HTML 报告**（内嵌 SVG 版图，无外部资源，离线可看）与 JSON / Markdown |
 | 没有 Key / 断网 / 余额不足就没法用 | 自动降级为**离线规则评审**；文档问答降级为**纯检索**；单个模型失败不影响其他模型 |
+| 改板后不知道是改好了还是改坏了 | `boardlens diff old.json new.json` 对比两份 dump：新增 / 修复 OPEN、DRC 分组变化、工艺指标变化、元件换值 / 换封装，给出 `REGRESSED / IMPROVED / MIXED / CHANGED / UNCHANGED` 结论与 Markdown 报告 |
 | 项目文档多（README、6 份报告、网表）查起来慢 | 内置 BM25 风格的中英文混合检索（RAG-lite），回答带 `[编号]` 出处 |
+
+示例产物（由本工具对真实 `data/dump10.json` 生成，可直接打开查看）：[`docs/examples/offline_report.html`](../docs/examples/offline_report.html)（自包含 HTML 报告）、[`docs/examples/offline_report.md`](../docs/examples/offline_report.md)、[`docs/examples/dump10_board.svg`](../docs/examples/dump10_board.svg)（文件名带 `dump10_` 前缀以免被 `.gitignore` 里的 `board.svg` 规则忽略）；[`docs/examples/diff_demo.md`](../docs/examples/diff_demo.md) 是对 `dump10` 的内存副本删除一条 MONO 走线后的 `diff` 模拟输出（仅演示格式，不代表真实改板）。
 
 ## 三种使用方式
 
 ```powershell
 # ① 命令行（在仓库根目录）
-python -m boardlens selftest                                   # 离线全链路自检（10 项，不联网）
+python -m boardlens selftest                                   # 离线全链路自检（11 项，不联网）
 python -m boardlens audit  --json evidence.json --svg board.svg  # 本地审计：文本 + JSON + SVG
+python -m boardlens diff   old.json new.json --md diff.md      # 改板差异：回归判断 + Markdown 报告
 python -m boardlens review --provider offline --html report.html --md report.md
 python -m boardlens compare --provider all --html report.html --json report.json   # 多模型共识
 python -m boardlens ask "为什么 U2 要反装？"                      # 文档问答
@@ -61,12 +65,13 @@ $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
 | 命令 | 作用 | 退出码 |
 |---|---|---|
 | `audit` | 本地确定性审计：连通性（并查集）/ DRC 分组 / 工艺能力 / DFM / 统计 / SVG 版图 | `0` 通过或带警告；`1` 存在阻断项（FAIL）；`2` 配置或输入错误 |
+| `diff OLD NEW` | 对比两份 dump：统计增减、元件新增 / 删除 / 改值、网络新增 / 修复 / 新增 OPEN、DRC 与工艺变化、问题新增 / 解决，判定 `REGRESSED / IMPROVED / MIXED / CHANGED / UNCHANGED` | `0` 无新增 error/warning；`1` 出现回归（新增 error/warning 问题）；`2` 输入错误 |
 | `review` | AI 评审：`--provider auto`（默认）/ `zhipu` / `deepseek` / `custom` / `all` / 逗号组合 / `offline` | `0` 成功；`2` 配置错误；`3` 请求的在线模型全部失败（已降级离线） |
 | `compare` | 等价于 `review --provider all`：对所有已配置模型做共识对比 | 同上 |
 | `ask` | 文档检索问答，带 `[编号]` 出处；`--offline` 仅检索 | `0` 成功；`2` 配置错误；`3` 模型失败已降级 |
 | `providers` | 查看 provider 配置状态（`--json` 可机读） | `0` |
 | `web` | 启动本地 Web 工作台（`--host 127.0.0.1 --port 8765 --dump ... --open`） | `0` |
-| `selftest` | 离线全链路自检；加 `--live` 额外真实请求已配置模型 | `0` 全部通过；`1` 有失败 |
+| `selftest` | 离线全链路自检（11 项，含 `diff`）；加 `--live` 额外真实请求已配置模型 | `0` 全部通过；`1` 有失败 |
 
 常用参数：`--dump PATH` 指定任意嘉立创 EDA PCB dump JSON；`--model` 覆盖模型；`--max-tokens N`；`--no-context` 不附文档摘录；`--json / --html / --md` 导出结果。  
 环境变量 `BOARDLENS_OFFLINE=1` 可强制所有评审走离线规则引擎（零网络请求）。
@@ -83,6 +88,7 @@ $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
       │ 并查集连通性 · DRC · 工艺  │                        │ BM25 风格中英文检索        │
       │ → 审计证据包 + 问题清单    │                        │ README/报告/网表 → 片段    │
       └─────────────┬─────────────┘                        └─────────────┬─────────────┘
+                    │ core/diff.py：两份 dump 对比 → 回归判断（REGRESSED / IMPROVED / MIXED / CHANGED / UNCHANGED）
                     │ evidence_digest()                                  │ top-k 片段
                     ▼                                                    ▼
       ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -107,7 +113,8 @@ $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
 - **DRC**：`Clearance / Connection / Physical / Creepage / 差分对 / 拼板` 分组归为制板阻断项；`Netlist Error` 属于原理图与 PCB 同步问题，记为警告；未归类分组按阻断处理；分组之和必须等于 `drcTotal`。
 - **工艺能力**（嘉立创 2 层板常规能力）：最小线宽 ≥ 0.127 mm（5 mil）、过孔钻孔 ≥ 0.30 mm、过孔外径 ≥ 0.50 mm、单边焊环 ≥ 0.10 mm。
 - **DFM 提示**：GND 缝合孔与铺铜、丝印/彩印对象、空网络焊盘、单焊盘网络。
-- **评分**：100 分起，每个 error −10（OPEN 网络再额外 −15）、每个 warning −3；有 error 即 `FAIL`，仅 warning 为 `PASS_WITH_WARNINGS`。
+- **评分**：100 分起，每个 OPEN 网络 −15、每个阻断 DRC 分组 −10、每个工艺检查不通过 −10、每个未归类 DRC 错误分组 −20、每个 warning −3（info 不扣分）；有 error 即 `FAIL`，仅 warning 为 `PASS_WITH_WARNINGS`。
+- **改板差异 `diff`**：分别审计两份 dump 后只比较确定性字段（不比较时间戳 / 文件路径）；新增 error/warning 问题判为回归（`REGRESSED`），解决 error/warning 判为改进（`IMPROVED`），两者都有为 `MIXED`，仅有 info 或中性差异为 `CHANGED`，完全一致为 `UNCHANGED`。元件值 / 型号优先取 `attrs` 中的 `Name`，另比较 `Device`、`Footprint` 与所在层。
 
 ### 多模型评审与共识
 
@@ -129,10 +136,11 @@ $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
 ## 测试
 
 ```powershell
-# BoardLens 的 6 组离线测试（114 个用例，全部走本地 Mock，不联网、不耗额度）
+# BoardLens 的 7 组离线测试（138 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度）
 python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers `
-                   tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli
-# 预期：Ran 114 tests ... OK（约 17 秒；Windows PowerShell 换行符用反引号）
+                   tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli `
+                   tests.test_boardlens_diff
+# 预期：Ran 138 tests ... OK（约 22 秒；Windows PowerShell 换行符用反引号；CI 模板见 ci/github-actions-tests.yml，尚未启用）
 
 # 原有 3 个硬件校验（连通性 / DRC / 线宽与过孔）
 python tests/test_connectivity.py
@@ -150,7 +158,8 @@ python tests/live_model_check.py --provider all --out docs/validation
 | `tests/test_boardlens_providers.py` | 配置优先级、.env 解析、Key 不泄露、请求格式、智谱 `reasoning_content`、DeepSeek `content`、402/401 不重试、429/500 重试、超时、`/models`、失效代理免疫 |
 | `tests/test_boardlens_consensus.py` | JSON 提取容错、规范化、离线评审、单模型、双模型共识（智谱 + DeepSeek 两种响应风格）、缺 Key 跳过、单模型坏回复 / 402、全部失败降级、文档问答 |
 | `tests/test_boardlens_web.py` | 真实启动 http.server：页面、`/api/board` 缓存、`/api/providers`、离线/在线评审、max_tokens 钳制、问答、报告导出、并发 |
-| `tests/test_boardlens_cli.py` | 子进程端到端：version/help、audit 退出码、providers、review/compare 单/多模型、部分失败/全部失败退出码、`BOARDLENS_OFFLINE`、ask、selftest |
+| `tests/test_boardlens_cli.py` | 子进程端到端：version/help、audit 退出码（含非法 dump → 2）、providers、review/compare 单/多模型、部分失败/全部失败退出码、`BOARDLENS_OFFLINE`（review 与 ask）、ask、selftest |
+| `tests/test_boardlens_diff.py` | 改板差异：同版 `UNCHANGED`、删线新增 OPEN → `REGRESSED`（评分 −15）、修复 OPEN → `IMPROVED`、有增有减 → `MIXED`、元件新增/删除/改值（`attrs Name`/Device/Footprint）、DRC 阻断项与 Netlist Error 变化、工艺变细、仅 info 变化不算回归、Markdown 报告、CLI 退出码 0/1/2 |
 
 `tests/mock_llm_server.py` 是一个监听 `127.0.0.1` 随机端口的 OpenAI 兼容假服务（支持脚本化响应队列、错误码、慢响应），BoardLens 的在线路径全部靠它离线验证。
 
@@ -165,12 +174,14 @@ python tests/live_model_check.py --provider all --out docs/validation
 ```
 boardlens/
 ├── __init__.py / __main__.py / cli.py / report.py
-├── core/   audit.py  geometry.py  render.py  knowledge.py
+├── core/   audit.py  diff.py  geometry.py  render.py  knowledge.py
 ├── llm/    config.py  client.py  prompts.py  review.py
 ├── web/    server.py  static/index.html
 └── README.md
 pyproject.toml          可编辑安装配置（零依赖）
 .env.example            模型配置样例（真实 .env 不入库）
+ci/github-actions-tests.yml  GitHub Actions 工作流模板（Ubuntu × Python 3.9–3.12 跑 selftest + 138 个测试 + 3 个硬件脚本；当前令牌无 workflow 权限，尚未启用，见 ci/README.md）
+docs/examples/          真实产物示例（离线 HTML / Markdown 报告、SVG 版图、diff 模拟）
 docs/validation/        真实模型验证记录（脚本生成）
 tests/test_boardlens_*.py + tests/mock_llm_server.py + tests/live_model_check.py
 ```
@@ -179,6 +190,7 @@ tests/test_boardlens_*.py + tests/mock_llm_server.py + tests/live_model_check.py
 
 - 本地审计是**辅助复查**：线宽/过孔/焊环按常规 2 层板能力做静态判定，不替代嘉立创 EDA 官方 DRC/DFM 与嘉立创下单审核；GND 回流、铺铜孤岛、射频阻抗、热与装配问题仍需人工确认。
 - SVG 版图只用于直观展示，不渲染铺铜、丝印文字与彩印图片，**不作为制造依据**。
+- `diff` 只比较 dump 中可量化的审计事实（规模统计、连通性、DRC、工艺指标、元件信息、问题清单），不做布局美观、时序、EMC/信号完整性仿真，也不比较走线坐标的细微移动。
 - 模型输出仅作参考，可能出错或遗漏；请以本地审计、数据手册和实物实测为准。BoardLens 不会修改任何 EDA 工程文件，也不会自动投板。
 - 默认不使用系统代理（避免本机失效代理干扰），如你的网络必须走代理才能访问模型端点，请自行确认网络环境（或使用 `custom` 指向本地网关）。
 - `glm-4.7-flash` 等推理模型思考过程也消耗 `max_tokens`；若评审 JSON 被截断，请增大 `--max-tokens`（默认 4096，实测 8192 稳定）。

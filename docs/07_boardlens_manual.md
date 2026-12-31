@@ -9,20 +9,22 @@
 - 可离线使用；接大模型时需能访问 `https://open.bigmodel.cn` 或 `https://api.deepseek.com`（或你自建的 OpenAI 兼容端点）
 - 不依赖嘉立创 EDA 客户端：直接读取导出的 PCB dump JSON（本仓库为 `data/dump10.json`）
 
-## 2. 三条命令跑通全链路
+## 2. 四条命令跑通全链路
 
 ```powershell
 # 在仓库根目录执行
 python -m boardlens selftest
 python -m boardlens audit --svg board.svg --json evidence.json
+python -m boardlens diff data/dump10.json 新版dump.json --md diff.md   # 改板前后对比（可选）
 python -m boardlens review --provider offline --html report.html --md report.md
 ```
 
 预期结果：
 
-- `selftest`：10 项全部 `[PASS]`，退出码 0。会校验 dump 解析（119374 字节）、审计判定 `PASS_WITH_WARNINGS` / 97 分、40 元件 / 141 焊盘 / 262 走线 / 41 过孔 / 27 网络、OPEN = 0、SVG 版图、离线评审、Mock 多模型共识、知识库检索、HTML 报告与本地 Web 服务。
+- `selftest`：11 项全部 `[PASS]`，退出码 0。会校验 dump 解析（119374 字节）、审计判定 `PASS_WITH_WARNINGS` / 97 分、40 元件 / 141 焊盘 / 262 走线 / 41 过孔 / 27 网络、OPEN = 0、SVG 版图、离线评审、改板差异对比（自比 `UNCHANGED`；删一条走线 → `REGRESSED`）、Mock 多模型共识、知识库检索、HTML 报告与本地 Web 服务。
 - `audit`：打印同样口径的审计摘要，并写出 `evidence.json`（完整证据包）与 `board.svg`（自包含板图）。
-- `review --provider offline`：不联网，基于本地规则给出 `risk_level=medium`、3 条发现（`drc.netlist` 警告、`dfm.single_pad_nets` 与 `dfm.empty_pads` 提示），并导出 `report.html` / `report.md`。
+- `diff OLD NEW`：不联网，分别审计两份 dump 后对比，给出 `REGRESSED / IMPROVED / MIXED / CHANGED / UNCHANGED` 结论与 `--md` 报告；出现新增 error/warning 问题（回归）时退出码 1。
+- `review --provider offline`：不联网，基于本地规则给出 `risk_level=medium`、3 条发现（`drc.netlist` 警告、`dfm.single_pad_nets` 与 `dfm.empty_pads` 提示），并导出 `report.html` / `report.md`。仓库 `docs/examples/` 下有对 `data/dump10.json` 真实生成的 [`offline_report.html`](examples/offline_report.html)、[`offline_report.md`](examples/offline_report.md)、[`dump10_board.svg`](examples/dump10_board.svg)，以及删一条 MONO 走线的模拟 diff [`diff_demo.md`](examples/diff_demo.md)。
 
 > 离线评审给 medium 而不是 low 是保守策略：DRC 仍有 1 条 Netlist Error，模型与硬件均未闭环前不宣称低风险。
 
@@ -91,9 +93,9 @@ python -m boardlens web --open
 
 | 退出码 | 含义 |
 |---|---|
-| 0 | 成功（audit 为 PASS 或 PASS_WITH_WARNINGS；review 至少有一个模型成功或显式 offline） |
-| 1 | `audit` 存在阻断项（FAIL）；或 `selftest` 有失败项 |
-| 2 | 配置 / 用法错误（如 dump 文件不存在、`--provider` 未配置 Key、`--model` 与多个 provider 混用） |
+| 0 | 成功（audit 为 PASS 或 PASS_WITH_WARNINGS；diff 无新增 error/warning；review 至少有一个模型成功或显式 offline） |
+| 1 | `audit` 存在阻断项（FAIL）；`diff` 出现回归（新增 error/warning 问题）；或 `selftest` 有失败项 |
+| 2 | 配置 / 用法错误（如 dump 文件不存在或无法解析、`--provider` 未配置 Key、`--model` 与多个 provider 混用） |
 | 3 | 请求的在线模型**全部失败**（结果已降级为离线规则评审 / 纯检索） |
 
 ## 6. 真实模型验证记录
@@ -116,4 +118,11 @@ python tests/live_model_check.py --provider all --out docs/validation
 - **评审结果是 `offline`**：没有检测到任何 Key，或 `BOARDLENS_OFFLINE=1` 被设置，或所有在线模型都失败了（看 `errors[]`）。
 - **评审 `parse_error`**：模型没按 JSON 回复或被 `max_tokens` 截断；先调大 `--max-tokens 8192`，再考虑换模型。
 - **电脑开着失效的系统代理**：BoardLens 客户端显式直连（忽略 `HTTP_PROXY` / `HTTPS_PROXY`），一般无需处理；若你的网络必须走代理，请用 `custom` 指向本地网关。
-- **离线/断网也能用吗**：能。`audit`、`selftest`、`review --provider offline`、`ask --offline` 全程零网络请求。
+- **离线/断网也能用吗**：能。`audit`、`diff`、`selftest`、`review --provider offline`、`ask --offline` 全程零网络请求。
+- **改板后 `diff` 报 `REGRESSED` 但分数没怎么降**：看 `issues.added` / `regressions`，任何新增 error/warning（包括工艺检查不通过）都会判回归，与扣分多少无关。
+
+## 8. 自动化测试与 CI
+
+- 本地：`python -m unittest discover -s tests -p "test_boardlens_*.py"`，7 组共 138 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度（约 22 秒）。
+- CI：工作流模板 [`ci/github-actions-tests.yml`](../ci/github-actions-tests.yml) 会在 Ubuntu × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`、138 个测试与 3 个硬件脚本（T1–T3）；因当前 `gh` 令牌无 `workflow` 权限，推送 `.github/workflows/*` 被 GitHub 拒绝，**尚未启用**（见 [`ci/README.md`](../ci/README.md)）。
+- 回货后的验收、拍摄与提交流程见 [`docs/08_post_arrival_acceptance.md`](08_post_arrival_acceptance.md)。
