@@ -83,6 +83,12 @@ def check_one(cfg, evidence, question, max_tokens, timeout):
     return rec
 
 
+def _write_text(path, text):
+    """以 LF 写文件；不用 Path.write_text(newline=...)，该参数 Python 3.10 才加入。"""
+    with open(str(path), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def _md_escape(s):
     return str(s or "").replace("|", "\\|").replace("\n", " ")
 
@@ -150,7 +156,7 @@ def write_summary(out_dir, records, evidence):
         lines.append("")
         lines.append("文档问答（%s）：%s" % (ask_res.get("mode", "—"), _md_escape(ask_res.get("answer", ""))[:500]))
         lines.append("")
-    (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    _write_text(out_dir / "summary.md", "\n".join(lines) + "\n")
 
 
 def main(argv=None):
@@ -211,8 +217,8 @@ def main(argv=None):
         if not args.no_write:
             out_dir.mkdir(parents=True, exist_ok=True)
             safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in cfg.model)
-            (out_dir / ("%s_%s.json" % (cfg.provider, safe))).write_text(
-                json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+            _write_text(out_dir / ("%s_%s.json" % (cfg.provider, safe)),
+                        json.dumps(rec, ensure_ascii=False, indent=2) + "\n")
     if not args.no_write:
         write_summary(out_dir, records, evidence)
         print("结果已写入：%s" % out_dir)

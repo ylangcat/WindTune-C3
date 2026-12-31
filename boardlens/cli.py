@@ -55,7 +55,9 @@ def _write_file(path, text):
     p = Path(path)
     if p.parent and not p.parent.exists():
         p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8", newline="\n")
+    # 不用 Path.write_text(newline=...)：该参数 Python 3.10 才加入，3.9 会 TypeError
+    with open(str(p), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
     return p
 
 
