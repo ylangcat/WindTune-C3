@@ -140,7 +140,7 @@ $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
 python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers `
                    tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli `
                    tests.test_boardlens_diff
-# 预期：Ran 138 tests ... OK（约 22 秒；Windows PowerShell 换行符用反引号；CI 模板见 ci/github-actions-tests.yml，尚未启用）
+# 预期：Ran 138 tests ... OK（约 22 秒；Windows PowerShell 换行符用反引号；CI 在 Ubuntu 24.04 × Python 3.9–3.12 上已全绿）
 
 # 原有 3 个硬件校验（连通性 / DRC / 线宽与过孔）
 python tests/test_connectivity.py
@@ -180,7 +180,8 @@ boardlens/
 └── README.md
 pyproject.toml          可编辑安装配置（零依赖）
 .env.example            模型配置样例（真实 .env 不入库）
-ci/github-actions-tests.yml  GitHub Actions 工作流模板（Ubuntu × Python 3.9–3.12 跑 selftest + 138 个测试 + 3 个硬件脚本；当前令牌无 workflow 权限，尚未启用，见 ci/README.md）
+.github/workflows/tests.yml  GitHub Actions CI：Ubuntu 24.04 × Python 3.9–3.12 跑 selftest + 138 个测试 + 3 个硬件脚本（已启用，run 52967714872 全绿）
+ci/                         工作流副本与启用过程记录（令牌 scope、ubuntu-24.04、Python 3.9 兼容修复）
 docs/examples/          真实产物示例（离线 HTML / Markdown 报告、SVG 版图、diff 模拟）
 docs/validation/        真实模型验证记录（脚本生成）
 tests/test_boardlens_*.py + tests/mock_llm_server.py + tests/live_model_check.py

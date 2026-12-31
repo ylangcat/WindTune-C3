@@ -2,6 +2,8 @@
 
 **`#嘉立创EDA AI生态热身赛`** · 参赛赛道：**AI Agent 赛道（Workflow）**
 
+[![tests](https://github.com/ylangcat/WindTune-C3/actions/workflows/tests.yml/badge.svg)](https://github.com/ylangcat/WindTune-C3/actions/workflows/tests.yml)
+
 > **BoardLens（板鉴）** —— 面向 **嘉立创 EDA 专业版** 的本地确定性审计 + 多模型 AI PCB 评审工作台。纯 Python 标准库、零第三方依赖；离线可用，联网时支持 **智谱 GLM / DeepSeek / 任意 OpenAI 兼容端点**，输出离线规则评审、多模型共识对比、文档检索问答与自包含 HTML 报告。代码在 [`boardlens/`](boardlens/README.md)。
 >
 > **WindTune C3** —— 用嘉立创 EDA 专业版完成、由 AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，带整版原创彩色丝印封面，100 × 70 mm 双层板，已完成打样下单（5 片，0 元，嘉立创彩色丝印工艺）。它是 BoardLens 的**真实硬件验证案例**：BoardLens 读取的 `data/dump10.json` 就是这块板的设计快照。
@@ -9,10 +11,22 @@
 ![WindTune C3 终版版图（2026-12-27，Silk 修正后）](media/images/board_final_2026-12-27.png)
 
 > **状态速览（2026-12-31）**
-> - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**138 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；CI 工作流模板已备好（`ci/github-actions-tests.yml`），因当前 `gh` 令牌只有 `repo / read:org / gist` 权限、被 GitHub 拒绝推送 `.github/workflows/*`，暂未启用；智谱 `glm-4.7-flash` **真实评审已验证**；DeepSeek 协议兼容由 Mock 测试覆盖，真实调用因账户余额不足（HTTP 402）暂被阻塞，充值后一条命令即可复跑。
+> - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**138 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿，run `52967714872`；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；智谱 `glm-4.7-flash` **真实评审已验证**；DeepSeek 协议兼容由 Mock 测试覆盖，真实调用因账户余额不足（HTTP 402）暂被阻塞，充值后一条命令即可复跑。
 > - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
 >
 > **说明：原始嘉立创 EDA 工程（含封面彩印原图）不公开。** 本仓库只包含可公开的源码、脚本与验证材料：`boardlens/` 软件、`work/` 下的 Python / JS 脚本、`hardware/NETLIST.txt`、`data/dump10.json`、`docs/` 报告与验证记录、`media/` 板图截图与视频素材、`tests/` 自动化测试。
+
+### 评审 5 分钟导览
+
+| 想核验什么 | 直接看 |
+|---|---|
+| 参赛软件是什么、解决什么问题、为什么是 AI Agent 赛道 | 第 1、2 节；[`boardlens/README.md`](boardlens/README.md) |
+| 不装依赖、两条命令跑通 | 第 9 节：`python -m boardlens selftest`（11/11 通过）→ `python -m boardlens review --provider offline --html report.html` |
+| 真实产物长什么样 | [`docs/examples/offline_report.html`](docs/examples/offline_report.html)（自包含报告，可直接打开）、[`docs/examples/diff_demo.md`](docs/examples/diff_demo.md)（模拟改板 diff） |
+| 自动化测试与持续集成 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml)（已启用，Ubuntu 24.04 × Python 3.9–3.12 全绿）＋第 2.5 节 7 组 138 个离线用例＋3 个硬件校验脚本 |
+| 真实大模型调用证据 | [`docs/validation/summary.md`](docs/validation/summary.md)（智谱 `glm-4.7-flash` 通过）；[`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md)（402 余额不足，如实记录） |
+| 硬件验证案例的真实边界 | 第 3、6 节（设计数据）；第 7 节验收表（软件 / 硬件两张）；第 10 节限制与已知问题 |
+| 是否满足赛事要求 | 第 7 节验收表；第 11 节视频与话题；第 12 节真实提交时间线；[`docs/08_post_arrival_acceptance.md`](docs/08_post_arrival_acceptance.md)（回货后待办） |
 
 ---
 
@@ -156,7 +170,7 @@ python -m boardlens web --open        # 默认 http://127.0.0.1:8765/，只监�
 python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers `
                    tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli `
                    tests.test_boardlens_diff
-# 预期：Ran 138 tests in ~22s ... OK（仓库提供 GitHub Actions 模板 ci/github-actions-tests.yml；启用后在 Ubuntu × Python 3.9–3.12 各跑一遍）
+# 预期：Ran 138 tests in ~22s ... OK（CI 已在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上全绿）
 
 # 原有 3 个硬件校验（连通性 / DRC / 线宽与过孔）
 python tests/test_connectivity.py
@@ -324,7 +338,7 @@ flowchart LR
 | 真实模型验证（DeepSeek） | 真实调用 `/models` + 评审 + 问答 | ⚠️ **被阻塞**：`/models` 成功，`/chat/completions` 返回 402 余额不足；充值后一条命令复跑 | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md) |
 | 真实双模型共识 | 智谱 + DeepSeek 同场对比 | ⏳ 待 DeepSeek 账户有余额后复跑 | — |
 | 自动测试 ≥ 3 个 | 可运行、有预期结果 | ✅ 已远超：10 个测试文件（3 硬件 + 7 BoardLens），138 个离线用例 + 3 个硬件脚本 + 1 个真实模型脚本 | 见第 2.5 / 9 节 |
-| 持续集成 CI | 每次推送自动跑测试 | ⚠️ **模板已备好、尚未启用**：工作流在 Ubuntu × Python 3.9 / 3.10 / 3.11 / 3.12 跑 `selftest` + 138 个测试 + 3 个硬件脚本；但当前 `gh` 令牌无 `workflow` 权限，推送 `.github/workflows/*` 被 GitHub 拒绝，故暂存为 `ci/github-actions-tests.yml` | [`ci/README.md`](ci/README.md)（启用步骤）、[`ci/github-actions-tests.yml`](ci/github-actions-tests.yml) |
+| 持续集成 CI | 每次推送自动跑测试 | ✅ **已启用并通过**：Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个矩阵全部成功（run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872)），跑 `selftest` + 138 个测试 + 3 个硬件脚本；CI 实际抓出并修复了 Python 3.9 下 `Path.write_text(newline=...)` 不兼容的问题 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml)、[`ci/README.md`](ci/README.md)（过程记录） |
 | 演示视频（BoardLens 实操 + 实物实拍） | 真实操作过程、可核验结果、异常处理 | ⏳ 待拍摄（v1 为设计演示素材；实物实拍待回货） | 见第 11 节 |
 | 社媒发布与参与奖 | 活动期内（2026-12-11 ~ 2027-01-15）公开带话题发布 | ⏳ 待发布后回填链接 | 见第 11、12 节 |
 
@@ -353,9 +367,10 @@ WindTune-C3/
 ├── pyproject.toml                # BoardLens 可编辑安装配置（零依赖，可选）
 ├── .env.example                  # 模型 Key 配置样例（真实 .env 不入库）
 ├── .gitignore
+├── .github/workflows/tests.yml   # GitHub Actions CI（Ubuntu 24.04 × Python 3.9–3.12，已启用并通过）
 ├── ci/
-│   ├── github-actions-tests.yml  # GitHub Actions 工作流模板（需 workflow 权限令牌启用）
-│   └── README.md                 # 为什么暂存 ci/ + 启用步骤
+│   ├── github-actions-tests.yml  # 工作流模板副本（与 .github/workflows/tests.yml 同步）
+│   └── README.md                 # CI 启用过程记录（令牌 scope、ubuntu-24.04、3.9 兼容修复）
 ├── boardlens/                    # ★ 参赛软件：BoardLens v1.0.0
 │   ├── __init__.py  __main__.py  cli.py  report.py  README.md
 │   ├── core/                     # audit.py  diff.py  geometry.py  render.py  knowledge.py
@@ -508,7 +523,7 @@ RESULT: PASS
 
 **BoardLens 退出码**：`0` 成功（audit 通过 / 带警告、diff 无回归）/ `1` audit 阻断、diff 出现回归（新增 error/warning）或 selftest 失败 / `2` 配置或输入错误（如 dump 不存在或无法解析）/ `3` 请求的在线模型全部失败（结果已降级为离线）。`BOARDLENS_OFFLINE=1` 强制离线；`--json / --html / --md / --svg` 导出产物；`--model`、`--max-tokens`、`--no-context` 可调。
 
-> 自动化：工作流模板 [`ci/github-actions-tests.yml`](ci/github-actions-tests.yml) 会在 Ubuntu × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`（11 项）+ 138 个离线测试 + 3 个硬件脚本；但当前 `gh` 令牌不含 `workflow` 权限，推送 `.github/workflows/*` 被 GitHub 拒绝，所以**尚未启用**（启用步骤见 [`ci/README.md`](ci/README.md)）。以上结果均为 2026-12-31 在 Windows / Python 3.11.7 本机实跑。回货后的验收、拍摄与提交步骤见 [`docs/08_post_arrival_acceptance.md`](docs/08_post_arrival_acceptance.md)。
+> 自动化：GitHub Actions 工作流 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) 已启用，在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`（11 项）+ 138 个离线测试 + 3 个硬件脚本；2026-12-31 run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872) 四个版本全部成功（期间 CI 抓出了一个 Python 3.9 兼容 bug 并已修复，过程见 [`ci/README.md`](ci/README.md)）。Windows / Python 3.11.7 本机同样实跑通过。回货后的验收、拍摄与提交步骤见 [`docs/08_post_arrival_acceptance.md`](docs/08_post_arrival_acceptance.md)。
 
 **待回货后再补的硬件验收项（现在还没做，先列目标）**
 
@@ -538,7 +553,7 @@ RESULT: PASS
 5. **默认直连不走系统代理**：避免本机失效代理干扰；若网络必须走代理才能访问模型端点，请用 `custom` 指向本地网关。
 6. **Web 工作台无鉴权**：只监听 `127.0.0.1`，请勿绑定到公网地址。
 7. **`diff` 只比较 dump 中可量化的审计事实**（规模统计、连通性、DRC、工艺指标、元件信息、问题清单）：不做布局美观、时序、EMC / 信号完整性仿真，也不比较走线坐标的细微移动。
-8. **CI 尚未启用、也尚未在 Linux 上实跑**：工作流模板 `ci/github-actions-tests.yml` 已备好，但当前 `gh` 令牌无 `workflow` 权限，GitHub 拒绝推送 `.github/workflows/*`；现有测试结果均来自 Windows / Python 3.11.7 本机。测试代码已按 Linux 可移植方式编写（`sys.executable`、`Path(__file__)`、`127.0.0.1` 随机端口），启用后的首次运行结果需回填。
+8. **CI 运行器固定为 `ubuntu-24.04`**：GitHub 的 `ubuntu-latest` 当前指向 Ubuntu 26.04，`actions/setup-python` 尚无该系统的 Python 3.9 构建，因此工作流显式固定 `ubuntu-24.04`；其他系统 / Python 版本如遇问题请提 Issue。
 
 **WindTune C3（硬件）**
 
@@ -641,6 +656,9 @@ https://github.com/ylangcat/WindTune-C3
 | b6 | `docs: 重新定位为 AI Agent 赛道并补全 README`（真实时间线、验收表、软件与硬件整合） |
 | b7 | `feat(boardlens): 改板差异对比 diff`（`core/diff.py`、`cli.py diff` 子命令、`selftest` 增至 11 项、`audit` 不再重复报 `drc.other`、`tests/test_boardlens_diff.py` 23 个用例 + CLI 测试补充） |
 | b8 | `docs: 示例产物、CI 模板、回货后验收清单与文档同步`（`docs/examples/` 真实生成的报告 / SVG / 模拟 diff、`docs/08_post_arrival_acceptance.md`、`ci/github-actions-tests.yml` 工作流模板、README 与手册同步） |
+| b9 | `ci: 启用 GitHub Actions 测试矩阵`（`gh` 令牌补 `workflow` scope 后启用 `.github/workflows/tests.yml`；首次运行 3.10 / 3.11 / 3.12 通过，3.9 因 `ubuntu-latest` 指向 Ubuntu 26.04 无 Python 3.9 构建而在 setup-python 失败） |
+| b10 | `ci: 固定运行器为 ubuntu-24.04 以支持 Python 3.9`（3.9 安装成功，但测试步骤暴露 `Path.write_text(newline=...)` 在 3.9 不存在，10 个用例失败） |
+| b11 | `fix(boardlens): 文件写入兼容 Python 3.9`（`cli._write_file` 与 `tests/live_model_check._write_text` 改用 `open(..., newline="\n")`；CI 四个 Python 版本全绿，run `52967714872`） |
 
 ---
 

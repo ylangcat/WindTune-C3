@@ -124,5 +124,5 @@ python tests/live_model_check.py --provider all --out docs/validation
 ## 8. 自动化测试与 CI
 
 - 本地：`python -m unittest discover -s tests -p "test_boardlens_*.py"`，7 组共 138 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度（约 22 秒）。
-- CI：工作流模板 [`ci/github-actions-tests.yml`](../ci/github-actions-tests.yml) 会在 Ubuntu × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`、138 个测试与 3 个硬件脚本（T1–T3）；因当前 `gh` 令牌无 `workflow` 权限，推送 `.github/workflows/*` 被 GitHub 拒绝，**尚未启用**（见 [`ci/README.md`](../ci/README.md)）。
+- CI：[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) 已启用，在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`、138 个测试与 3 个硬件脚本（T1–T3）。2026-12-31 run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872) 四个版本全部成功；期间 CI 抓出并修复了 Python 3.9 下 `Path.write_text(newline=...)` 不兼容的问题，过程见 [`ci/README.md`](../ci/README.md)。
 - 回货后的验收、拍摄与提交流程见 [`docs/08_post_arrival_acceptance.md`](08_post_arrival_acceptance.md)。

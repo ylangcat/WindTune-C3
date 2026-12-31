@@ -1,3 +1,5 @@
+# 实际运行的 CI 工作流（与 ci/github-actions-tests.yml 同步；启用过程见 ci/README.md）。
+# 运行器固定 ubuntu-24.04：ubuntu-latest 当前指向 Ubuntu 26.04，setup-python 尚无其 Python 3.9 构建。
 name: tests
 
 on:

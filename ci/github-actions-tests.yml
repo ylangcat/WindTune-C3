@@ -1,5 +1,5 @@
-# GitHub Actions 工作流模板（见 ci/README.md）。
-# 启用：复制到 .github/workflows/tests.yml，用带 workflow 权限的令牌提交并推送。
+# GitHub Actions 工作流副本（与 .github/workflows/tests.yml 同步；启用过程见 ci/README.md）。
+# 实际运行的运行器为 ubuntu-24.04：ubuntu-latest 当前指向 Ubuntu 26.04，setup-python 尚无其 Python 3.9 构建。
 name: tests
 
 on:
