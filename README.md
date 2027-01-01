@@ -11,7 +11,7 @@
 ![WindTune C3 终版版图（2026-12-27，Silk 修正后）](media/images/board_final_2026-12-27.png)
 
 > **状态速览（2027-01-01）**
-> - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**145 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；**三家真实模型评审全部通过**（智谱 `glm-4.7-flash`、DeepSeek `deepseek-v4-pro`、月之暗面 Kimi `kimi-k3.1-pro`），并取得**三模型真实共识**（类别一致率 100%，最高风险 medium，见 [`docs/validation/`](docs/validation/README.md)）。
+> - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**145 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；**GitHub Release [`v1.0.0`](https://github.com/ylangcat/WindTune-C3/releases/tag/v1.0.0) 已发布**；**三家真实模型评审全部通过**（智谱 `glm-4.7-flash`、DeepSeek `deepseek-v4-pro`、月之暗面 Kimi `kimi-k3.1-pro`），并取得**三模型真实共识**（类别一致率 100%，最高风险 medium，见 [`docs/validation/`](docs/validation/README.md)）。
 > - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
 >
 > **说明：原始嘉立创 EDA 工程（含封面彩印原图）不公开。** 本仓库只包含可公开的源码、脚本与验证材料：`boardlens/` 软件、`work/` 下的 Python / JS 脚本、`hardware/NETLIST.txt`、`data/dump10.json`、`docs/` 报告与验证记录、`media/` 板图截图与视频素材、`tests/` 自动化测试。
@@ -693,6 +693,7 @@ https://github.com/ylangcat/WindTune-C3
 
 ## 13. 参赛说明与许可
 
+- **发布**：GitHub Release [`v1.0.0`](https://github.com/ylangcat/WindTune-C3/releases/tag/v1.0.0)（2027-01-01；说明摘要见 [`CHANGELOG.md`](CHANGELOG.md)）
 - **赛事话题**：`#嘉立创EDA AI生态热身赛`（README 与视频标题 / 简介 / 片尾均完整携带）
 - **参赛赛道**：AI Agent 赛道（Workflow），只报一个赛道
 - **署名**：ylangcat
