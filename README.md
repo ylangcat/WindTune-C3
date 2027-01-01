@@ -215,7 +215,7 @@ python tests/live_model_check.py --provider all --out docs/validation
   - **DeepSeek** `medium` / 6 条：warning `consistency`（Netlist Error，原理图 / PCB 未同步）、warning `process`（硬件尚未回货，关键装配 / 验证项待执行）、info `dfm`（空网络焊盘 13 个需逐脚确认）、info `dfm`（单焊盘网络 SPK_L/R 需按端子确认）、info `connectivity`（GND 网络靠铺铜合并 27 个几何岛）、info `dfm`（最小过孔钻孔 0.2997 mm 处于要求临界——这是本地检查项的原始数字，阈值 0.300 mm）。
   - **Kimi** `medium` / 5 条（单模型那次为 6 条）：warning `consistency`（原理图与 PCB 存在网表一致性告警）、warning `process`（硬件尚未完成回货与实物验收）、info `connectivity`（GND 依赖铺铜连通，需保留实物连续性检查）、info `dfm`（空焊盘与喇叭单焊盘网络需装配核对）、info `dfm`（工艺参数通过本地阈值，板厂能力仍需复核）。
 - **三模型共识**（`compare` 自动计算）：`models=3`、`errors=[]`、`any_parse_error=false`、`agreement_ratio=1.0`、`shared_categories=[consistency, dfm, process, connectivity]`、最高风险 `medium`。三家共同指向的首要问题是 **1 条 Netlist Error（原理图未同步 Si4734 模块）**，且都明确写出"硬件尚未回货 / 尚未实物验证"，没有把未发生的事情写成已完成。另有 1 条共同提醒：**最小过孔钻孔 0.2997 mm 处于 0.300 mm 阈值边缘**，已记入第 10 节限制。
-- 历史记录：2026-12-31 首次验证 DeepSeek 时账户余额不足，`POST /chat/completions` 返回 `HTTP 402 Insufficient Balance`（已实现友好中文提示且不重试），该次记录保留在 git 历史中；2027-01-01 恢复余额 / 更新 Key 后复跑通过。截图与完整时间线见 [`docs/validation/README.md`](docs/validation/README.md)。
+- 历史记录：2026-12-31 首次验证 DeepSeek 时账户余额不足，`POST /chat/completions` 返回 `HTTP 402 Insufficient Balance`（已实现友好中文提示且不重试），该次记录保留在 git 历史中；2027-01-01 恢复余额 / 更新 Key 后复跑通过。完整索引、命令与调参记录见 [`docs/validation/README.md`](docs/validation/README.md)。
 - 未取得真实调用的端点：OpenAI 官方 `api.openai.com`（验证机直连超时、本机代理端口未监听）——协议与 OpenAI 兼容端点一致，已由 `custom` provider 的 Mock 用例覆盖，任何 OpenAI 兼容端点都可用 `BOARDLENS_BASE_URL / BOARDLENS_MODEL / BOARDLENS_API_KEY` 接入。
 - 真实调用记录由 `tests/live_model_check.py` 与 `python -m boardlens compare` 自动生成，只从环境变量读取 Key，写入的文件**不含任何 Key**。
 
