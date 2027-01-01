@@ -5,7 +5,7 @@
 工作流内容：在 **Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12** 四个矩阵任务上运行
 
 1. `python -m boardlens selftest`（11 项离线自检）
-2. 7 组 138 个离线测试（`tests.test_boardlens_audit / knowledge / providers / consensus / web / cli / diff`，全部走本地 Mock / 本地回环）
+2. 全部离线测试（`tests.test_boardlens_audit / knowledge / providers / consensus / web / cli / diff`，走本地 Mock / 本地回环；2026-12-31 为 138 个，2027-01-01 加入 Kimi provider 与截断 / 温度用例后为 145 个）
 3. 3 个硬件校验脚本（`tests/test_connectivity.py`、`test_drc.py`、`test_process.py`）
 
 ## 启用过程（真实记录，2026-12-31）
@@ -40,6 +40,10 @@
 
    <https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872>
 
+6. **回填文档后的运行（run 52969034148，head `d6ddce0`）**：README / 手册 / CI 文档同步后再次四个版本全部成功，确认文档改动没有影响测试。
+
+   <https://github.com/ylangcat/WindTune-C3/actions/runs/52969034148>
+
 ## 本地等价复现
 
 ```powershell
@@ -52,7 +56,7 @@ python -X utf8 tests/test_drc.py
 python -X utf8 tests/test_process.py
 ```
 
-2026-12-31 在 Windows（Python 3.11.7）本机实跑结果：`selftest` 11/11 通过；`Ran 138 tests ... OK`；3 个硬件脚本全部 `RESULT: PASS`。
+本机实跑结果（Windows / Python 3.11.7）：2026-12-31 为 `selftest` 11/11、`Ran 138 tests ... OK`、3 个硬件脚本全部 `RESULT: PASS`；2027-01-01 加入 `moonshot` provider 与截断 / 温度用例后为 `selftest` 11/11、`Ran 145 tests ... OK`，3 个硬件脚本仍全部 `RESULT: PASS`。
 
 ## 维护提示
 

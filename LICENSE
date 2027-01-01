@@ -1,0 +1,15 @@
+# 许可与版权声明 / License
+
+Copyright (c) 2026 ylangcat. All rights reserved.
+
+本仓库（含 WindTune C3 硬件设计资料、BoardLens 软件、文档、图片与视频）版权归作者 **ylangcat** 所有。
+
+- **允许**：为「嘉立创EDA AI生态热身赛」评审、个人学习与非商业研究目的，阅读、运行、复制与引用本仓库内容；引用或转载请注明出处与本仓库地址（<https://github.com/ylangcat/WindTune-C3>）。
+- **需授权**：任何商业用途（包括但不限于将 BoardLens 或 WindTune C3 设计用于商业产品、收费服务、二次分发或再许可）须事先取得作者书面许可。
+- **不在范围内**：原始嘉立创 EDA 工程文件（`.epro` / `.eprj3` 等）与封面彩印原图不在本仓库内，亦不在本许可范围内。
+- **不提供担保**：本仓库内容按「现状」提供，不附带任何明示或暗示的担保；因使用本仓库内容造成的任何直接或间接损失，作者不承担责任。
+- **第三方内容**：仓库中引用的第三方名称、接口与数据手册归各自权利人所有。
+
+---
+
+Permission is granted to read, run, copy and quote this repository for **evaluation of the "嘉立创EDA AI生态热身赛" contest, personal study and non-commercial research**, provided the source is credited. **Any commercial use requires prior written permission from the author.** The repository is provided "AS IS", without warranty of any kind. The original EasyEDA Pro project files and the color silkscreen cover artwork are not part of this repository.

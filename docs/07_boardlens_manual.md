@@ -36,9 +36,10 @@ python -m boardlens review --provider offline --html report.html --md report.md
 # 方式 A：环境变量（推荐）
 $env:ZHIPU_API_KEY    = "你的智谱 Key"
 $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
+$env:MOONSHOT_API_KEY = "你的月之暗面 Kimi Key"
 ```
 
-方式 B：把仓库根目录 `.env.example` 复制为 `.env` 并填写（`.env` 已被 `.gitignore` 忽略，不会入库）。
+方式 B：把仓库根目录 `.env.example` 复制为 `.env` 并填写（`.env` 已被 `.gitignore` 忽略，不会入库）。每个 provider 有默认采样温度（`zhipu / deepseek / custom` 为 0.2，`moonshot` 为 1.0），可用 `ZHIPU_TEMPERATURE / DEEPSEEK_TEMPERATURE / BOARDLENS_TEMPERATURE / MOONSHOT_TEMPERATURE` 覆盖。
 
 查看当前配置状态（只显示来源，不显示 Key）：
 
@@ -51,10 +52,12 @@ python -m boardlens providers
 ```powershell
 python -m boardlens review --provider zhipu    --html report_zhipu.html    --json review_zhipu.json
 python -m boardlens review --provider deepseek --html report_deepseek.html --json review_deepseek.json
+python -m boardlens review --provider moonshot --html report_moonshot.html --json review_moonshot.json
 ```
 
-- `--provider` 默认 `auto`：按 `zhipu → deepseek → custom` 顺序选第一个已配置 Key 的模型；都没配则自动降级为离线规则评审并提示原因。
-- 推理模型（`glm-4.7-flash`）会先输出很长的 `reasoning_content`，默认 `--max-tokens 4096`；若 JSON 被截断报 `parse_error`，加 `--max-tokens 8192`（实测稳定）。
+- `--provider` 默认 `auto`：按 `zhipu → deepseek → moonshot → custom` 顺序选第一个已配置 Key 的模型；都没配则自动降级为离线规则评审并提示原因。
+- 推理模型（`glm-4.7-flash`、`deepseek-v4-pro`、`kimi-k3.1-pro`）会先输出很长的思考内容，也计入 `max_tokens`；默认 `--max-tokens 8192`。若仍被截断，结果会带 `truncated=true` 并提示继续调大 `--max-tokens`。
+- 月之暗面 Kimi 的 K3 系列只接受 `temperature=1`，`moonshot` 内置默认即 1.0，无需手动设置；其他 provider 默认 0.2。
 - `--no-context` 不附带 README / 报告摘录，只给模型审计证据包；默认附带，方便模型把 `Netlist Error` 与「原理图未同步 Si4734」关联起来。
 
 ### 3.3 多模型共识对比
@@ -108,12 +111,18 @@ python tests/live_model_check.py --provider all --out docs/validation
 
 | 提供方 | 模型 | 状态 | 记录 |
 |---|---|---|---|
-| 智谱 BigModel | `glm-4.7-flash` | ✅ 真实评审通过（4 条发现，风险 low，总 tokens 5482，约 85 s） | `docs/validation/summary.md` |
-| DeepSeek | `deepseek-v4-pro` | ⚠️ `/models` 成功（2 个模型），`/chat/completions` 返回 402 余额不足，待充值后复跑 | `docs/validation/deepseek/summary.md` |
+| 智谱 BigModel | `glm-4.7-flash` | ✅ 真实评审通过（4 条发现，风险 low，总 tokens 5482，约 85 s；2026-12-31） | `docs/validation/summary.md` |
+| DeepSeek | `deepseek-v4-pro` | ✅ 真实评审通过（6 条发现，风险 medium，总 tokens 7463，约 58.6 s；2027-01-01；此前 402 记录保留在 git 历史） | `docs/validation/deepseek/summary.md` |
+| 月之暗面 Kimi | `kimi-k3.1-pro` | ✅ 真实评审通过（6 条发现，风险 medium，总 tokens 5744，约 65.6 s；`temperature=1`；2027-01-01） | `docs/validation/moonshot/summary.md` |
+| 三家同场（真实共识） | 智谱 + DeepSeek + Kimi | ✅ `compare --provider all`：3 个模型全解析成功、`errors=[]`、类别一致率 100%、最高风险 medium（2027-01-01） | `docs/validation/consensus/`、`docs/validation/README.md` |
+
+> OpenAI 官方端点未取得真实调用（验证机直连超时、本机代理未监听），协议兼容由 `custom` provider 的 Mock 用例覆盖。
 
 ## 7. 常见问题
 
-- **报 `HTTP 402：账户余额不足`**：模型账户没有余额或资源包，充值后重试；DeepSeek 当前即此情况。
+- **报 `HTTP 402：账户余额不足`**：模型账户没有余额或资源包，充值后重试；DeepSeek 曾出现过一次（2027-01-01 恢复后已通过）。
+- **Kimi 返回 `HTTP 400 invalid temperature: only 1 is allowed for this model`**：K3 系列只接受 `temperature=1`；使用内置 `moonshot` 不会遇到（默认已是 1），若用 `custom` 指向 Kimi 请设 `BOARDLENS_TEMPERATURE=1`。
+- **评审结果 `parse_error` 且 `truncated=true`（`finish_reason=length`）**：推理模型的思考过程耗尽了 `max_tokens`，调大 `--max-tokens`（如 16384）后重试。
 - **报 `HTTP 401`**：Key 错误或已失效，检查 `providers` 输出里的来源（env / dotenv / default）。
 - **评审结果是 `offline`**：没有检测到任何 Key，或 `BOARDLENS_OFFLINE=1` 被设置，或所有在线模型都失败了（看 `errors[]`）。
 - **评审 `parse_error`**：模型没按 JSON 回复或被 `max_tokens` 截断；先调大 `--max-tokens 8192`，再考虑换模型。
@@ -123,6 +132,6 @@ python tests/live_model_check.py --provider all --out docs/validation
 
 ## 8. 自动化测试与 CI
 
-- 本地：`python -m unittest discover -s tests -p "test_boardlens_*.py"`，7 组共 138 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度（约 22 秒）。
-- CI：[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) 已启用，在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`、138 个测试与 3 个硬件脚本（T1–T3）。2026-12-31 run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872) 四个版本全部成功；期间 CI 抓出并修复了 Python 3.9 下 `Path.write_text(newline=...)` 不兼容的问题，过程见 [`ci/README.md`](../ci/README.md)。
+- 本地：`python -m unittest discover -s tests -p "test_boardlens_*.py"`，7 组共 145 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度（约 22 秒）。
+- CI：[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) 已启用，在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`、全部离线测试与 3 个硬件脚本（T1–T3）。2026-12-31 run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872) 与 [`52969034148`](https://github.com/ylangcat/WindTune-C3/actions/runs/52969034148) 四个版本全部成功；期间 CI 抓出并修复了 Python 3.9 下 `Path.write_text(newline=...)` 不兼容的问题，过程见 [`ci/README.md`](../ci/README.md)。
 - 回货后的验收、拍摄与提交流程见 [`docs/08_post_arrival_acceptance.md`](08_post_arrival_acceptance.md)。

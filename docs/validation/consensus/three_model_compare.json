@@ -1,0 +1,910 @@
+{
+  "evidence": {
+    "tool": "BoardLens",
+    "version": "1.0.0",
+    "generated_at": "2027-01-01T21:49:55+08:00",
+    "source": {
+      "path": "data/dump10.json",
+      "name": "dump10.json",
+      "bytes": 119374,
+      "sha256": "2024ae6e39ef1409ee393bd1cf1466decdacebbf1261248876c8cce9ffbbc73e",
+      "wrapper": {
+        "ok": true,
+        "logs": [],
+        "durationMs": 1703
+      }
+    },
+    "board": {
+      "width_mm": 100.0,
+      "height_mm": 70.0,
+      "source": "auto(5mm)",
+      "extent": {
+        "min_x_mm": 2.0,
+        "max_x_mm": 98.0,
+        "min_y_mm": 2.0,
+        "max_y_mm": 69.17,
+        "width_mm": 96.0,
+        "height_mm": 67.17
+      }
+    },
+    "stats": {
+      "comps": 40,
+      "pads": 141,
+      "lines": 262,
+      "vias": 41,
+      "nets": 27,
+      "non_gnd_nets": 26,
+      "pours": 2,
+      "silkscreen_strings": 76,
+      "art_objects": 21,
+      "attrs": 133,
+      "empty_net_pads": 13,
+      "through_hole_pads": 59,
+      "gnd_vias": 17,
+      "single_pad_nets": [
+        "SPK_L+",
+        "SPK_L-",
+        "SPK_R+",
+        "SPK_R-"
+      ],
+      "line_layers": [
+        1,
+        2
+      ],
+      "comp_layers": [
+        1
+      ]
+    },
+    "connectivity": {
+      "net_count": 27,
+      "non_gnd_count": 26,
+      "open_nets": [],
+      "open_count": 0,
+      "gnd": {
+        "islands": 27,
+        "pads": 44,
+        "tracks": 76,
+        "vias": 17
+      },
+      "nets": {
+        "+3V3": {
+          "islands": 1,
+          "pads": 11,
+          "tracks": 24,
+          "vias": 8
+        },
+        "+5V": {
+          "islands": 1,
+          "pads": 11,
+          "tracks": 30,
+          "vias": 0
+        },
+        "ANT": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 3,
+          "vias": 0
+        },
+        "AUDIO_L": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 2,
+          "vias": 0
+        },
+        "AUDIO_R": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 2,
+          "vias": 0
+        },
+        "BAT_NEG": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 6,
+          "vias": 2
+        },
+        "D_SW": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 3,
+          "vias": 0
+        },
+        "ENC_A": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 10,
+          "vias": 3
+        },
+        "ENC_B": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 9,
+          "vias": 2
+        },
+        "ENC_SW": {
+          "islands": 1,
+          "pads": 5,
+          "tracks": 9,
+          "vias": 2
+        },
+        "GND": {
+          "islands": 27,
+          "pads": 44,
+          "tracks": 76,
+          "vias": 17
+        },
+        "MONO": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 12,
+          "vias": 0
+        },
+        "PAM_L": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 1,
+          "vias": 0
+        },
+        "PAM_R": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 1,
+          "vias": 0
+        },
+        "RGB_1A": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 6,
+          "vias": 1
+        },
+        "RGB_DATA": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 3,
+          "vias": 0
+        },
+        "RGB_DIN": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 2,
+          "vias": 0
+        },
+        "SCL": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 15,
+          "vias": 2
+        },
+        "SDA": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 14,
+          "vias": 1
+        },
+        "SPK_L+": {
+          "islands": 1,
+          "pads": 1,
+          "tracks": 0,
+          "vias": 0
+        },
+        "SPK_L-": {
+          "islands": 1,
+          "pads": 1,
+          "tracks": 0,
+          "vias": 0
+        },
+        "SPK_R+": {
+          "islands": 1,
+          "pads": 1,
+          "tracks": 0,
+          "vias": 0
+        },
+        "SPK_R-": {
+          "islands": 1,
+          "pads": 1,
+          "tracks": 0,
+          "vias": 0
+        },
+        "VBAT": {
+          "islands": 1,
+          "pads": 3,
+          "tracks": 8,
+          "vias": 0
+        },
+        "VBAT_PROT": {
+          "islands": 1,
+          "pads": 2,
+          "tracks": 4,
+          "vias": 0
+        },
+        "VBAT_SENSE": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 9,
+          "vias": 2
+        },
+        "VSYS": {
+          "islands": 1,
+          "pads": 4,
+          "tracks": 13,
+          "vias": 1
+        }
+      }
+    },
+    "drc": {
+      "groups": {
+        "Clearance Error": 0,
+        "Clearance Error in the same footprint": 0,
+        "Physical Error": 0,
+        "Differential Pair Error": 0,
+        "Connection Error": 0,
+        "Netlist Error": 1,
+        "Panel Interference": 0,
+        "Creepage Error": 0
+      },
+      "total": 1,
+      "sum": 1,
+      "consistent": true,
+      "blocking": 0,
+      "netlist_errors": 1,
+      "other": {}
+    },
+    "process": {
+      "width_counts_mm": {
+        "0.250": 46,
+        "0.254": 116,
+        "0.500": 27,
+        "0.508": 8,
+        "0.510": 6,
+        "0.600": 5,
+        "0.800": 23,
+        "1.000": 31
+      },
+      "via_counts_mm": [
+        "0.300/0.599×18",
+        "0.300/0.610×1",
+        "0.305/0.610×22"
+      ],
+      "min_width_mm": 0.25,
+      "max_width_mm": 1.0,
+      "min_via_drill_mm": 0.2997,
+      "min_via_pad_mm": 0.5994,
+      "min_annular_ring_mm": 0.1499,
+      "pad_min_feature_mm": 1.0008,
+      "tht_min_drill_mm": 0.8,
+      "thinnest_by_net_mm": {
+        "+3V3": 0.5,
+        "+5V": 0.508,
+        "ANT": 0.5,
+        "AUDIO_L": 0.25,
+        "AUDIO_R": 0.25,
+        "BAT_NEG": 0.8,
+        "D_SW": 1.0,
+        "ENC_A": 0.25,
+        "ENC_B": 0.25,
+        "ENC_SW": 0.25,
+        "GND": 0.25,
+        "MONO": 0.25,
+        "PAM_L": 0.25,
+        "PAM_R": 0.25,
+        "RGB_1A": 0.254,
+        "RGB_DATA": 0.254,
+        "RGB_DIN": 0.254,
+        "SCL": 0.254,
+        "SDA": 0.254,
+        "VBAT": 1.0,
+        "VBAT_PROT": 0.508,
+        "VBAT_SENSE": 0.508,
+        "VSYS": 0.508
+      },
+      "checks": [
+        {
+          "id": "process.trace_width",
+          "label": "最小走线宽度",
+          "value": 0.25,
+          "limit": 0.127,
+          "unit": "mm",
+          "rule": "≥ 0.127 mm（5 mil）",
+          "ok": true
+        },
+        {
+          "id": "process.via_drill",
+          "label": "最小过孔钻孔",
+          "value": 0.2997,
+          "limit": 0.3,
+          "unit": "mm",
+          "rule": "≥ 0.300 mm",
+          "ok": true
+        },
+        {
+          "id": "process.via_pad",
+          "label": "最小过孔焊盘外径",
+          "value": 0.5994,
+          "limit": 0.5,
+          "unit": "mm",
+          "rule": "≥ 0.500 mm",
+          "ok": true
+        },
+        {
+          "id": "process.annular_ring",
+          "label": "最小过孔单边焊环",
+          "value": 0.1499,
+          "limit": 0.1,
+          "unit": "mm",
+          "rule": "≥ 0.100 mm",
+          "ok": true
+        }
+      ]
+    },
+    "checks": [
+      {
+        "id": "conn.non_gnd",
+        "title": "非 GND 网络连通性",
+        "status": "pass",
+        "detail": "26 个非 GND 网络全部单连通（OPEN = 0）"
+      },
+      {
+        "id": "conn.gnd",
+        "title": "GND 网络",
+        "status": "pass",
+        "detail": "GND：44 焊盘 / 76 走线 / 17 过孔；仅按走线+过孔几何分为 27 个岛，由 2 块铺铜（含缝合孔）连通，不参与单连通断言"
+      },
+      {
+        "id": "drc.blocking",
+        "title": "DRC 制板阻断项",
+        "status": "pass",
+        "detail": "Clearance / Connection / Physical / Creepage / 差分对 / 拼板 全为 0"
+      },
+      {
+        "id": "drc.netlist",
+        "title": "DRC Netlist Error",
+        "status": "warn",
+        "detail": "Netlist Error 1 条（drcTotal=1）：通常为原理图与 PCB 未同步（例如器件型号/符号更换后未同步），属于流程一致性问题，不等同于制板缺陷；请同步原理图/BOM 后复验"
+      },
+      {
+        "id": "process.trace_width",
+        "title": "最小走线宽度",
+        "status": "pass",
+        "detail": "最小走线宽度 = 0.2500 mm（要求 ≥ 0.127 mm（5 mil））"
+      },
+      {
+        "id": "process.via_drill",
+        "title": "最小过孔钻孔",
+        "status": "pass",
+        "detail": "最小过孔钻孔 = 0.2997 mm（要求 ≥ 0.300 mm）"
+      },
+      {
+        "id": "process.via_pad",
+        "title": "最小过孔焊盘外径",
+        "status": "pass",
+        "detail": "最小过孔焊盘外径 = 0.5994 mm（要求 ≥ 0.500 mm）"
+      },
+      {
+        "id": "process.annular_ring",
+        "title": "最小过孔单边焊环",
+        "status": "pass",
+        "detail": "最小过孔单边焊环 = 0.1499 mm（要求 ≥ 0.100 mm）"
+      },
+      {
+        "id": "dfm.gnd_stitching",
+        "title": "GND 缝合孔 / 铺铜",
+        "status": "pass",
+        "detail": "铺铜 2 块，GND 过孔 17 个（其中缝合孔按 GND 过孔统计）"
+      },
+      {
+        "id": "dfm.silkscreen",
+        "title": "丝印与彩印对象",
+        "status": "pass",
+        "detail": "丝印字符串 76 条（顶层 71 / 底层 5），彩印对象 21 个"
+      },
+      {
+        "id": "dfm.empty_pads",
+        "title": "空网络焊盘",
+        "status": "pass",
+        "detail": "13 个焊盘未分配网络（模块座 / 裸焊盘，属设计选择，装配时按网表人工确认）"
+      },
+      {
+        "id": "dfm.single_pad_nets",
+        "title": "单焊盘网络",
+        "status": "pass",
+        "detail": "4 个：SPK_L+, SPK_L-, SPK_R+, SPK_R-（单焊盘网络（如喇叭端子）通常是有意为之，仅作提示）"
+      }
+    ],
+    "issues": [
+      {
+        "id": "drc.netlist",
+        "severity": "warning",
+        "category": "consistency",
+        "title": "Netlist Error × 1（原理图未同步）",
+        "detail": "drcTotal=1 全部来自 Netlist Error：通常是原理图/PCB 器件型号未同步（例如 U2 仍为旧型号）。",
+        "suggestion": "同步原理图与 BOM 中的器件型号并重新导入；确认无电气差异后再下单。"
+      },
+      {
+        "id": "dfm.single_pad_nets",
+        "severity": "info",
+        "category": "dfm",
+        "title": "单焊盘网络 4 个：SPK_L+, SPK_L-, SPK_R+, SPK_R-",
+        "detail": "这些网络只有 1 个焊盘、没有走线；常见于喇叭端子等对外接口，属正常设计。",
+        "suggestion": "装配时按网表/丝印确认与端子排的连接关系即可。"
+      },
+      {
+        "id": "dfm.empty_pads",
+        "severity": "info",
+        "category": "dfm",
+        "title": "空网络焊盘 13 个",
+        "detail": "未分配网络的焊盘（模块座 / 裸焊盘），属设计选择。",
+        "suggestion": "手焊或装配时按硬件网表文件逐脚确认连接关系。"
+      }
+    ],
+    "summary": {
+      "verdict": "PASS_WITH_WARNINGS",
+      "score": 97,
+      "errors": 0,
+      "warnings": 1,
+      "infos": 2
+    }
+  },
+  "review": {
+    "mode": "multi",
+    "requested": [
+      "zhipu",
+      "deepseek",
+      "moonshot"
+    ],
+    "results": [
+      {
+        "summary": "DRC 阻断项为 0，连通性良好，但存在 1 个原理图/PCB 同步错误。硬件尚未回货。",
+        "risk_level": "low",
+        "findings": [
+          {
+            "severity": "warning",
+            "category": "consistency",
+            "title": "原理图与 PCB 未同步",
+            "evidence": "drcTotal=1, Netlist Error=1",
+            "suggestion": "同步原理图与 BOM 中的器件型号并重新导入；确认无电气差异后再下单。"
+          },
+          {
+            "severity": "warning",
+            "category": "dfm",
+            "title": "单焊盘网络（喇叭接口）",
+            "evidence": "单焊盘网络 4 个：SPK_L+, SPK_L-, SPK_R+, SPK_R-",
+            "suggestion": "装配时按网表/丝印确认与端子排的连接关系。"
+          },
+          {
+            "severity": "warning",
+            "category": "dfm",
+            "title": "空网络焊盘（模块座）",
+            "evidence": "空网络焊盘 13 个",
+            "suggestion": "装配时按硬件网表文件逐脚确认连接关系。"
+          },
+          {
+            "severity": "info",
+            "category": "process",
+            "title": "GND 岛数量较多",
+            "evidence": "GND 分为 27 个岛，靠 2 块铺铜连通",
+            "suggestion": "确认铺铜连接有效，避免潜在接地阻抗问题。"
+          }
+        ],
+        "next_actions": [
+          "同步原理图与 PCB 以解决 Netlist Error",
+          "检查喇叭端子连接（单焊盘网络）",
+          "检查模块座连接（空网络焊盘）",
+          "等待硬件回货",
+          "验证 U2 反装"
+        ],
+        "parse_error": false,
+        "raw_text": "",
+        "provider": "zhipu",
+        "model": "glm-4.7-flash",
+        "label": "智谱 BigModel (GLM)",
+        "ok": true,
+        "usage": {
+          "completion_tokens": 3436,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2957
+          },
+          "prompt_tokens": 2162,
+          "prompt_tokens_details": {
+            "cached_tokens": 2160
+          },
+          "total_tokens": 5598
+        },
+        "latency_ms": 35965,
+        "finish_reason": "stop",
+        "reasoning_chars": 5984
+      },
+      {
+        "summary": "审计97/100，PASS_WITH_WARNINGS；无制板阻断。主要风险为1条Netlist Error需同步原理图/PCB；另有空焊盘、单焊盘网络等DFM提示。硬件未回货，须回货后实物验证。",
+        "risk_level": "medium",
+        "findings": [
+          {
+            "severity": "warning",
+            "category": "consistency",
+            "title": "Netlist Error：原理图/PCB 未同步",
+            "evidence": "drcTotal=1，全部来自 Netlist Error；审计证据提示通常为原理图/PCB 器件型号未同步（例如 U2 仍为旧型号）。",
+            "suggestion": "同步原理图与 BOM 器件型号并重新导入网表，确认无电气差异后再下单生产。"
+          },
+          {
+            "severity": "warning",
+            "category": "process",
+            "title": "硬件尚未回货，关键装配/验证项待执行",
+            "evidence": "README 文档显示“待回货（预计 2027-01-02 发货）”，且提到 U2 模块需反装、SW1 关断烧录、SW1 额定 ≥ 2 A。",
+            "suggestion": "回货后按 docs/08_post_arrival_acceptance.md 执行实物验收，先确认 U2 方向与 SW1 状态再上电。"
+          },
+          {
+            "severity": "info",
+            "category": "dfm",
+            "title": "空网络焊盘 13 个需装配时逐脚确认",
+            "evidence": "空网络焊盘 13 个（dfm.empty_pads），未分配网络的焊盘（模块座/裸焊盘），属设计选择。",
+            "suggestion": "手焊或装配时按硬件网表文件逐脚确认连接关系，避免漏连或错连。"
+          },
+          {
+            "severity": "info",
+            "category": "dfm",
+            "title": "单焊盘网络 SPK_L/R 需按端子确认",
+            "evidence": "单焊盘网络 4 个：SPK_L+, SPK_L-, SPK_R+, SPK_R-，这些网络只有1个焊盘、没有走线。",
+            "suggestion": "装配时按网表/丝印确认与喇叭端子排的连接关系，必要时补加测试点或标注。"
+          },
+          {
+            "severity": "info",
+            "category": "connectivity",
+            "title": "GND 网络靠铺铜合并 27 个几何岛",
+            "evidence": "GND 按走线/过孔几何分为 27 个岛，靠 2 块铺铜连通；GND 焊盘 44/走线76/过孔17。",
+            "suggestion": "确认铺铜覆盖完整且缝合孔数量足够，回货后测试 GND 对主要电源网络的通断。"
+          },
+          {
+            "severity": "info",
+            "category": "dfm",
+            "title": "最小过孔钻孔 0.2997 mm 处于要求临界",
+            "evidence": "审计显示最小过孔钻孔=0.2997 mm，要求≥0.300 mm，检查项判定 pass。",
+            "suggestion": "与板厂确认该钻孔尺寸的工艺窗口，避免因计量差异导致孔径不足。"
+          }
+        ],
+        "next_actions": [
+          "同步原理图/BOM 器件型号并重新导入网表，复验 Netlist Error 是否为0后再下单。",
+          "生成生产资料前跑完整 DRC，确认 Clearance/Connection/Physical 等阻断项仍为0。",
+          "与板厂确认 0.2997 mm 钻孔是否满足≥0.300 mm要求或调整过孔。",
+          "回货后按网表逐脚确认 13 个空网络焊盘和 4 个单焊盘网络连接。",
+          "首次上电前确认 U2 反装方向、SW1 处于关断烧录位置并检查电源/地对地短路。"
+        ],
+        "parse_error": false,
+        "raw_text": "",
+        "provider": "deepseek",
+        "model": "deepseek-v4-pro",
+        "label": "DeepSeek",
+        "ok": true,
+        "usage": {
+          "prompt_tokens": 2240,
+          "completion_tokens": 3979,
+          "total_tokens": 6219,
+          "prompt_tokens_details": {
+            "cached_tokens": 2176
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 3061,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 2176,
+          "prompt_cache_miss_tokens": 64
+        },
+        "latency_ms": 47014,
+        "finish_reason": "stop",
+        "reasoning_chars": 6944
+      },
+      {
+        "summary": "本地审计97分、无制板阻断项，26个非GND网络均连通；仍有1条Netlist Error，且硬件待回货、固件与实物验收未完成，不能视为实物已验证。",
+        "risk_level": "medium",
+        "findings": [
+          {
+            "severity": "warning",
+            "category": "consistency",
+            "title": "原理图与PCB存在网表一致性告警",
+            "evidence": "DRC total=1、sum=1、blocking=0、netlist=1，分组为Netlist Error=1；问题清单标注“原理图未同步”，本地检查项为[warn]。",
+            "suggestion": "同步原理图、PCB与BOM中的器件型号并重新导入网表；人工核对告警对应器件及封装、引脚差异，确认无电气差异后复验至Netlist Error=0。证据中的U2旧型号仅为示例，实际对象需人工确认。"
+          },
+          {
+            "severity": "warning",
+            "category": "process",
+            "title": "硬件尚未完成回货与实物验收",
+            "evidence": "README摘录写明“待回货（预计2027-01-02发货）：固件、实物验收”；证据包没有回货、上电或功能测试记录，当前判定仅为PASS_WITH_WARNINGS。",
+            "suggestion": "保持“未实物验证”状态；回货后按docs/08_post_arrival_acceptance.md完成外观、电源、固件烧录和功能验收，再更新项目通过结论，不得提前标记为已点亮或已收台。"
+          },
+          {
+            "severity": "info",
+            "category": "connectivity",
+            "title": "GND依赖铺铜连通，需保留实物连续性检查",
+            "evidence": "26个非GND网络OPEN=0；GND仅按走线/过孔几何分为27个岛，由2块铺铜（含缝合孔）连通，且不参与单连通断言；GND包含44焊盘、76走线、17过孔。",
+            "suggestion": "人工复核2块铺铜的连接范围及缝合孔布置；回货后抽测各GND焊盘和对外接口地之间的连续性，不将几何审计通过等同于实物接地已验证。"
+          },
+          {
+            "severity": "info",
+            "category": "dfm",
+            "title": "空焊盘与喇叭单焊盘网络需装配核对",
+            "evidence": "单焊盘网络共4个：SPK_L+、SPK_L-、SPK_R+、SPK_R-，均无走线；另有13个空网络焊盘，本地检查将其标注为模块座/裸焊盘的设计选择。",
+            "suggestion": "装配时按硬件网表和丝印逐脚确认13个空网络焊盘，并核对4路SPK网络与喇叭端子或外部线缆的连接关系；将README所述U2反装、SW1关断烧录纳入装配检查。"
+          },
+          {
+            "severity": "info",
+            "category": "dfm",
+            "title": "工艺参数通过本地阈值，板厂能力仍需复核",
+            "evidence": "最小线宽0.250mm，要求≥0.127mm；最小过孔钻孔0.2997mm、外径0.5994mm、单边焊环0.1499mm，本地检查均为pass；Clearance、Connection、Physical、Creepage等制板阻断项均为0。",
+            "suggestion": "按板厂标注规则确认0.2997mm钻孔是否按0.300mm规格生产，并复核0.1499mm焊环和0.250mm线宽满足其工艺能力；归档本地DRC结果作为后续投板或改版基线。"
+          }
+        ],
+        "next_actions": [
+          "同步原理图、PCB与BOM并重新导入网表，确认无电气差异后复验，清除唯一1条Netlist Error。",
+          "后续投板或改版前，向板厂确认0.300mm钻孔、0.1499mm最小焊环及0.250mm最小线宽的工艺处理方式。",
+          "回货后按docs/08_post_arrival_acceptance.md验收：先检查外观、短路和GND连续性，再按设计上电并核对电源轨，随后完成烧录与功能测试。",
+          "装配时按网表逐脚确认13个空网络焊盘和4个SPK单焊盘网络，并按README人工核对U2反装、SW1关断烧录及SW1额定≥2A要求。",
+          "在固件和实物验收完成前，项目状态保持为待回货/未上电验证，不记录为已点亮或已收台。"
+        ],
+        "parse_error": false,
+        "raw_text": "",
+        "provider": "moonshot",
+        "model": "kimi-k3.1-pro",
+        "label": "月之暗面 Kimi (Moonshot)",
+        "ok": true,
+        "usage": {
+          "prompt_tokens": 2213,
+          "completion_tokens": 3905,
+          "total_tokens": 6118,
+          "cached_tokens": 2048,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2851
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2048,
+            "cache_write_tokens": 0
+          }
+        },
+        "latency_ms": 47393,
+        "finish_reason": "stop",
+        "reasoning_chars": 7323
+      }
+    ],
+    "errors": [],
+    "consensus": {
+      "models": 3,
+      "model_list": [
+        {
+          "provider": "zhipu",
+          "model": "glm-4.7-flash",
+          "label": "智谱 BigModel (GLM)"
+        },
+        {
+          "provider": "deepseek",
+          "model": "deepseek-v4-pro",
+          "label": "DeepSeek"
+        },
+        {
+          "provider": "moonshot",
+          "model": "kimi-k3.1-pro",
+          "label": "月之暗面 Kimi (Moonshot)"
+        }
+      ],
+      "agreement_ratio": 1.0,
+      "shared_categories": [
+        "consistency",
+        "dfm",
+        "process",
+        "connectivity"
+      ],
+      "categories": [
+        {
+          "category": "consistency",
+          "label": "原理图 / 一致性",
+          "providers": [
+            "zhipu",
+            "deepseek",
+            "moonshot"
+          ],
+          "counts": {
+            "zhipu": 1,
+            "deepseek": 1,
+            "moonshot": 1
+          },
+          "max_severity": "warning",
+          "agree_count": 3,
+          "agreed": true
+        },
+        {
+          "category": "dfm",
+          "label": "DFM / 可制造性",
+          "providers": [
+            "zhipu",
+            "deepseek",
+            "moonshot"
+          ],
+          "counts": {
+            "zhipu": 2,
+            "deepseek": 3,
+            "moonshot": 2
+          },
+          "max_severity": "warning",
+          "agree_count": 3,
+          "agreed": true
+        },
+        {
+          "category": "process",
+          "label": "工艺能力",
+          "providers": [
+            "zhipu",
+            "deepseek",
+            "moonshot"
+          ],
+          "counts": {
+            "zhipu": 1,
+            "deepseek": 1,
+            "moonshot": 1
+          },
+          "max_severity": "warning",
+          "agree_count": 3,
+          "agreed": true
+        },
+        {
+          "category": "connectivity",
+          "label": "连通性",
+          "providers": [
+            "deepseek",
+            "moonshot"
+          ],
+          "counts": {
+            "deepseek": 1,
+            "moonshot": 1
+          },
+          "max_severity": "info",
+          "agree_count": 2,
+          "agreed": true
+        }
+      ],
+      "risk_level": "medium",
+      "consensus_actions": [
+        {
+          "text": "同步原理图与 PCB 以解决 Netlist Error",
+          "providers": [
+            "zhipu"
+          ],
+          "count": 1
+        },
+        {
+          "text": "检查喇叭端子连接（单焊盘网络）",
+          "providers": [
+            "zhipu"
+          ],
+          "count": 1
+        },
+        {
+          "text": "检查模块座连接（空网络焊盘）",
+          "providers": [
+            "zhipu"
+          ],
+          "count": 1
+        },
+        {
+          "text": "等待硬件回货",
+          "providers": [
+            "zhipu"
+          ],
+          "count": 1
+        },
+        {
+          "text": "验证 U2 反装",
+          "providers": [
+            "zhipu"
+          ],
+          "count": 1
+        },
+        {
+          "text": "同步原理图/BOM 器件型号并重新导入网表，复验 Netlist Error 是否为0后再下单。",
+          "providers": [
+            "deepseek"
+          ],
+          "count": 1
+        },
+        {
+          "text": "生成生产资料前跑完整 DRC，确认 Clearance/Connection/Physical 等阻断项仍为0。",
+          "providers": [
+            "deepseek"
+          ],
+          "count": 1
+        },
+        {
+          "text": "与板厂确认 0.2997 mm 钻孔是否满足≥0.300 mm要求或调整过孔。",
+          "providers": [
+            "deepseek"
+          ],
+          "count": 1
+        },
+        {
+          "text": "回货后按网表逐脚确认 13 个空网络焊盘和 4 个单焊盘网络连接。",
+          "providers": [
+            "deepseek"
+          ],
+          "count": 1
+        },
+        {
+          "text": "首次上电前确认 U2 反装方向、SW1 处于关断烧录位置并检查电源/地对地短路。",
+          "providers": [
+            "deepseek"
+          ],
+          "count": 1
+        },
+        {
+          "text": "同步原理图、PCB与BOM并重新导入网表，确认无电气差异后复验，清除唯一1条Netlist Error。",
+          "providers": [
+            "moonshot"
+          ],
+          "count": 1
+        },
+        {
+          "text": "后续投板或改版前，向板厂确认0.300mm钻孔、0.1499mm最小焊环及0.250mm最小线宽的工艺处理方式。",
+          "providers": [
+            "moonshot"
+          ],
+          "count": 1
+        },
+        {
+          "text": "回货后按docs/08_post_arrival_acceptance.md验收：先检查外观、短路和GND连续性，再按设计上电并核对电源轨，随后完成烧录与功能测试。",
+          "providers": [
+            "moonshot"
+          ],
+          "count": 1
+        },
+        {
+          "text": "装配时按网表逐脚确认13个空网络焊盘和4个SPK单焊盘网络，并按README人工核对U2反装、SW1关断烧录及SW1额定≥2A要求。",
+          "providers": [
+            "moonshot"
+          ],
+          "count": 1
+        },
+        {
+          "text": "在固件和实物验收完成前，项目状态保持为待回货/未上电验证，不记录为已点亮或已收台。",
+          "providers": [
+            "moonshot"
+          ],
+          "count": 1
+        }
+      ],
+      "summary": "3 个模型参与评审，类别一致率 100%（共同关注 4 个类别：原理图 / 一致性、DFM / 可制造性、工艺能力、连通性）；最高风险等级 medium。",
+      "comparison": [
+        {
+          "provider": "zhipu",
+          "label": "智谱 BigModel (GLM)",
+          "model": "glm-4.7-flash",
+          "risk_level": "low",
+          "findings": 4,
+          "latency_ms": 35965,
+          "prompt_tokens": 2162,
+          "completion_tokens": 3436,
+          "total_tokens": 5598,
+          "parse_error": false
+        },
+        {
+          "provider": "deepseek",
+          "label": "DeepSeek",
+          "model": "deepseek-v4-pro",
+          "risk_level": "medium",
+          "findings": 6,
+          "latency_ms": 47014,
+          "prompt_tokens": 2240,
+          "completion_tokens": 3979,
+          "total_tokens": 6219,
+          "parse_error": false
+        },
+        {
+          "provider": "moonshot",
+          "label": "月之暗面 Kimi (Moonshot)",
+          "model": "kimi-k3.1-pro",
+          "risk_level": "medium",
+          "findings": 5,
+          "latency_ms": 47393,
+          "prompt_tokens": 2213,
+          "completion_tokens": 3905,
+          "total_tokens": 6118,
+          "parse_error": false
+        }
+      ],
+      "any_parse_error": false
+    }
+  }
+}

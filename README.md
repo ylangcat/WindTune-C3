@@ -4,14 +4,14 @@
 
 [![tests](https://github.com/ylangcat/WindTune-C3/actions/workflows/tests.yml/badge.svg)](https://github.com/ylangcat/WindTune-C3/actions/workflows/tests.yml)
 
-> **BoardLens（板鉴）** —— 面向 **嘉立创 EDA 专业版** 的本地确定性审计 + 多模型 AI PCB 评审工作台。纯 Python 标准库、零第三方依赖；离线可用，联网时支持 **智谱 GLM / DeepSeek / 任意 OpenAI 兼容端点**，输出离线规则评审、多模型共识对比、文档检索问答与自包含 HTML 报告。代码在 [`boardlens/`](boardlens/README.md)。
+> **BoardLens（板鉴）** —— 面向 **嘉立创 EDA 专业版** 的本地确定性审计 + 多模型 AI PCB 评审工作台。纯 Python 标准库、零第三方依赖；离线可用，联网时支持 **智谱 GLM / DeepSeek / 月之暗面 Kimi / 任意 OpenAI 兼容端点**，输出离线规则评审、多模型共识对比、文档检索问答与自包含 HTML 报告。代码在 [`boardlens/`](boardlens/README.md)。
 >
 > **WindTune C3** —— 用嘉立创 EDA 专业版完成、由 AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，带整版原创彩色丝印封面，100 × 70 mm 双层板，已完成打样下单（5 片，0 元，嘉立创彩色丝印工艺）。它是 BoardLens 的**真实硬件验证案例**：BoardLens 读取的 `data/dump10.json` 就是这块板的设计快照。
 
 ![WindTune C3 终版版图（2026-12-27，Silk 修正后）](media/images/board_final_2026-12-27.png)
 
-> **状态速览（2026-12-31）**
-> - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**138 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿，run `52967714872`；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；智谱 `glm-4.7-flash` **真实评审已验证**；DeepSeek 协议兼容由 Mock 测试覆盖，真实调用因账户余额不足（HTTP 402）暂被阻塞，充值后一条命令即可复跑。
+> **状态速览（2027-01-01）**
+> - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**145 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；**三家真实模型评审全部通过**（智谱 `glm-4.7-flash`、DeepSeek `deepseek-v4-pro`、月之暗面 Kimi `kimi-k3.1-pro`），并取得**三模型真实共识**（类别一致率 100%，最高风险 medium，见 [`docs/validation/`](docs/validation/README.md)）。
 > - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
 >
 > **说明：原始嘉立创 EDA 工程（含封面彩印原图）不公开。** 本仓库只包含可公开的源码、脚本与验证材料：`boardlens/` 软件、`work/` 下的 Python / JS 脚本、`hardware/NETLIST.txt`、`data/dump10.json`、`docs/` 报告与验证记录、`media/` 板图截图与视频素材、`tests/` 自动化测试。
@@ -23,8 +23,9 @@
 | 参赛软件是什么、解决什么问题、为什么是 AI Agent 赛道 | 第 1、2 节；[`boardlens/README.md`](boardlens/README.md) |
 | 不装依赖、两条命令跑通 | 第 9 节：`python -m boardlens selftest`（11/11 通过）→ `python -m boardlens review --provider offline --html report.html` |
 | 真实产物长什么样 | [`docs/examples/offline_report.html`](docs/examples/offline_report.html)（自包含报告，可直接打开）、[`docs/examples/diff_demo.md`](docs/examples/diff_demo.md)（模拟改板 diff） |
-| 自动化测试与持续集成 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml)（已启用，Ubuntu 24.04 × Python 3.9–3.12 全绿）＋第 2.5 节 7 组 138 个离线用例＋3 个硬件校验脚本 |
-| 真实大模型调用证据 | [`docs/validation/summary.md`](docs/validation/summary.md)（智谱 `glm-4.7-flash` 通过）；[`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md)（402 余额不足，如实记录） |
+| 自动化测试与持续集成 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml)（已启用，Ubuntu 24.04 × Python 3.9–3.12 全绿）＋第 2.5 节 7 组 145 个离线用例＋3 个硬件校验脚本 |
+| 真实大模型调用证据 | [`docs/validation/README.md`](docs/validation/README.md)（验证索引）：三家单模型验证记录 + [`docs/validation/consensus/three_model_report.md`](docs/validation/consensus/three_model_report.md)（三模型真实共识：智谱 + DeepSeek + Kimi） |
+| 评委常见疑问（赛道选择、Mock 与真实调用的区别、诚实边界） | [`docs/09_faq.md`](docs/09_faq.md) |
 | 硬件验证案例的真实边界 | 第 3、6 节（设计数据）；第 7 节验收表（软件 / 硬件两张）；第 10 节限制与已知问题 |
 | 是否满足赛事要求 | 第 7 节验收表；第 11 节视频与话题；第 12 节真实提交时间线；[`docs/08_post_arrival_acceptance.md`](docs/08_post_arrival_acceptance.md)（回货后待办） |
 
@@ -54,13 +55,13 @@
 
 | 交付物 | 角色 | 说明 |
 |---|---|---|
-| **BoardLens（板鉴）** `boardlens/` | 参赛软件（AI Agent Workflow） | 把嘉立创 EDA 专业版导出的 PCB dump 变成可核验的本地证据包，再由一个或多个大模型（智谱 / DeepSeek / custom）做结构化评审，并给出多模型共识、文档问答与报告导出。形态：CLI + 本地 Web 工作台 + 可导入的 Python 库 |
+| **BoardLens（板鉴）** `boardlens/` | 参赛软件（AI Agent Workflow） | 把嘉立创 EDA 专业版导出的 PCB dump 变成可核验的本地证据包，再由一个或多个大模型（智谱 / DeepSeek / Kimi / custom）做结构化评审，并给出多模型共识、文档问答与报告导出。形态：CLI + 本地 Web 工作台 + 可导入的 Python 库 |
 | **WindTune C3** 硬件项目 | 真实验证案例 | 一块从原理图到打样下单完整走完的 ESP32-C3 四波段收音机 + 立体声功放主板；它的 `dump10.json`、网表、6 份 HTML 报告与 README 就是 BoardLens 的输入与知识库 |
 
 为什么选 **AI Agent 赛道** 而不是工具生态赛道：
 
 - BoardLens 的核心是一条**可复现的评审工作流**：`本地确定性工具（算事实） → 证据摘要 → 多模型评审（各出结构化 JSON） → 多模型共识 → 人工按证据复核`；模型只允许引用证据包里的数字，不允许凭空"看图评板"。
-- 它做了赛事鼓励的**多模型验证**：同一份证据包同时给智谱 GLM 与 DeepSeek，对比类别一致率与风险等级；默认不绑定单一厂商，任何 OpenAI 兼容端点都可接入。
+- 它做了赛事鼓励的**多模型验证**：同一份证据包同时给智谱 GLM、DeepSeek 与月之暗面 Kimi（本次已取得三家真实共识），对比类别一致率与风险等级；默认不绑定单一厂商，任何 OpenAI 兼容端点都可接入。
 - 它自带**失败降级**：没有 Key、断网、某家 402/429/5xx/超时，都不影响工作流给出可用结果（自动回退离线规则评审），这符合 Agent 工作流对"工具失败时仍要可交付"的要求。
 
 WindTune C3 的三个卖点：
@@ -69,7 +70,7 @@ WindTune C3 的三个卖点：
 - **手焊友好的首版验证板**：整板用 0805 贴片 + 成品模块（ESP32-C3 SuperMini、Si4734 四波段模块、PAM8403 功放板、TP4056、SX1308），无需细间距芯片；能否一次上电点亮待回货后实测。
 - **「作品化」设计**：1 张整版彩印封面 + 中文题字 + 规格值 / 极性 / 位号完整丝印，不是一块纯功能板。
 
-> 诚实边界：硬件"已完成"仅指**设计 / 下单**层面；涉及实物的上电、点亮、收台、固件均为**待回货 / 未开始**。软件"已验证"与"被阻塞"在下方逐项标注，不把 Mock 测试写成真实调用，不把离线规则写成大模型结论。
+> 诚实边界：硬件"已完成"仅指**设计 / 下单**层面；涉及实物的上电、点亮、收台、固件均为**待回货 / 未开始**。软件"已验证"与"仍待补"在下方逐项标注，不把 Mock 测试写成真实调用，不把离线规则写成大模型结论。
 
 ---
 
@@ -82,7 +83,7 @@ WindTune C3 的三个卖点：
 | 痛点 | BoardLens 的做法 |
 |---|---|
 | 大模型直接"看图评板"容易编造数字 | 先由**本地确定性引擎**算出连通性 / DRC / 工艺 / DFM 事实，模型只能引用证据包，提示词禁止编造 |
-| 只信一个模型有偏差 | 支持智谱 + DeepSeek 同时评审，输出**类别一致率、共识下一步、模型对比表** |
+| 只信一个模型有偏差 | 支持智谱、DeepSeek、Kimi（以及任意 OpenAI 兼容端点）同时评审，输出**类别一致率、共识下一步、模型对比表** |
 | 评审结论散落在终端里 | 导出**自包含 HTML 报告**（内嵌 SVG 版图，无外部资源，离线可看）与 JSON / Markdown |
 | 没有 Key / 断网 / 余额不足就没法用 | 自动降级为**离线规则评审**；文档问答降级为**纯检索**；单个模型失败不影响其他模型 |
 | 改板后不知道是改好了还是改坏了 | `boardlens diff old.json new.json` 对比两份 dump：新增 / 修复 OPEN、DRC 分组变化、工艺指标变化、元件换值 / 换封装，给出 `REGRESSED / IMPROVED / MIXED / CHANGED / UNCHANGED` 结论与 Markdown 报告 |
@@ -117,22 +118,26 @@ python -m boardlens review --provider offline --html report.html --md report.md 
 - **评分**：100 分起，每个 OPEN 网络 −15、每个阻断 DRC 分组 −10、每个工艺检查不通过 −10、每个未归类 DRC 错误分组 −20、每个 warning −3（info 不扣分）；有 error 即 `FAIL`，仅 warning 为 `PASS_WITH_WARNINGS`。
 - **改板差异 `diff`**：分别审计两份 dump 后只比较确定性字段（不比较时间戳 / 文件路径）；新增 error/warning 问题判为回归 `REGRESSED`，解决 error/warning 判为改进 `IMPROVED`，两者都有为 `MIXED`，仅有 info 或中性差异为 `CHANGED`，完全一致为 `UNCHANGED`。元件值 / 型号优先取 `attrs` 中的 `Name`，另比较 `Device`、`Footprint` 与所在层。`diff` 不做布局美观、时序、EMC / 信号完整性仿真。
 
-### 2.3 接入大模型（智谱 / DeepSeek / 任意 OpenAI 兼容）
+### 2.3 接入大模型（智谱 / DeepSeek / 月之暗面 Kimi / 任意 OpenAI 兼容）
 
 ```powershell
 # 方式 A：环境变量（推荐，优先级最高）
 $env:ZHIPU_API_KEY    = "你的智谱 Key"
 $env:DEEPSEEK_API_KEY = "你的 DeepSeek Key"
+$env:MOONSHOT_API_KEY = "你的月之暗面 Kimi Key"
 
 # 方式 B：把仓库根目录 .env.example 复制为 .env 并填写（.env 已被 .gitignore 忽略）
-python -m boardlens providers      # 查看配置状态与来源；只显示来源，不显示 Key
+python -m boardlens providers      # 查看配置状态、默认温度与来源；只显示来源，不显示 Key
 ```
 
 | provider | 默认端点 | 默认模型 | 环境变量 | 备注 |
 |---|---|---|---|---|
-| `zhipu` | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.7-flash` | `ZHIPU_API_KEY` | 推理模型，思考过程在 `reasoning_content`，会占用 `max_tokens`（实测 8192 稳定） |
+| `zhipu` | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.7-flash` | `ZHIPU_API_KEY` | 推理模型，思考过程在 `reasoning_content`，会占用 `max_tokens`（默认 8192） |
 | `deepseek` | `https://api.deepseek.com` | `deepseek-v4-pro` | `DEEPSEEK_API_KEY` | `/models` 当前返回 `deepseek-flash`、`deepseek-v4-pro`；可用 `DEEPSEEK_MODEL` 覆盖 |
+| `moonshot` | `https://api.moonshot.cn/v1` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` | 月之暗面 Kimi；K3 系列只接受 `temperature=1`，内置默认即 1；`/models` 当前返回 `kimi-k3`、`kimi-k3.1-pro`、`kimi-k3.2-flash` |
 | `custom` | 自行设置 | 自行设置 | `BOARDLENS_API_KEY` / `BOARDLENS_BASE_URL` / `BOARDLENS_MODEL` | 任意 OpenAI 兼容 `/chat/completions` 端点（本地 vLLM、Ollama、网关…） |
+
+每个 provider 有独立的默认采样温度（`zhipu / deepseek / custom` 为 0.2，`moonshot` 为 1.0），可用 `ZHIPU_TEMPERATURE` / `DEEPSEEK_TEMPERATURE` / `MOONSHOT_TEMPERATURE` / `BOARDLENS_TEMPERATURE` 覆盖；`python -m boardlens providers` 会显示每个 provider 的默认温度。
 
 优先级：**命令行参数 > 环境变量 > `.env`（当前目录 → 仓库根 → `~/.boardlens/.env`）> 内置默认值**。Key 只从环境变量 / `.env` 读取，**不硬编码、不写入任何报告或日志**；客户端显式直连（忽略失效的系统代理）。
 
@@ -140,16 +145,18 @@ python -m boardlens providers      # 查看配置状态与来源；只显示来�
 # 单个模型评审
 python -m boardlens review --provider zhipu    --html report_zhipu.html    --json review_zhipu.json
 python -m boardlens review --provider deepseek --html report_deepseek.html --json review_deepseek.json
+python -m boardlens review --provider moonshot --html report_moonshot.html --json review_moonshot.json
 
-# 多模型共识对比（所有已配置的模型；失败自动降级离线）
-python -m boardlens compare --provider all --html report.html --json compare.json
+# 多模型共识对比（所有已配置的模型；失败自动降级离线）。本次真实三模型共识即由这条命令产出：
+python -m boardlens compare --provider all --html three_model_report.html --md three_model_report.md --json three_model_compare.json
 
 # 文档检索问答（带 [编号] 出处）
 python -m boardlens ask "为什么 U2 要反装？"
 python -m boardlens ask "现在项目还有哪些没做？" --offline
 ```
 
-- `review` / `compare` 默认 `--provider auto`：按 `zhipu → deepseek → custom` 选第一个已配置的模型；都没配则自动降级离线评审并说明原因。`compare` 等价于 `review --provider all`。
+- `review` / `compare` 默认 `--provider auto`：按 `zhipu → deepseek → moonshot → custom` 选第一个已配置的模型；都没配则自动降级离线评审并说明原因。`compare` 等价于 `review --provider all`。
+- **默认 `--max-tokens 8192`**：DeepSeek v4 / Kimi K3 等推理模型的思考 token 也计入 `max_tokens`，4096 会被截断（`finish_reason=length`）；发生截断时结果里会标记 `truncated` 并提示调大上限。
 - 提示词要求模型只输出 JSON（`summary / risk_level / findings[] / next_actions[]`），每条 `evidence` 必须引用证据包里的数字或检查项；禁止把"待回货 / 未验证"说成"已点亮"。
 - **JSON 容错**：整段 JSON → ```json 围栏 → 扫描配平大括号；仍失败则保留 `raw_text` 并标记 `parse_error`，不中断流程。
 - **共识**：按类别汇总各模型命中情况，`agree_count ≥ 2` 记为"一致关注"；`agreement_ratio = 一致类别数 / 全部类别数`；`next_actions` 去重合并并统计提出模型数；风险取最高等级。
@@ -166,11 +173,11 @@ python -m boardlens web --open        # 默认 http://127.0.0.1:8765/，只监�
 ### 2.5 测试与真实模型验证
 
 ```powershell
-# BoardLens 的 7 组离线测试（138 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度）
+# BoardLens 的 7 组离线测试（145 个用例，全部走本地 Mock / 本地回环，不联网、不耗额度）
 python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers `
                    tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli `
                    tests.test_boardlens_diff
-# 预期：Ran 138 tests in ~22s ... OK（CI 已在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上全绿）
+# 预期：Ran 145 tests in ~22s ... OK（CI 已在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上全绿）
 
 # 原有 3 个硬件校验（连通性 / DRC / 线宽与过孔）
 python tests/test_connectivity.py
@@ -185,8 +192,8 @@ python tests/live_model_check.py --provider all --out docs/validation
 |---|---|
 | `tests/test_boardlens_audit.py` | 真实 dump10 回归（40/141/262/41/27、OPEN=0、97 分）+ 合成板：OPEN 检测、阻断 DRC、线宽 / 过孔违规、空焊盘、SVG、digest |
 | `tests/test_boardlens_knowledge.py` | HTML 清洗、中英文分词、切块、BM25、GBK 回退、仓库真实文档召回（U2 反装 / MONO 间距 / 待回货…） |
-| `tests/test_boardlens_providers.py` | 配置优先级、`.env` 解析、Key 不泄露、请求格式、智谱 `reasoning_content`、DeepSeek `content`、402/401 不重试、429/500 重试、超时、`/models`、失效代理免疫 |
-| `tests/test_boardlens_consensus.py` | JSON 提取容错、规范化、离线评审、单模型、双模型共识、缺 Key 跳过、单模型坏回复 / 402、全部失败降级、文档问答 |
+| `tests/test_boardlens_providers.py` | 配置优先级、`.env` 解析、Key 不泄露、请求格式、每 provider 默认温度（moonshot 1.0）、`*_TEMPERATURE` 覆盖与非法值报错、智谱 `reasoning_content`、DeepSeek `content`、402/401 不重试、429/500 重试、超时、`/models`、失效代理免疫 |
+| `tests/test_boardlens_consensus.py` | JSON 提取容错、规范化、离线评审、单模型、双模型 / **三模型**共识（zhipu + deepseek + moonshot）、缺 Key 跳过、单模型坏回复 / 402、`finish_reason=length` 截断提示、默认 `max_tokens=8192`、全部失败降级、文档问答 |
 | `tests/test_boardlens_web.py` | 真实启动 `http.server`：页面、`/api/board` 缓存、`/api/providers`、离线 / 在线评审、`max_tokens` 钳制、问答、报告导出、并发 |
 | `tests/test_boardlens_cli.py` | 子进程端到端：`version/help`、`audit` 退出码（含非法 dump → 2）、`providers`、`review/compare` 单 / 多模型、部分失败 / 全部失败退出码、`BOARDLENS_OFFLINE`（review 与 ask）、`ask`、`selftest` |
 | `tests/test_boardlens_diff.py` | 改板差异：同版 `UNCHANGED`、删线新增 OPEN → `REGRESSED`（评分 −15）、修复 OPEN → `IMPROVED`、有增有减 → `MIXED`、元件新增 / 删除 / 改值（`attrs Name` / Device / Footprint）、DRC 阻断项与 Netlist Error 变化、工艺变细、仅 info 变化不算回归、Markdown 报告、CLI 退出码 0 / 1 / 2 |
@@ -197,13 +204,20 @@ python tests/live_model_check.py --provider all --out docs/validation
 
 | 提供方 | 模型 | `/models` | 真实 PCB 评审 | 文档问答 | 证据 |
 |---|---|---|---|---|---|
-| 智谱 BigModel | `glm-4.7-flash` | ✅ 返回 13 个模型（默认模型不在列表，但可正常调用） | ✅ **通过**：`finish_reason=stop`，`reasoning_tokens=2799`，总 tokens 5482，耗时约 85 s；JSON 解析成功，给出 4 条发现（1 warning + 3 info）、风险 `low`、5 条下一步 | ✅ 在线回答带 `[编号]` 出处，正确说明硬件尚未回货 | [`docs/validation/summary.md`](docs/validation/summary.md)、[`docs/validation/zhipu_glm-4.7-flash.json`](docs/validation/zhipu_glm-4.7-flash.json) |
-| DeepSeek | `deepseek-v4-pro` | ✅ 返回 2 个模型 | ⚠️ **被阻塞**：`POST /chat/completions` 返回 `HTTP 402 Insufficient Balance`（代码已做友好中文提示、不重试） | 降级为纯检索 | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md) |
-| DeepSeek（协议兼容） | Mock 服务 | — | ✅ 请求格式 / `Authorization` / `content` 解析 / 402 不重试 / 429 与 500 重试 / 超时，均由 `test_boardlens_providers.py` 等 138 个离线用例覆盖 | ✅ Mock 覆盖 | `tests/test_boardlens_*.py` |
+| 智谱 BigModel | `glm-4.7-flash` | ✅ 返回 13 个模型（默认模型不在列表，但可正常调用） | ✅ **通过**（2026-12-31）：`finish_reason=stop`，`reasoning_tokens=2799`，总 tokens 5482，评审约 85 s；JSON 解析成功，4 条发现（1 warning + 3 info）、风险 `low` | ✅ 在线回答带 `[编号]` 出处 | [`docs/validation/summary.md`](docs/validation/summary.md)、[`zhipu_glm-4.7-flash.json`](docs/validation/zhipu_glm-4.7-flash.json) |
+| DeepSeek | `deepseek-v4-pro` | ✅ 返回 2 个模型（`deepseek-flash`、`deepseek-v4-pro`） | ✅ **通过**（2027-01-01）：`finish_reason=stop`，`reasoning_tokens=4145`，总 tokens 7463，评审约 58.6 s；JSON 解析成功，6 条发现（2 warning + 4 info）、风险 `medium` | ✅ 在线回答带 `[编号]` 出处 | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md)、[`deepseek_deepseek-v4-pro.json`](docs/validation/deepseek/deepseek_deepseek-v4-pro.json) |
+| 月之暗面 Kimi | `kimi-k3.1-pro` | ✅ 返回 3 个模型（`kimi-k3`、`kimi-k3.1-pro`、`kimi-k3.2-flash`） | ✅ **通过**（2027-01-01）：`temperature=1`，`finish_reason=stop`，总 tokens 5744，评审约 65.6 s；JSON 解析成功，6 条发现、风险 `medium` | ✅ 在线回答带 `[编号]` 出处 | [`docs/validation/moonshot/summary.md`](docs/validation/moonshot/summary.md)、[`moonshot_kimi-k3.1-pro.json`](docs/validation/moonshot/moonshot_kimi-k3.1-pro.json) |
+| 三家同场（真实共识） | `glm-4.7-flash` + `deepseek-v4-pro` + `kimi-k3.1-pro` | — | ✅ **通过**（2027-01-01，`compare --provider all`）：3 个模型全部 `finish_reason=stop`、JSON 解析成功、`errors=[]`；类别一致率 **100%**（consistency / dfm / process 三家全中），最高风险 `medium` | — | [`docs/validation/consensus/three_model_report.md`](docs/validation/consensus/three_model_report.md)、[`.html`](docs/validation/consensus/three_model_report.html)、[`.json`](docs/validation/consensus/three_model_compare.json) |
+| 协议层（Mock） | 本地假服务 | — | ✅ 请求格式 / `Authorization` / `temperature` / `content` 解析 / 402 不重试 / 429 与 500 重试 / 超时 / 截断提示，均由 145 个离线用例覆盖 | ✅ Mock 覆盖 | `tests/test_boardlens_*.py` |
 
-- 智谱真实验证时模型给出的 4 条发现：① warning `consistency`：DRC Netlist Error=1，U2 器件型号仍为 `RDA5807MRRD-102V2.0` 而文档显示应为 Si4734 模块，建议同步网表；② info `dfm`：4 个单焊盘网络；③ info `dfm`：13 个空网络焊盘；④ info `process`：GND 几何岛 27 个、由 2 块铺铜连通，建议确认铺铜与缝合孔满足 EMC。与本地离线评审关注的类别（`drc.netlist` / `dfm.single_pad_nets` / `dfm.empty_pads`）一致，且证据数字来自证据包，未出现编造。
-- DeepSeek 充值后复跑：`python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek`；恢复后再跑 `python -m boardlens compare --html report.html` 即可得到真实双模型共识。
-- 真实调用记录由 `tests/live_model_check.py` 自动生成，评测只从环境变量读取 Key，写入的文件**不含任何 Key**。
+- 三家在三模型同场 `compare`（2027-01-01）中各自给出的发现（模型原始输出保存在 `docs/validation/consensus/three_model_compare.json`；单模型运行各自的 summary 见对应目录）：
+  - **智谱** `low` / 4 条：warning `consistency`（Netlist Error 1 条，原理图与 PCB 器件型号未同步）、warning `dfm`（单焊盘网络 SPK_L+/−、SPK_R+/−）、warning `dfm`（13 个空网络焊盘）、info `process`（GND 几何岛 27 个靠 2 块铺铜连通）。单模型那次（`summary.md`）把两条 dfm 记为 info、共 1 warning + 3 info。
+  - **DeepSeek** `medium` / 6 条：warning `consistency`（Netlist Error，原理图 / PCB 未同步）、warning `process`（硬件尚未回货，关键装配 / 验证项待执行）、info `dfm`（空网络焊盘 13 个需逐脚确认）、info `dfm`（单焊盘网络 SPK_L/R 需按端子确认）、info `connectivity`（GND 网络靠铺铜合并 27 个几何岛）、info `dfm`（最小过孔钻孔 0.2997 mm 处于要求临界——这是本地检查项的原始数字，阈值 0.300 mm）。
+  - **Kimi** `medium` / 5 条（单模型那次为 6 条）：warning `consistency`（原理图与 PCB 存在网表一致性告警）、warning `process`（硬件尚未完成回货与实物验收）、info `connectivity`（GND 依赖铺铜连通，需保留实物连续性检查）、info `dfm`（空焊盘与喇叭单焊盘网络需装配核对）、info `dfm`（工艺参数通过本地阈值，板厂能力仍需复核）。
+- **三模型共识**（`compare` 自动计算）：`models=3`、`errors=[]`、`any_parse_error=false`、`agreement_ratio=1.0`、`shared_categories=[consistency, dfm, process, connectivity]`、最高风险 `medium`。三家共同指向的首要问题是 **1 条 Netlist Error（原理图未同步 Si4734 模块）**，且都明确写出"硬件尚未回货 / 尚未实物验证"，没有把未发生的事情写成已完成。另有 1 条共同提醒：**最小过孔钻孔 0.2997 mm 处于 0.300 mm 阈值边缘**，已记入第 10 节限制。
+- 历史记录：2026-12-31 首次验证 DeepSeek 时账户余额不足，`POST /chat/completions` 返回 `HTTP 402 Insufficient Balance`（已实现友好中文提示且不重试），该次记录保留在 git 历史中；2027-01-01 恢复余额 / 更新 Key 后复跑通过。截图与完整时间线见 [`docs/validation/README.md`](docs/validation/README.md)。
+- 未取得真实调用的端点：OpenAI 官方 `api.openai.com`（验证机直连超时、本机代理端口未监听）——协议与 OpenAI 兼容端点一致，已由 `custom` provider 的 Mock 用例覆盖，任何 OpenAI 兼容端点都可用 `BOARDLENS_BASE_URL / BOARDLENS_MODEL / BOARDLENS_API_KEY` 接入。
+- 真实调用记录由 `tests/live_model_check.py` 与 `python -m boardlens compare` 自动生成，只从环境变量读取 Key，写入的文件**不含任何 Key**。
 
 ---
 
@@ -329,16 +343,17 @@ flowchart LR
 |---|---|---|---|
 | 离线确定性审计引擎 | dump 解析 / 连通性 / DRC / 工艺 / DFM / SVG 版图 | ✅ 已完成 | `python -m boardlens selftest`；`tests/test_boardlens_audit.py` |
 | 改板差异对比 `diff` | 对比两份 dump：统计 / 连通性 / DRC / 工艺 / 元件 / 问题变化，给出回归判断与 Markdown | ✅ 已完成（23 个专用用例） | `python -m boardlens diff old.json new.json --md diff.md`；`tests/test_boardlens_diff.py`；[`docs/examples/diff_demo.md`](docs/examples/diff_demo.md) |
-| 多模型 AI 评审 | 智谱 / DeepSeek / 任意 OpenAI 兼容端点，严格 JSON、容错与离线降级 | ✅ 已完成（协议与流程由 138 个离线用例覆盖） | `boardlens/llm/`；`tests/test_boardlens_providers.py`、`test_boardlens_consensus.py` |
-| 多模型共识对比 | 类别一致率、共识下一步、最高风险、失败隔离 | ✅ 已完成（Mock 双模型验证） | `python -m boardlens compare ...`；`test_boardlens_consensus.py`、`test_boardlens_cli.py` |
-| 文档检索问答 | BM25 中英文检索、在线回答带 `[编号]` 出处、失败降级纯检索 | ✅ 已完成 | `python -m boardlens ask ...`；`test_boardlens_knowledge.py` |
+| 多模型 AI 评审 | 智谱 / DeepSeek / 月之暗面 Kimi / 任意 OpenAI 兼容端点，严格 JSON、容错与离线降级 | ✅ 已完成（协议与流程由 145 个离线用例覆盖；每 provider 默认温度、截断提示） | `boardlens/llm/`；`tests/test_boardlens_providers.py`、`test_boardlens_consensus.py` |
+| 多模型共识对比 | 类别一致率、共识下一步、最高风险、失败隔离 | ✅ 已完成（Mock 三模型 + **真实三模型共识**） | `python -m boardlens compare ...`；[`docs/validation/consensus/three_model_report.md`](docs/validation/consensus/three_model_report.md) |
+| 文档检索问答 | BM25 中英文检索、在线回答带 `[编号]` 出处、失败降级纯检索 | ✅ 已完成（智谱 / DeepSeek / Kimi 三家在线问答均通过） | `python -m boardlens ask ...`；`test_boardlens_knowledge.py` |
 | 本地 Web 工作台 | 总览 / AI 评审 / 文档问答三标签页，仅监听 127.0.0.1 | ✅ 已完成 | `python -m boardlens web --open`；`tests/test_boardlens_web.py` |
 | 自包含报告 | HTML（内嵌 SVG）+ Markdown + JSON | ✅ 已完成 | `report.py`；`docs/07_boardlens_manual.md` |
-| 真实模型验证（智谱） | 真实调用 `/models` + 评审 + 问答 | ✅ 已完成 | [`docs/validation/summary.md`](docs/validation/summary.md) |
-| 真实模型验证（DeepSeek） | 真实调用 `/models` + 评审 + 问答 | ⚠️ **被阻塞**：`/models` 成功，`/chat/completions` 返回 402 余额不足；充值后一条命令复跑 | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md) |
-| 真实双模型共识 | 智谱 + DeepSeek 同场对比 | ⏳ 待 DeepSeek 账户有余额后复跑 | — |
-| 自动测试 ≥ 3 个 | 可运行、有预期结果 | ✅ 已远超：10 个测试文件（3 硬件 + 7 BoardLens），138 个离线用例 + 3 个硬件脚本 + 1 个真实模型脚本 | 见第 2.5 / 9 节 |
-| 持续集成 CI | 每次推送自动跑测试 | ✅ **已启用并通过**：Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个矩阵全部成功（run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872)），跑 `selftest` + 138 个测试 + 3 个硬件脚本；CI 实际抓出并修复了 Python 3.9 下 `Path.write_text(newline=...)` 不兼容的问题 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml)、[`ci/README.md`](ci/README.md)（过程记录） |
+| 真实模型验证（智谱 GLM） | 真实调用 `/models` + 评审 + 问答 | ✅ 已完成（2026-12-31） | [`docs/validation/summary.md`](docs/validation/summary.md) |
+| 真实模型验证（DeepSeek） | 真实调用 `/models` + 评审 + 问答 | ✅ 已完成（2027-01-01；此前 402 记录保留在 git 历史） | [`docs/validation/deepseek/summary.md`](docs/validation/deepseek/summary.md) |
+| 真实模型验证（月之暗面 Kimi） | 真实调用 `/models` + 评审 + 问答 | ✅ 已完成（2027-01-01） | [`docs/validation/moonshot/summary.md`](docs/validation/moonshot/summary.md) |
+| 真实多模型共识 | 智谱 + DeepSeek + Kimi 同场对比 | ✅ 已完成：3 个模型全部解析成功、`errors=[]`、类别一致率 100%、最高风险 medium | [`docs/validation/consensus/three_model_report.md`](docs/validation/consensus/three_model_report.md)（另有 `.html` / `.json`） |
+| 自动测试 ≥ 3 个 | 可运行、有预期结果 | ✅ 已远超：10 个测试文件（3 硬件 + 7 BoardLens），145 个离线用例 + 3 个硬件脚本 + 1 个真实模型脚本 | 见第 2.5 / 9 节 |
+| 持续集成 CI | 每次推送自动跑测试 | ✅ **已启用并通过**：Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个矩阵全部成功（run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872)、[`52969034148`](https://github.com/ylangcat/WindTune-C3/actions/runs/52969034148)），跑 `selftest` + 离线测试 + 3 个硬件脚本；CI 实际抓出并修复了 Python 3.9 下 `Path.write_text(newline=...)` 不兼容的问题 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml)、[`ci/README.md`](ci/README.md)（过程记录） |
 | 演示视频（BoardLens 实操 + 实物实拍） | 真实操作过程、可核验结果、异常处理 | ⏳ 待拍摄（v1 为设计演示素材；实物实拍待回货） | 见第 11 节 |
 | 社媒发布与参与奖 | 活动期内（2026-12-11 ~ 2027-01-15）公开带话题发布 | ⏳ 待发布后回填链接 | 见第 11、12 节 |
 
@@ -363,6 +378,8 @@ flowchart LR
 ```text
 WindTune-C3/
 ├── README.md                     # 本文件
+├── LICENSE                       # 非标准许可：赛事评审 / 学习 / 非商业可用，商用需书面许可
+├── CHANGELOG.md                  # 版本变更记录（v1.0.0 及未发布计划）
 ├── requirements.txt              # 仅标准库（无第三方包）
 ├── pyproject.toml                # BoardLens 可编辑安装配置（零依赖，可选）
 ├── .env.example                  # 模型 Key 配置样例（真实 .env 不入库）
@@ -389,11 +406,15 @@ WindTune-C3/
 │   ├── 06_color_silkscreen_cover_design_2026-12-26.html
 │   ├── 07_boardlens_manual.md    # BoardLens 使用手册
 │   ├── 08_post_arrival_acceptance.md  # 回货后的验收、拍摄与提交清单（待执行）
+│   ├── 09_faq.md                 # 评委常见疑问（赛道选择、Mock 与真实、诚实边界）
 │   ├── examples/                 # 真实产物示例：offline_report.html / .md、dump10_board.svg、diff_demo.md
 │   └── validation/               # 真实模型验证记录（脚本生成，不含 Key）
+│       ├── README.md             # 验证索引与调参记录
 │       ├── summary.md            # 智谱 glm-4.7-flash 真实评审通过
 │       ├── zhipu_glm-4.7-flash.json
-│       └── deepseek/             # HTTP 402 余额不足的复现记录
+│       ├── deepseek/             # DeepSeek deepseek-v4-pro 真实评审通过（含历史 402 记录）
+│       ├── moonshot/             # 月之暗面 Kimi kimi-k3.1-pro 真实评审通过
+│       └── consensus/            # 三模型真实共识（three_model_report.html / .md / .json）
 ├── media/
 │   ├── WindTune_C3_submission_v1.mp4   # 提交版 v1（2:50，1080p30，设计演示 + 实录素材）
 │   ├── WindTune_C3_82s.mp4             # 原始设计演示素材（2026-12-20，中间版本）
@@ -442,12 +463,14 @@ python -m boardlens review --provider offline --html report.html --md report.md
 # ③ BoardLens：接入模型后（可选；不配 Key 自动降级离线）
 export ZHIPU_API_KEY="你的智谱 Key"       # PowerShell: $env:ZHIPU_API_KEY = "..."
 export DEEPSEEK_API_KEY="你的 DeepSeek Key"
+export MOONSHOT_API_KEY="你的 Kimi Key"
 python -m boardlens review  --provider zhipu --html report_zhipu.html
+python -m boardlens review  --provider moonshot --html report_moonshot.html
 python -m boardlens compare --provider all   --html report.html --json compare.json
 python -m boardlens ask "为什么 U2 要反装？"
 python -m boardlens web --open            # http://127.0.0.1:8765/
 
-# ④ BoardLens：离线测试（138 个用例）+ 真实模型验证（需 Key）
+# ④ BoardLens：离线测试（145 个用例）+ 真实模型验证（需 Key）
 python -m unittest tests.test_boardlens_audit tests.test_boardlens_knowledge tests.test_boardlens_providers \
                    tests.test_boardlens_consensus tests.test_boardlens_web tests.test_boardlens_cli \
                    tests.test_boardlens_diff
@@ -479,7 +502,7 @@ python tests/test_process.py           # T3 线宽与过孔工艺
 # 退出码 0；risk=medium；findings = drc.netlist(warning) + dfm.single_pad_nets(info) + dfm.empty_pads(info)
 
 # python -m unittest tests.test_boardlens_...
-Ran 138 tests in 21.9s
+Ran 145 tests in 21.9s
 OK
 ```
 
@@ -523,7 +546,7 @@ RESULT: PASS
 
 **BoardLens 退出码**：`0` 成功（audit 通过 / 带警告、diff 无回归）/ `1` audit 阻断、diff 出现回归（新增 error/warning）或 selftest 失败 / `2` 配置或输入错误（如 dump 不存在或无法解析）/ `3` 请求的在线模型全部失败（结果已降级为离线）。`BOARDLENS_OFFLINE=1` 强制离线；`--json / --html / --md / --svg` 导出产物；`--model`、`--max-tokens`、`--no-context` 可调。
 
-> 自动化：GitHub Actions 工作流 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) 已启用，在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`（11 项）+ 138 个离线测试 + 3 个硬件脚本；2026-12-31 run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872) 四个版本全部成功（期间 CI 抓出了一个 Python 3.9 兼容 bug 并已修复，过程见 [`ci/README.md`](ci/README.md)）。Windows / Python 3.11.7 本机同样实跑通过。回货后的验收、拍摄与提交步骤见 [`docs/08_post_arrival_acceptance.md`](docs/08_post_arrival_acceptance.md)。
+> 自动化：GitHub Actions 工作流 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) 已启用，在 Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 上跑 `selftest`（11 项）+ 全部离线测试 + 3 个硬件脚本；2026-12-31 run [`52967714872`](https://github.com/ylangcat/WindTune-C3/actions/runs/52967714872) 与 [`52969034148`](https://github.com/ylangcat/WindTune-C3/actions/runs/52969034148) 四个版本全部成功（期间 CI 抓出了一个 Python 3.9 兼容 bug 并已修复，过程见 [`ci/README.md`](ci/README.md)）。Windows / Python 3.11.7 本机同样实跑通过。回货后的验收、拍摄与提交步骤见 [`docs/08_post_arrival_acceptance.md`](docs/08_post_arrival_acceptance.md)。
 
 **待回货后再补的硬件验收项（现在还没做，先列目标）**
 
@@ -533,12 +556,14 @@ RESULT: PASS
 | T5 | 关 SW1 测电源轨对地电阻 | +5V、+3V3 对地 > 1 kΩ | ⏳ 待回货（预计 2027-01-02 发货） |
 | T6 | 放 1 kHz 音源测 SPK 两端 | THD / 功率达标（PAM8403 BTL 额定） | ⏳ 待回货（预计 2027-01-02 发货） |
 
-**待 DeepSeek 账户有余额后补的真实模型项**
+**真实模型验证项（L1–L4 已于 2027-01-01 全部拿到真实结果）**
 
 | 编号 | 命令 | 通过标准 | 状态 |
 |---|---|---|---|
-| L1 | `python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek` | 评审 JSON 解析成功、问答为 online | ⚠️ 当前 402 余额不足 |
-| L2 | `python -m boardlens compare --provider all --html report.html --json compare.json` | 智谱 + DeepSeek 同场；`consensus.models = 2`，无 `errors` | ⏳ 待 L1 解除阻塞 |
+| L1 | `python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek` | 评审 JSON 解析成功、问答为 online | ✅ 通过（`risk=medium`、6 findings、`finish_reason=stop`） |
+| L2 | `python tests/live_model_check.py --provider moonshot --out docs/validation/moonshot` | 同上（`temperature=1`） | ✅ 通过（`risk=medium`、6 findings、`finish_reason=stop`） |
+| L3 | `python -m boardlens compare --provider all --html … --md … --json …` | 智谱 + DeepSeek + Kimi 同场；`consensus.models = 3`，无 `errors` | ✅ 通过（类别一致率 100%，最高风险 medium），产物在 [`docs/validation/consensus/`](docs/validation/consensus/) |
+| L4 | OpenAI 兼容端点（`custom`） | 请求格式 / 解析 | ✅ 由 Mock 覆盖；OpenAI 官方端点本机网络不可达，未取得真实调用（如实记录） |
 
 ---
 
@@ -549,11 +574,12 @@ RESULT: PASS
 1. **本地审计是辅助复查**：线宽 / 过孔 / 焊环按常规 2 层板能力做静态判定，不替代嘉立创 EDA 官方 DRC / DFM 与嘉立创下单审核；GND 回流、铺铜孤岛、射频阻抗、热与装配问题仍需人工确认。
 2. **SVG 版图只用于直观展示**：不渲染铺铜、丝印文字与彩印图片，**不作为制造依据**。
 3. **模型输出仅供参考**：可能出错或遗漏，请以本地审计、数据手册和实物实测为准；BoardLens 不修改任何 EDA 工程文件，也不自动投板。
-4. **DeepSeek 真实调用被余额阻塞**：协议兼容已有 Mock 覆盖，但真实双模型共识尚未取得（见第 2.5 节）。
+4. **推理模型的 token 上限与温度差异**：DeepSeek v4 / Kimi K3 的思考过程也计入 `max_tokens`，默认 4096 会被截断（已把默认值提高到 8192 并给出截断提示）；Kimi K3 只接受 `temperature=1`（`moonshot` 内置默认 1.0）。其他模型若有类似约束，用 `<PREFIX>_TEMPERATURE` 或 `--max-tokens` 调整。未取得 OpenAI 官方端点的真实调用（本机网络不可达），协议兼容由 Mock 覆盖。
 5. **默认直连不走系统代理**：避免本机失效代理干扰；若网络必须走代理才能访问模型端点，请用 `custom` 指向本地网关。
 6. **Web 工作台无鉴权**：只监听 `127.0.0.1`，请勿绑定到公网地址。
 7. **`diff` 只比较 dump 中可量化的审计事实**（规模统计、连通性、DRC、工艺指标、元件信息、问题清单）：不做布局美观、时序、EMC / 信号完整性仿真，也不比较走线坐标的细微移动。
 8. **CI 运行器固定为 `ubuntu-24.04`**：GitHub 的 `ubuntu-latest` 当前指向 Ubuntu 26.04，`actions/setup-python` 尚无该系统的 Python 3.9 构建，因此工作流显式固定 `ubuntu-24.04`；其他系统 / Python 版本如遇问题请提 Issue。
+9. **最小过孔钻孔 0.2997 mm 处于阈值边缘**：`dump10` 中最小过孔钻孔原始值 0.2997 mm，本地判定相对 0.300 mm 阈值带 0.001 mm 数值容差（`0.2997 ≥ 0.300 − 0.001`）故通过；三家模型在评审中均提醒它"处于下限 / 临界，建议与板厂确认"。属设计事实，如实列出，不回改数据。
 
 **WindTune C3（硬件）**
 
@@ -579,7 +605,7 @@ RESULT: PASS
 | 1:26–2:43 | 真实操作（实录 76.7s） | 嘉立创 EDA 专业版 + Agent Console 的 DRC / 核验过程屏幕实录（2026-12-20） |
 | 2:43–2:50 | 片尾卡 | 完成度与限制（✅ 设计 / 下单 · ⏳ 待回货 · ⏳ 未开始）、仓库地址、复现命令、话题 |
 
-> **现状说明（不夸大）**：v1 是"设计过程演示 + 屏幕实录素材"，录于 2026-12-20 的中间版本，**不含实物上电后的最终效果**。按赛事与社媒活动要求（视频须包含实际操作过程及最终效果，且须在活动期内发布），**v1 不作为最终提交视频**。板回货（预计 2027-01-02 发货）后补拍实物运行实拍，并补录 BoardLens 的真实操作（`selftest` → `audit` → 多模型评审 → 导出报告 → 问答，含 DeepSeek 402 → 自动降级等异常处理），更新为 v2 再发布与提交。
+> **现状说明（不夸大）**：v1 是"设计过程演示 + 屏幕实录素材"，录于 2026-12-20 的中间版本，**不含实物上电后的最终效果**。按赛事与社媒活动要求（视频须包含实际操作过程及最终效果，且须在活动期内发布），**v1 不作为最终提交视频**。板回货（预计 2027-01-02 发货）后补拍实物运行实拍，并补录 BoardLens 的真实操作（`selftest` → `audit` → 三模型评审 `compare` → 导出报告 → 问答，并演示不配置 Key 时自动降级离线，或 `--max-tokens 1024` 复现截断提示等异常处理），更新为 v2 再发布与提交。
 
 **v2 计划结构（待拍摄，2026-12-31 拟定）**
 
@@ -587,7 +613,7 @@ RESULT: PASS
 |---|---|---|
 | 0:00–0:30 | 目标用户 / 场景 / 问题 | 嘉立创 EDA 用户做完版图后，如何用 AI 做可核验的复查，而不是让模型"看图编数字" |
 | 0:30–1:40 | BoardLens 离线部分 | `selftest` 11/11、`audit` 输出证据包与 SVG、`review --provider offline` 导出报告；对着证据逐条核对；`diff` 演示模拟改板（删一条走线 → `REGRESSED`，字幕注明模拟） |
-| 1:40–3:00 | BoardLens 多模型部分 | 智谱 `glm-4.7-flash` 真实评审；DeepSeek（余额恢复后）同场对比；展示共识表与 JSON 容错；若仍 402 则展示错误提示与自动降级（异常处理） |
+| 1:40–3:00 | BoardLens 多模型部分 | 智谱 `glm-4.7-flash` + DeepSeek `deepseek-v4-pro` + Kimi `kimi-k3.1-pro` 同场 `compare`（三家均已真实跑通）：展示共识表（一致率 100%）与 JSON 容错；异常处理可演示不配 Key 自动降级离线，或 `--max-tokens 1024` 复现 `finish_reason=length` 截断提示 |
 | 3:00–3:40 | 文档问答 + Web | 提问"为什么 U2 要反装？"看 `[编号]` 出处；Web 工作台演示 |
 | 3:40–5:00 | WindTune C3 实物实拍（待回货） | 上电 → OLED 亮 → 旋钮调频 FM → 切 MW → 播放（喇叭出声）→ 编码器按键 → LED 变色；插 Type-C 看充电；如实说明遇到的问题 |
 | 5:00–5:40 | 完成度 / 限制 / 复现 | 对照验收表逐项说明；GitHub 地址 + 命令 + 预期输出；片尾带话题 |
@@ -596,7 +622,7 @@ RESULT: PASS
 
 - `WindTune C3｜用嘉立创EDA专业版做一块 ESP32-C3 四波段收音机主板（AI 协同设计全流程） #嘉立创EDA AI生态热身赛`
 - `AI 协同设计的 ESP32-C3 四波段收音机主板 WindTune C3｜设计复盘 + 实录 #嘉立创EDA AI生态热身赛`
-- `BoardLens 板鉴｜给嘉立创EDA 版图做本地审计 + 智谱/DeepSeek 多模型评审（含 WindTune C3 实测） #嘉立创EDA AI生态热身赛`
+- `BoardLens 板鉴｜给嘉立创EDA 版图做本地审计 + 智谱/DeepSeek/Kimi 多模型评审（含 WindTune C3 实测） #嘉立创EDA AI生态热身赛`
 
 **视频简介（v1 现用，提交 v2 时同步替换）**
 
@@ -629,7 +655,8 @@ https://github.com/ylangcat/WindTune-C3
 - 硬件设计工作自 2026-12-11 起在**本地**完成（原始嘉立创 EDA 工程与封面彩印原图不公开），2026-12-15 ~ 12-29 形成网表、报告、脚本、测试与视频素材。
 - **2026-12-30 19:00–19:07（+08:00）**：首次把 8 批历史交付物导入并推送到公开仓库。这 8 条 commit 的 git 时间戳是**实际导入时间**，提交信息里保留了各交付物的原始生成日期（例如 `docs: 彩色封面设计报告 + 演示素材（2026-12-27）` 是 12-27 的产物在 12-30 导入）。导入后仓库历史保持连续，不删除、不改写。
 - **2026-12-31 起**：BoardLens 从零开发，按真实完成顺序分批提交（先引擎、再多模型、再 Web、再测试、再文档与 README），**提交时间即真实时间，不再回填日期**。
-- 后续（板回货 / DeepSeek 充值后）：固件、实物验收与实拍、v2 视频、README 验收表回填、真实双模型共识，均按实际发生日期提交。
+- **2027-01-01**：DeepSeek 与月之暗面 Kimi 的真实模型验证通过；新增内置 `moonshot` provider、按 provider 配置默认温度、默认 `--max-tokens 8192` 与截断提示；取得**真实三模型共识**（智谱 + DeepSeek + Kimi）；补 `docs/09_faq.md`、`LICENSE`、`CHANGELOG.md`。
+- 后续（板回货后）：固件、实物验收与实拍、v2 视频、社媒发布与 README 回填，均按实际发生日期提交。
 
 ### 12.2 已导入的 8 批历史交付物（commit 时间 2026-12-30 19:00–19:07 +08:00）
 
@@ -659,6 +686,8 @@ https://github.com/ylangcat/WindTune-C3
 | b9 | `ci: 启用 GitHub Actions 测试矩阵`（`gh` 令牌补 `workflow` scope 后启用 `.github/workflows/tests.yml`；首次运行 3.10 / 3.11 / 3.12 通过，3.9 因 `ubuntu-latest` 指向 Ubuntu 26.04 无 Python 3.9 构建而在 setup-python 失败） |
 | b10 | `ci: 固定运行器为 ubuntu-24.04 以支持 Python 3.9`（3.9 安装成功，但测试步骤暴露 `Path.write_text(newline=...)` 在 3.9 不存在，10 个用例失败） |
 | b11 | `fix(boardlens): 文件写入兼容 Python 3.9`（`cli._write_file` 与 `tests/live_model_check._write_text` 改用 `open(..., newline="\n")`；CI 四个 Python 版本全绿，run `52967714872`） |
+| b12 | `feat(boardlens): 内置月之暗面 Kimi provider 与每 provider 默认温度`（`moonshot` 内置 `temperature=1.0`、`*_TEMPERATURE` 覆盖、默认 `--max-tokens 8192` 与 `finish_reason=length` 截断提示，新增 7 个用例） |
+| b13 | `docs: DeepSeek/Kimi 真实模型验证、三模型真实共识、FAQ、LICENSE 与 CHANGELOG`（`docs/validation/README.md`、`deepseek/`、`moonshot/`、`consensus/`，`docs/09_faq.md`，README / 手册同步） |
 
 ---
 
@@ -670,4 +699,4 @@ https://github.com/ylangcat/WindTune-C3
 - **原始工程声明**：原始嘉立创 EDA 工程文件与封面彩印原图不公开；本仓库内容为可公开的源码、脚本、数据快照、报告与视频素材，仅用于本次赛事评审与学习交流。
 - **数据口径**：所有硬件数字以 `data/dump10.json`（2026-12-27 17:49）为准；软件数字以 `python -m boardlens selftest` 与 `docs/validation/` 为准；`COLLAB_HANDOFF.md` 等早期文档数字已过期，不再随仓库分发。
 - **隐私与密钥**：仓库不含任何本机个人路径、账号、邮箱或 API Key；`.env` 已被忽略，只提交 `.env.example`；`docs/validation/` 的验证记录不含 Key。
-- **版权**：设计文件、文档、图片、软件与视频版权归作者所有；引用请注明出处，未经许可不得商用。
+- **版权与许可**：设计文件、文档、图片、软件与视频版权归作者所有；引用请注明出处，未经许可不得商用。完整条款见 [`LICENSE`](LICENSE)（赛事评审 / 学习 / 非商业使用允许，商用需书面许可；原始嘉立创 EDA 工程与封面彩印原图不在许可范围内）。版本变更见 [`CHANGELOG.md`](CHANGELOG.md)。

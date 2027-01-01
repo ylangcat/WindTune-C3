@@ -36,13 +36,14 @@
 
 > 安全提醒：`SW1` 额定 ≥ 2 A；烧录时关断 `SW1`；PAM8403 为 BTL 输出，喇叭四线不得碰 `GND`；`BAT_NEG` 与 `GND` 严禁短接；`U2` 为 180° 反装。
 
-## 4. 真实模型验证补齐（不依赖回货，可先做）
+## 4. 真实模型验证补齐（不依赖回货，已于 2027-01-01 完成）
 
-| 编号 | 触发条件 | 命令 | 通过标准 | 记录 |
-|---|---|---|---|---|
-| L1 | DeepSeek 账户充值后 | `python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek` | 评审 JSON 解析成功、问答 `online` | ⏳（当前 402） |
-| L2 | L1 通过后 | `python -m boardlens compare --provider all --html report.html --json compare.json` | `consensus.models == 2`、无 `errors`；把结果写入 `docs/validation/` | ⏳ |
-| L3 | 实拍前 | `python -m boardlens selftest` 与 138 个离线测试 | 全部通过（防止文案 / 数据漂移） | ⏳ |
+| 编号 | 命令 | 通过标准 | 记录 |
+|---|---|---|---|
+| L1 | `python tests/live_model_check.py --provider deepseek --out docs/validation/deepseek` | 评审 JSON 解析成功、问答 `online` | ✅ 2027-01-01（`risk=medium`、6 findings、`finish_reason=stop`） |
+| L1b | `python tests/live_model_check.py --provider moonshot --out docs/validation/moonshot` | 同上（`temperature=1`） | ✅ 2027-01-01（`risk=medium`、6 findings、`finish_reason=stop`） |
+| L2 | `python -m boardlens compare --provider all --html three_model_report.html --md three_model_report.md --json three_model_compare.json` | `consensus.models == 3`、无 `errors`、无 `parse_error` | ✅ 2027-01-01（类别一致率 100%、最高风险 medium），产物在 `docs/validation/consensus/` |
+| L3 | `python -m boardlens selftest` 与全部离线测试 | 全部通过（防止文案 / 数据漂移） | 实拍前再跑一遍（当前 11/11 + 145 用例 OK） |
 
 ## 5. 演示视频 v2 拍摄清单
 
@@ -52,8 +53,8 @@
 |---|---|---|---|
 | S1 | 片头：目标用户（嘉立创 EDA 用户）与问题（大模型评板容易编造数字） | 屏幕录制 + 字幕 | 20–30 s |
 | S2 | 终端：`python -m boardlens selftest`（11/11）→ `audit --svg --json`（证据包 / 板图）→ `review --provider offline --html report.html` | 真实屏幕录制 | 不加速 / 可快进但保留完整命令；现场打开报告 |
-| S3 | 终端：`review --provider zhipu` 真实调用（展示耗时 / 5 千 tokens / JSON 解析 / 4 条发现）；如额度允许再跑一次 | 真实屏幕录制 | 若超时可快进并标明实际耗时 |
-| S4 | 异常处理：`review --provider deepseek` 若仍 402 → 展示友好中文报错 + 自动降级离线（退出码 3）；若已充值则展示真实双模型共识 `compare` | 真实屏幕录制 | 不剪掉错误提示 |
+| S3 | 终端：`compare --provider all` 真实三模型评审（智谱 + DeepSeek + Kimi；展示耗时 / tokens / JSON 解析 / 三方共识表，类别一致率 100%），或分别 `review --provider zhipu / deepseek / moonshot` | 真实屏幕录制 | 若超时可快进并标明实际耗时；真实结果已存档于 `docs/validation/consensus/` |
+| S4 | 异常处理（可选其一）：① 不配置 Key 或 `BOARDLENS_OFFLINE=1` 时 `review` 自动降级离线并说明原因；② `review --max-tokens 1024` 复现 `finish_reason=length` 截断 → 明确提示调大 `--max-tokens`；③ 错误 Key 复现 401 友好中文报错 + 自动降级（退出码 3） | 真实屏幕录制 | 不剪掉错误提示；`docs/validation/README.md` 第 3 节记录了真实遇到的 429 与截断案例 |
 | S5 | 改板差异：`diff old.json new.json` 展示 `REGRESSED` + 新增 OPEN（可用合成副本演示，字幕注明"模拟改板"） | 真实屏幕录制 | 对应 `docs/examples/diff_demo.md` |
 | S6 | 问答与 Web：`ask "为什么 U2 要反装？"` 看 `[编号]` 出处；`web --open` 三标签页 | 真实屏幕录制 | 浏览器 127.0.0.1 |
 | S7 | 实物：开箱 → 上电前测阻 → OLED 亮 → 调频 FM 收台 → 切 MW → 喇叭出声 → LED 变色 → 插 Type-C 充电 | 手机 / 相机实拍 | **待回货**；如遇问题如实记录 |

@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "boardlens"
 version = "1.0.0"
-description = "BoardLens · 板鉴 —— 面向嘉立创 EDA 专业版的本地审计 + 多模型 AI PCB 评审工作台（智谱 GLM / DeepSeek / OpenAI 兼容）"
+description = "BoardLens · 板鉴 —— 面向嘉立创 EDA 专业版的本地审计 + 多模型 AI PCB 评审工作台（智谱 GLM / DeepSeek / 月之暗面 Kimi / OpenAI 兼容）"
 readme = "boardlens/README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 authors = [{ name = "ylangcat" }]
-keywords = ["PCB", "DFM", "EDA", "LLM", "AI-Agent", "Zhipu", "DeepSeek", "MCP"]
+keywords = ["PCB", "DFM", "EDA", "LLM", "AI-Agent", "Zhipu", "DeepSeek", "Moonshot", "Kimi", "OpenAI-compatible"]
 dependencies = []
 
 [project.optional-dependencies]

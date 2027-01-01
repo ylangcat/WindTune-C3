@@ -1,0 +1,122 @@
+{
+  "provider": "moonshot",
+  "label": "月之暗面 Kimi (Moonshot)",
+  "base_url": "https://api.moonshot.cn/v1",
+  "model": "kimi-k3.1-pro",
+  "started_at": "2027-01-01T21:41:38+0800",
+  "ok": true,
+  "models_endpoint": {
+    "ok": true,
+    "count": 3,
+    "models": [
+      "kimi-k3",
+      "kimi-k3.1-pro",
+      "kimi-k3.2-flash"
+    ],
+    "default_model_in_list": true
+  },
+  "review": {
+    "summary": "26个非GND网络无OPEN、制板阻断DRC为0，未见明确制板缺陷；但存在1条Netlist Error，GND依赖2块铺铜连通，且硬件待回货验收，建议按中风险完成一致性复核与实机验证。",
+    "risk_level": "medium",
+    "findings": [
+      {
+        "severity": "warning",
+        "category": "consistency",
+        "title": "原理图与PCB存在网表一致性警告",
+        "evidence": "DRC total=1、blocking=0、netlist=1，唯一问题为Netlist Error×1（原理图未同步）；证据包提示可能为器件型号未同步，例如U2仍为旧型号。",
+        "suggestion": "同步原理图、PCB与BOM器件型号，重点核对U2，重新导入网表并复跑DRC和连通性；确认无电气差异后再发布或再次投板，该警告本身不等同于已发现电气错误。"
+      },
+      {
+        "severity": "warning",
+        "category": "process",
+        "title": "实物与固件验收尚未完成",
+        "evidence": "README明确记录“待回货（预计2027-01-02发货）：固件、实物验收”；当前证据对象为dump10.json本地审计，判定仅为PASS_WITH_WARNINGS。",
+        "suggestion": "项目状态保持为设计数据审计通过、硬件待验证，不得表述为已点亮或已验收；回货后执行外观、装配、上电、固件及功能验收并留存记录。"
+      },
+      {
+        "severity": "warning",
+        "category": "connectivity",
+        "title": "GND连通性依赖铺铜而非走线几何单连通",
+        "evidence": "GND含44焊盘、76走线、17过孔，仅按走线和过孔几何分为27岛，由2块铺铜（含缝合孔）连通，且“不参与单连通断言”；非GND的OPEN=0不覆盖该风险。",
+        "suggestion": "人工复核2块铺铜的连接关系、孤立铜区、热焊盘连接及缝合孔分布；回货后实测各地GND连续性，并检查关键供电回路压降，不能仅凭铺铜数量认定实机已验证。"
+      },
+      {
+        "severity": "info",
+        "category": "dfm",
+        "title": "最小过孔钻孔处于阈值显示边界",
+        "evidence": "本地检查项显示最小过孔钻孔0.2997 mm、要求≥0.300 mm并判pass；工艺清单为0.300/0.599×18、0.300/0.610×1、0.305/0.610×22，最小单边焊环0.1499 mm。",
+        "suggestion": "与板厂确认0.300 mm钻孔能力及公差，并确认0.2997 mm是否仅为换算或显示精度；生产文件按标称尺寸复核，无需据此直接判定制板失败。"
+      },
+      {
+        "severity": "info",
+        "category": "dfm",
+        "title": "单焊盘网络和空网络焊盘需装配核对",
+        "evidence": "单焊盘网络共4个：SPK_L+、SPK_L-、SPK_R+、SPK_R-；另有13个空网络焊盘，检查项均判pass并注明属设计选择、装配时按网表人工确认。",
+        "suggestion": "按网表和丝印逐脚核对喇叭端子、模块座及裸焊盘；结合文档中的U2反装、SW1关断烧录要求形成装配检查表，避免将正常空焊盘误装或漏接对外端子。"
+      },
+      {
+        "severity": "info",
+        "category": "process",
+        "title": "已知外部依赖与装配限制仍需实机确认",
+        "evidence": "README摘录记录“LW/SW靠外接天线、无本地10 µF”，并提出U2模块需反装、SW1关断烧录、SW1额定≥2 A。",
+        "suggestion": "回货后在实际外接天线条件下验证LW/SW功能，核对SW1额定值和烧录操作流程；“无本地10 µF”的具体位置及电气影响需人工确认，再决定是否补充去耦或仅记录限制。"
+      }
+    ],
+    "next_actions": [
+      "同步原理图、PCB和BOM，重点核对U2型号，重新导入网表并复验，目标为Netlist Error=0且制板blocking项保持为0。",
+      "复核GND的27个几何岛、2块铺铜及17个GND过孔连接，并与板厂确认0.300 mm钻孔、公差和最小焊环工艺。",
+      "保持项目为待回货、未完成实机验收状态；回货后依回货后待办文档执行外观、装配、上电、固件和功能测试。",
+      "建立装配检查表，覆盖U2反装、SW1关断烧录及额定≥2 A、4个SPK单焊盘网络和13个空网络焊盘。",
+      "在目标供电及外接天线条件下验证LW/SW和整机功能，人工确认无本地10 µF的影响并记录整改或限制。"
+    ],
+    "parse_error": false,
+    "raw_text": "",
+    "provider": "moonshot",
+    "model": "kimi-k3.1-pro",
+    "label": "月之暗面 Kimi (Moonshot)",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2213,
+      "completion_tokens": 3531,
+      "total_tokens": 5744,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2354
+      },
+      "prompt_tokens_details": {
+        "cache_write_tokens": 2048
+      }
+    },
+    "latency_ms": 65601,
+    "finish_reason": "stop",
+    "reasoning_chars": 4729
+  },
+  "ask": {
+    "mode": "online",
+    "provider": "moonshot",
+    "model": "kimi-k3.1-pro",
+    "answer": "结论：文档中没有找到相关依据。这两句在片段里仅作为 `boardlens ask` 的示例命令出现 [1][2]，并未附带答案，不能据此编造。\n\n依据：片段只说明问答的检索范围（`README.md`、`boardlens/README.md`、`hardware/NETLIST.txt`、`docs/*` 等）和\"只依据检索片段作答、标注出处\"的机制 [2]，没有 U2 的封装、引脚或装联方向说明，也没有项目待办、采购或验证状态清单。[4] 中离线测试与真实模型验证仅为命令示例，且后者标注\"需 Key\"，不能推断已执行，更不能据此列出剩余工作。\n\n还需要：① `hardware/NETLIST.txt` 中 U2 相关条目及硬件设计/装联说明，用于解释反装原因；② 项目 TODO、待回货/未开始事项清单、测试与 `docs/validation` 实际结果，用于说明未完成事项。补齐后可在完整仓库运行对应 `ask` 命令检索。",
+    "retrieved": 5,
+    "usage": {
+      "prompt_tokens": 1474,
+      "completion_tokens": 1336,
+      "total_tokens": 2810,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1102
+      },
+      "prompt_tokens_details": {
+        "cache_write_tokens": 1280
+      }
+    },
+    "latency_ms": 28682,
+    "error": null,
+    "status": null,
+    "sources": [
+      "README.md",
+      "docs/07_boardlens_manual.md",
+      "README.md",
+      "README.md",
+      "boardlens/README.md"
+    ]
+  },
+  "elapsed_s": 94.7
+}
