@@ -23,7 +23,8 @@ from boardlens.web.server import make_server  # noqa: E402
 from mock_llm_server import MockLLM, chat_payload, review_json  # noqa: E402
 
 DUMP10 = REPO / "data" / "dump10.json"
-NO_KEYS = {"ZHIPU_API_KEY", "DEEPSEEK_API_KEY", "BOARDLENS_API_KEY"}
+NO_KEYS = {"ZHIPU_API_KEY", "DEEPSEEK_API_KEY", "MOONSHOT_API_KEY", "BOARDLENS_API_KEY",
+           "ZHIPU_TEMPERATURE", "DEEPSEEK_TEMPERATURE", "MOONSHOT_TEMPERATURE", "BOARDLENS_TEMPERATURE"}
 
 
 def clean_env(**extra):
@@ -120,10 +121,12 @@ class TestWebServer(unittest.TestCase):
             status, _, j = self.json_req("GET", "/api/providers")
         self.assertEqual(status, 200)
         rows = {r["provider"]: r for r in j["providers"]}
-        self.assertEqual(set(rows), {"zhipu", "deepseek", "custom"})
+        self.assertEqual(set(rows), {"zhipu", "deepseek", "moonshot", "custom"})
         self.assertFalse(any(r["configured"] for r in rows.values()))
         self.assertEqual(rows["zhipu"]["base_url"], "https://open.bigmodel.cn/api/paas/v4")
         self.assertEqual(rows["deepseek"]["base_url"], "https://api.deepseek.com")
+        self.assertEqual(rows["moonshot"]["base_url"], "https://api.moonshot.cn/v1")
+        self.assertEqual(rows["moonshot"]["temperature"], 1.0)
 
     def test_providers_never_expose_keys(self):
         env = clean_env(ZHIPU_API_KEY="zk-very-secret", DEEPSEEK_API_KEY="dk-very-secret")
@@ -186,6 +189,12 @@ class TestWebServer(unittest.TestCase):
             status, _, j = self.json_req("POST", "/api/review", {"provider": "zhipu", "max_tokens": 1})
         self.assertEqual(status, 200)
         self.assertEqual(self.mock.requests[-1]["body"]["max_tokens"], 256)
+
+        # 不传 max_tokens 时默认 8192（推理模型思考 token 也计入上限）
+        with mock.patch.dict(os.environ, env, clear=True):
+            status, _, j = self.json_req("POST", "/api/review", {"provider": "zhipu"})
+        self.assertEqual(status, 200)
+        self.assertEqual(self.mock.requests[-1]["body"]["max_tokens"], 8192)
 
     def test_review_online_multi_consensus(self):
         def responder(body, path):

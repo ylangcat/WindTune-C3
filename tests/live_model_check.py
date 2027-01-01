@@ -162,7 +162,7 @@ def write_summary(out_dir, records, evidence):
 def main(argv=None):
     _utf8_stdio()
     ap = argparse.ArgumentParser(description="BoardLens 真实模型验证（需要 ZHIPU_API_KEY / DEEPSEEK_API_KEY）")
-    ap.add_argument("--provider", default="all", help="zhipu / deepseek / custom / all / 逗号分隔")
+    ap.add_argument("--provider", default="all", help="zhipu / deepseek / moonshot / custom / all / 逗号分隔")
     ap.add_argument("--model", help="覆盖模型名（只对单个 provider 有意义）")
     ap.add_argument("--dump", default=str(REPO / "data" / "dump10.json"))
     ap.add_argument("--out", default=str(REPO / "docs" / "validation"), help="结果输出目录")

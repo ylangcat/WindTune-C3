@@ -5,7 +5,7 @@ import re
 
 from ..core.audit import evidence_digest
 from .client import LLMError, chat_completion
-from .config import (ConfigError, all_configs, resolve_config, select_providers)
+from .config import (ORDERED_PROVIDERS, ConfigError, all_configs, resolve_config, select_providers)
 from .prompts import build_ask_messages, build_review_messages
 
 SEVERITIES = ("info", "warning", "error")
@@ -206,14 +206,26 @@ def _context_excerpts(question="已知限制 待回货 固件 天线 未验证",
         return ""
 
 
-def review_with_config(evidence, cfg, context="", max_tokens=4096, timeout=None,
-                       temperature=0.2):
-    """对一个已配置的 ProviderConfig 执行评审，返回结果 dict（失败抛 LLMError）。"""
+def review_with_config(evidence, cfg, context="", max_tokens=8192, timeout=None,
+                       temperature=None):
+    """对一个已配置的 ProviderConfig 执行评审，返回结果 dict（失败抛 LLMError）。
+
+    temperature=None 时使用该 provider 的配置温度（ProviderConfig.temperature；
+    如 Kimi K3 只接受 1，内置 moonshot 默认即 1）。
+    max_tokens 默认 8192：DeepSeek v4 / Kimi K3 等推理模型的思考过程也计入该上限，
+    设得过小（如 4096）会被截断（finish_reason=length）导致 JSON 不完整。
+    """
+    if temperature is None:
+        temperature = cfg.temperature
     digest = evidence_digest(evidence)
     messages = build_review_messages(digest, context)
     resp = chat_completion(cfg, messages, temperature=temperature, max_tokens=max_tokens,
                            timeout=timeout)
     parsed = parse_review(resp["text"], provider=cfg.provider, model=resp["model"])
+    if parsed.get("parse_error") and resp.get("finish_reason") == "length":
+        parsed["truncated"] = True
+        parsed["summary"] = ("模型输出达到 max_tokens 上限被截断（finish_reason=length），未能解析为 JSON；"
+                             "请调大 --max-tokens（推理模型建议 ≥ 8192）后重试。")
     parsed.update({
         "provider": cfg.provider, "label": cfg.label, "model": resp["model"], "ok": True,
         "usage": resp["usage"], "latency_ms": resp["latency_ms"],
@@ -223,15 +235,16 @@ def review_with_config(evidence, cfg, context="", max_tokens=4096, timeout=None,
 
 
 def run_review(evidence, provider="auto", model=None, context="", root=None, base_dir=None,
-               offline=False, max_tokens=4096, timeout=None, temperature=0.2,
+               offline=False, max_tokens=8192, timeout=None, temperature=None,
                environ=None, load_dotenv=True, include_context=True, model_overrides=None):
     """统一评审入口。
 
     provider:
       "offline"           仅离线规则评审（0 网络请求）
-      "zhipu" / "deepseek" / "custom"  单模型
+      "zhipu" / "deepseek" / "moonshot" / "custom"  单模型
       "all" / "zhipu,deepseek"         多模型（已配置的全部参与，未配置的记入 errors）
       "auto"（默认）       使用已配置的模型；一个都没配置时自动降级为离线规则评审
+    temperature=None 时各模型使用自己的配置温度（ProviderConfig.temperature）。
     返回 bundle: {mode, requested, results[], errors[], consensus{}}
     """
     context_text = context
@@ -256,7 +269,7 @@ def run_review(evidence, provider="auto", model=None, context="", root=None, bas
                 cfg.model = model
 
     if provider in (None, "auto"):
-        selected = [configs[k] for k in ("zhipu", "deepseek", "custom") if configs[k].configured]
+        selected = [configs[k] for k in ORDERED_PROVIDERS if configs[k].configured]
         if not selected:
             results.append(offline_review(evidence))
             return {"mode": "offline(auto)", "requested": [], "results": results,
@@ -395,8 +408,11 @@ def build_consensus(results):
 # 文档问答
 # --------------------------------------------------------------------------
 def ask(question, provider="auto", top_k=5, root=None, model=None, offline=False,
-        max_tokens=1600, timeout=None, temperature=0.1, environ=None, load_dotenv=True):
-    """检索项目文档并让模型带引用回答；offline / 无 Key 时返回抽取式结果。"""
+        max_tokens=2048, timeout=None, temperature=None, environ=None, load_dotenv=True):
+    """检索项目文档并让模型带引用回答；offline / 无 Key 时返回抽取式结果。
+
+    temperature=None 时使用该 provider 的配置温度（ProviderConfig.temperature）。
+    """
     from ..core.knowledge import KnowledgeBase
     kb = KnowledgeBase(root).load()
     chunks = kb.search(question, top_k=top_k)
@@ -418,7 +434,7 @@ def ask(question, provider="auto", top_k=5, root=None, model=None, offline=False
     configs = all_configs(root=root, environ=environ, load_dotenv=load_dotenv)
     selected = []
     if provider in (None, "auto"):
-        selected = [configs[k] for k in ("zhipu", "deepseek", "custom") if configs[k].configured]
+        selected = [configs[k] for k in ORDERED_PROVIDERS if configs[k].configured]
         if not selected:
             return {"mode": "offline(auto)", "question": question, "answer": _offline_answer(),
                     "provider": "offline", "model": "retrieval", "sources": sources,
@@ -430,6 +446,8 @@ def ask(question, provider="auto", top_k=5, root=None, model=None, offline=False
     cfg = selected[0]
     if model:
         cfg.model = model
+    if temperature is None:
+        temperature = cfg.temperature
     messages = build_ask_messages(question, chunks)
     try:
         resp = chat_completion(cfg, messages, temperature=temperature, max_tokens=max_tokens,

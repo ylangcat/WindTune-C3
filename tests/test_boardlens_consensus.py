@@ -235,7 +235,7 @@ class TestRunReview(unittest.TestCase):
         req = self.mock.requests[-1]
         self.assertEqual(req["headers"]["authorization"], "Bearer zk-test")
         self.assertEqual(req["body"]["model"], "glm-4.7-flash")
-        self.assertEqual(req["body"]["max_tokens"], 4096)
+        self.assertEqual(req["body"]["max_tokens"], 8192)
         self.assertFalse(req["body"]["stream"])
         sys_msg, user_msg = req["body"]["messages"]
         self.assertEqual(sys_msg["role"], "system")
@@ -351,6 +351,65 @@ class TestRunReview(unittest.TestCase):
         self.assertEqual(self.mock.requests[-1]["body"]["model"], "qwen-local")
         self.assertEqual(self.mock.requests[-1]["headers"]["authorization"], "Bearer ck")
         self.assertEqual(b["results"][0]["label"], "自定义 OpenAI 兼容端点")
+        self.assertEqual(self.mock.requests[-1]["body"]["temperature"], 0.2)
+
+    def test_moonshot_provider_uses_temperature_one(self):
+        # Kimi K3 系列只接受 temperature=1：moonshot 内置默认即 1.0，无需调用方显式指定
+        env = {"MOONSHOT_API_KEY": "mk-test", "MOONSHOT_BASE_URL": self.mock.url(),
+               "MOONSHOT_MODEL": "kimi-k3.1-pro"}
+        b = self._review("moonshot", env=env)
+        self.assertEqual(b["mode"], "single")
+        self.assertEqual(b["errors"], [])
+        r = b["results"][0]
+        self.assertEqual((r["provider"], r["model"], r["label"]), ("moonshot", "kimi-k3.1-pro", "月之暗面 Kimi (Moonshot)"))
+        self.assertEqual(r["risk_level"], "low")
+        req = self.mock.requests[-1]
+        self.assertEqual(req["body"]["temperature"], 1.0)
+        self.assertEqual(req["body"]["model"], "kimi-k3.1-pro")
+        self.assertEqual(req["headers"]["authorization"], "Bearer mk-test")
+
+    def test_truncated_reply_is_reported_with_hint(self):
+        # finish_reason=length：推理模型思考过程耗尽 max_tokens，正文被截断 → 明确提示调大 --max-tokens
+        self.mock.script.append((200, chat_payload(content='{"summary": "写到一半被截断',
+                                                   model="deepseek-v4-pro", finish_reason="length")))
+        b = self._review("deepseek")
+        r = b["results"][0]
+        self.assertTrue(r["parse_error"])
+        self.assertTrue(r.get("truncated"))
+        self.assertIn("max_tokens", r["summary"])
+        self.assertIn("截断", r["summary"])
+
+    def test_review_default_max_tokens_is_8192(self):
+        # 默认 8192：DeepSeek v4 / Kimi K3 的思考 token 计入 max_tokens，4096 会被截断
+        self._review("zhipu")
+        self.assertEqual(self.mock.requests[-1]["body"]["max_tokens"], 8192)
+
+    def test_moonshot_temperature_env_override(self):
+        env = {"MOONSHOT_API_KEY": "mk-test", "MOONSHOT_BASE_URL": self.mock.url(),
+               "MOONSHOT_TEMPERATURE": "0.6"}
+        self._review("moonshot", env=env)
+        self.assertEqual(self.mock.requests[-1]["body"]["temperature"], 0.6)
+
+    def test_three_model_consensus_with_moonshot(self):
+        # zhipu + deepseek + moonshot 三模型同时配置时，auto / all 均按固定顺序参与并生成三方共识
+        env = dict(self.env_both)
+        env.update({"MOONSHOT_API_KEY": "mk-test", "MOONSHOT_BASE_URL": self.mock.url(),
+                    "MOONSHOT_MODEL": "kimi-k3.1-pro"})
+        b = self._review("auto", env=env)
+        self.assertEqual(b["mode"], "multi")
+        self.assertEqual([r["provider"] for r in b["results"]], ["zhipu", "deepseek", "moonshot"])
+        self.assertEqual(len(b["errors"]), 0)
+        cons = b["consensus"]
+        self.assertEqual(cons["models"], 3)
+        self.assertEqual([m["provider"] for m in cons["model_list"]], ["zhipu", "deepseek", "moonshot"])
+        temps = {req["body"]["model"]: req["body"]["temperature"] for req in self.mock.requests}
+        self.assertEqual(temps["kimi-k3.1-pro"], 1.0)
+        self.assertEqual(temps["glm-4.7-flash"], 0.2)
+        self.assertEqual(temps["deepseek-v4-pro"], 0.2)
+        # moonshot 在 mock 里走 deepseek 响应（consistency + process），与另两家在 consistency 上达成一致
+        self.assertIn("consistency", cons["shared_categories"])
+        self.assertEqual(cons["categories"][0]["agree_count"], 3)
+        self.assertEqual(cons["categories"][0]["providers"], ["zhipu", "deepseek", "moonshot"])
 
 
 class TestAsk(unittest.TestCase):
@@ -399,6 +458,17 @@ class TestAsk(unittest.TestCase):
         self.assertIn("[1] 来源：", user_msg["content"])
         self.assertIn("为什么 U2 要反装？", user_msg["content"])
         self.assertLessEqual(self.mock.requests[-1]["body"]["max_tokens"], 2048)
+
+    def test_online_moonshot_uses_temperature_one(self):
+        self.mock.script.append((200, chat_payload(content="依据文档 [1]，U2 反装是为了天线朝外。",
+                                                   model="kimi-k3.1-pro")))
+        env = {"MOONSHOT_API_KEY": "mk", "MOONSHOT_BASE_URL": self.mock.url(),
+               "MOONSHOT_MODEL": "kimi-k3.1-pro"}
+        r = ask("为什么 U2 要反装？", provider="moonshot", root=REPO, environ=env, load_dotenv=False)
+        self.assertEqual(r["mode"], "online")
+        self.assertEqual(r["model"], "kimi-k3.1-pro")
+        self.assertEqual(self.mock.requests[-1]["body"]["temperature"], 1.0)
+        self.assertEqual(self.mock.requests[-1]["body"]["model"], "kimi-k3.1-pro")
 
     def test_online_failure_falls_back_to_retrieval(self):
         self.mock.script.append((402, {"error": {"message": "Insufficient Balance"}}))

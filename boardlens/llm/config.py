@@ -7,12 +7,15 @@
   zhipu    : 智谱 BigModel  https://open.bigmodel.cn/api/paas/v4  默认模型 glm-4.7-flash
   deepseek : DeepSeek       https://api.deepseek.com               默认模型 deepseek-v4-pro
              （DeepSeek 的可用模型名以 GET /models 为准，可用 DEEPSEEK_MODEL 覆盖）
+  moonshot : 月之暗面 Kimi   https://api.moonshot.cn/v1            默认模型 kimi-k3.1-pro
+             （Kimi K3 系列只接受 temperature=1，内置默认 temperature=1；可用 MOONSHOT_MODEL / MOONSHOT_TEMPERATURE 覆盖）
   custom   : 任意 OpenAI 兼容端点（需自行提供 BASE_URL / MODEL / API_KEY）
 
 相关环境变量：
-  ZHIPU_API_KEY / DEEPSEEK_API_KEY / BOARDLENS_API_KEY
-  ZHIPU_BASE_URL / DEEPSEEK_BASE_URL / BOARDLENS_BASE_URL
-  ZHIPU_MODEL / DEEPSEEK_MODEL / BOARDLENS_MODEL
+  ZHIPU_API_KEY / DEEPSEEK_API_KEY / MOONSHOT_API_KEY / BOARDLENS_API_KEY
+  ZHIPU_BASE_URL / DEEPSEEK_BASE_URL / MOONSHOT_BASE_URL / BOARDLENS_BASE_URL
+  ZHIPU_MODEL / DEEPSEEK_MODEL / MOONSHOT_MODEL / BOARDLENS_MODEL
+  ZHIPU_TEMPERATURE / DEEPSEEK_TEMPERATURE / MOONSHOT_TEMPERATURE / BOARDLENS_TEMPERATURE（可选，覆盖该提供方的 temperature）
 """
 import os
 from dataclasses import dataclass, field
@@ -26,6 +29,7 @@ PROVIDERS = {
         "env_key": "ZHIPU_API_KEY",
         "env_base": "ZHIPU_BASE_URL",
         "env_model": "ZHIPU_MODEL",
+        "env_temperature": "ZHIPU_TEMPERATURE",
         "note": "OpenAI 兼容接口；glm-4.7-flash 为推理模型，返回中可能同时含 reasoning_content 与 content。",
     },
     "deepseek": {
@@ -35,7 +39,19 @@ PROVIDERS = {
         "env_key": "DEEPSEEK_API_KEY",
         "env_base": "DEEPSEEK_BASE_URL",
         "env_model": "DEEPSEEK_MODEL",
+        "env_temperature": "DEEPSEEK_TEMPERATURE",
         "note": "OpenAI 兼容接口；模型名以 GET /models 为准（如 deepseek-v4-pro / deepseek-flash），可用 DEEPSEEK_MODEL 覆盖。",
+    },
+    "moonshot": {
+        "label": "月之暗面 Kimi (Moonshot)",
+        "base_url": "https://api.moonshot.cn/v1",
+        "default_model": "kimi-k3.1-pro",
+        "env_key": "MOONSHOT_API_KEY",
+        "env_base": "MOONSHOT_BASE_URL",
+        "env_model": "MOONSHOT_MODEL",
+        "env_temperature": "MOONSHOT_TEMPERATURE",
+        "temperature": 1.0,
+        "note": "OpenAI 兼容接口；Kimi K3 系列只接受 temperature=1（内置默认 1，无需手动设置），模型名以 GET /models 为准。",
     },
     "custom": {
         "label": "自定义 OpenAI 兼容端点",
@@ -44,9 +60,14 @@ PROVIDERS = {
         "env_key": "BOARDLENS_API_KEY",
         "env_base": "BOARDLENS_BASE_URL",
         "env_model": "BOARDLENS_MODEL",
+        "env_temperature": "BOARDLENS_TEMPERATURE",
         "note": "本地 vLLM / Ollama / 其他网关，需设置 BOARDLENS_BASE_URL 与 BOARDLENS_MODEL。",
     },
 }
+
+# 多模型评审 / 共识 / 文档问答的固定遍历顺序
+ORDERED_PROVIDERS = ("zhipu", "deepseek", "moonshot", "custom")
+DEFAULT_TEMPERATURE = 0.2
 
 
 class ConfigError(Exception):
@@ -64,6 +85,7 @@ class ProviderConfig:
     timeout_s: float = 90.0
     max_retries: int = 2
     retry_backoff_s: float = 1.5
+    temperature: float = DEFAULT_TEMPERATURE  # provider 默认采样温度（如 Kimi K3 只接受 1）
 
     @property
     def configured(self):
@@ -78,7 +100,7 @@ class ProviderConfig:
         """可安全展示/序列化的信息（不含 API Key）。"""
         return {
             "provider": self.provider, "label": self.label, "base_url": self.base_url,
-            "model": self.model, "configured": self.configured,
+            "model": self.model, "temperature": self.temperature, "configured": self.configured,
             "key_source": self.key_source or ("未配置" if not self.api_key else "显式参数"),
             "env_key": PROVIDERS[self.provider]["env_key"],
             "note": PROVIDERS[self.provider]["note"],
@@ -162,9 +184,17 @@ def resolve_config(provider, model=None, api_key=None, base_url=None, environ=No
         key_source = ""
     base = (base_url or env.get(spec["env_base"]) or spec["base_url"] or "").rstrip("/")
     mdl = model or env.get(spec["env_model"]) or spec["default_model"]
+    raw_temp = env.get(spec["env_temperature"], "") if spec.get("env_temperature") else ""
+    if str(raw_temp).strip() == "":
+        temperature = float(spec.get("temperature", DEFAULT_TEMPERATURE))
+    else:
+        try:
+            temperature = float(raw_temp)
+        except (TypeError, ValueError):
+            raise ConfigError("%s 必须为数字，当前为 %r" % (spec["env_temperature"], raw_temp))
     return ProviderConfig(
         provider=name, label=spec["label"], base_url=base, model=mdl or "",
-        api_key=key, key_source=key_source,
+        api_key=key, key_source=key_source, temperature=temperature,
     )
 
 
@@ -186,7 +216,7 @@ def provider_table(environ=None, root=None, load_dotenv=True):
 def select_providers(names, configs=None, environ=None, root=None, load_dotenv=True):
     """把 'zhipu,deepseek' / ['all'] 解析成已配置的 ProviderConfig 列表。
 
-    返回 (selected_configs, missing_configs)。'all' 表示全部已配置的内置 provider（按 zhipu、deepseek、custom 顺序）。
+    返回 (selected_configs, missing_configs)。'all' 表示全部已配置的内置 provider（按 ORDERED_PROVIDERS 顺序）。
     """
     if configs is None:
         configs = all_configs(environ=environ, root=root, load_dotenv=load_dotenv)
@@ -194,7 +224,7 @@ def select_providers(names, configs=None, environ=None, root=None, load_dotenv=T
         names = [n.strip() for n in names.replace("，", ",").split(",") if n.strip()]
     names = list(names or [])
     if not names or any(n.lower() == "all" for n in names):
-        ordered = [configs[k] for k in ("zhipu", "deepseek", "custom") if k in configs]
+        ordered = [configs[k] for k in ORDERED_PROVIDERS if k in configs]
         return [c for c in ordered if c.configured], []
     selected, missing = [], []
     for n in names:

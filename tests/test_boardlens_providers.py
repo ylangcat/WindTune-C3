@@ -2,7 +2,7 @@
 """BoardLens 模型层测试：provider 配置解析 + OpenAI 兼容客户端（全部走本地 Mock，不联网、不耗额度）。
 
 覆盖：
-  * zhipu / deepseek / custom 的默认端点与模型、配置优先级（显式 > 环境变量 > .env > 默认值）
+  * zhipu / deepseek / moonshot / custom 的默认端点与模型、默认温度、配置优先级（显式 > 环境变量 > .env > 默认值）
   * 请求格式（路径、Bearer 头、messages、max_tokens、stream=false）
   * 智谱推理模型响应（reasoning_content + content）、DeepSeek 普通响应（content）
   * 402 余额不足 / 401 无效 Key（不重试）、429 / 500（有限重试）、非 JSON、超时、缺 Key
@@ -40,13 +40,36 @@ def cfg_for(mock_srv, provider="custom", **kw):
 
 class TestConfig(unittest.TestCase):
     def test_builtin_providers(self):
-        self.assertEqual(set(PROVIDERS), {"zhipu", "deepseek", "custom"})
+        self.assertEqual(set(PROVIDERS), {"zhipu", "deepseek", "moonshot", "custom"})
         self.assertEqual(PROVIDERS["zhipu"]["base_url"], "https://open.bigmodel.cn/api/paas/v4")
         self.assertEqual(PROVIDERS["zhipu"]["default_model"], "glm-4.7-flash")
         self.assertEqual(PROVIDERS["deepseek"]["base_url"], "https://api.deepseek.com")
         self.assertEqual(PROVIDERS["deepseek"]["default_model"], "deepseek-v4-pro")
+        self.assertEqual(PROVIDERS["moonshot"]["base_url"], "https://api.moonshot.cn/v1")
+        self.assertEqual(PROVIDERS["moonshot"]["default_model"], "kimi-k3.1-pro")
         self.assertEqual(PROVIDERS["zhipu"]["env_key"], "ZHIPU_API_KEY")
         self.assertEqual(PROVIDERS["deepseek"]["env_key"], "DEEPSEEK_API_KEY")
+        self.assertEqual(PROVIDERS["moonshot"]["env_key"], "MOONSHOT_API_KEY")
+
+    def test_default_temperature_per_provider(self):
+        # Kimi K3 系列只接受 temperature=1；其余内置 provider 默认 0.2
+        self.assertEqual(resolve_config("moonshot", environ={}, load_dotenv=False).temperature, 1.0)
+        self.assertEqual(resolve_config("zhipu", environ={}, load_dotenv=False).temperature, 0.2)
+        self.assertEqual(resolve_config("deepseek", environ={}, load_dotenv=False).temperature, 0.2)
+        self.assertEqual(resolve_config("custom", environ={}, load_dotenv=False).temperature, 0.2)
+        # 环境变量可覆盖
+        c = resolve_config("moonshot", environ={"MOONSHOT_TEMPERATURE": "0.6"}, load_dotenv=False)
+        self.assertEqual(c.temperature, 0.6)
+        c = resolve_config("custom", environ={"BOARDLENS_TEMPERATURE": "0.7"}, load_dotenv=False)
+        self.assertEqual(c.temperature, 0.7)
+        # 非法值给出明确配置错误
+        with self.assertRaises(ConfigError):
+            resolve_config("moonshot", environ={"MOONSHOT_TEMPERATURE": "hot"}, load_dotenv=False)
+        # provider 状态表带温度且不泄露 Key
+        rows = provider_table(environ={"MOONSHOT_API_KEY": "sk-secret-kimi"}, load_dotenv=False)
+        by = {r["provider"]: r for r in rows}
+        self.assertEqual(by["moonshot"]["temperature"], 1.0)
+        self.assertNotIn("sk-secret-kimi", json.dumps(rows, ensure_ascii=False))
 
     def test_priority_explicit_env_dotenv_default(self):
         with tempfile.TemporaryDirectory() as td:
@@ -127,6 +150,13 @@ class TestConfig(unittest.TestCase):
         self.assertEqual([c.provider for c in sel], ["zhipu"])
         with self.assertRaises(ConfigError):
             select_providers("nope", configs=configs)
+        # 'all' 按固定顺序 zhipu → deepseek → moonshot → custom 排列已配置项
+        env2 = {"ZHIPU_API_KEY": "k1", "MOONSHOT_API_KEY": "k3", "BOARDLENS_API_KEY": "k4",
+                "BOARDLENS_BASE_URL": "http://127.0.0.1:1/v1", "BOARDLENS_MODEL": "local"}
+        configs2 = all_configs(environ=env2, load_dotenv=False)
+        sel, missing = select_providers("all", configs=configs2)
+        self.assertEqual([c.provider for c in sel], ["zhipu", "moonshot", "custom"])
+        self.assertEqual(missing, [])
 
 
 class TestClient(unittest.TestCase):

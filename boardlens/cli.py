@@ -204,6 +204,7 @@ def cmd_providers(args):
         _out("  ● %-8s %s  [%s]" % (r["provider"], r["label"], state))
         _out("      端点: %s" % (r["base_url"] or "（需设置 %s）" % r["env_key"].replace("_API_KEY", "_BASE_URL")))
         _out("      默认模型: %s" % (r["model"] or "（需设置 BOARDLENS_MODEL）"))
+        _out("      默认 temperature: %s（可用 %s 覆盖）" % (r.get("temperature", ""), r["env_key"].replace("_API_KEY", "_TEMPERATURE")))
         _out("      Key 环境变量: %s | 来源: %s" % (r["env_key"], r["key_source"]))
         _out("      说明: %s" % r["note"])
     _out("配置方式：设置环境变量，或在仓库根目录创建 .env（参见 .env.example）。")
@@ -214,9 +215,10 @@ def _review_common(parser, provider_default="auto"):
     parser.add_argument("--dump", help="PCB dump JSON 路径（默认 data/dump10.json）")
     parser.add_argument("--board-size", help="板框 宽x高（mm），例如 100x70；缺省自动从版图推算")
     parser.add_argument("--provider", default=provider_default,
-                        help="模型提供方：auto(默认) / zhipu / deepseek / custom / all / 逗号分隔组合 / offline")
+                        help="模型提供方：auto(默认) / zhipu / deepseek / moonshot / custom / all / 逗号分隔组合 / offline")
     parser.add_argument("--model", help="覆盖所选提供方的模型名")
-    parser.add_argument("--max-tokens", type=int, default=4096, help="模型最大输出 tokens（默认 4096；推理模型勿设过小）")
+    parser.add_argument("--max-tokens", type=int, default=8192,
+                        help="模型最大输出 tokens（默认 8192；DeepSeek v4 / Kimi K3 等推理模型的思考过程也计入该上限，设过小会被截断）")
     parser.add_argument("--no-context", action="store_true", help="不附带项目文档摘录")
     parser.add_argument("--offline", action="store_true", help="强制离线规则评审（不调用任何模型）")
     parser.add_argument("--json", help="把 证据+评审 完整 JSON 写入该路径")
@@ -483,7 +485,7 @@ def cmd_selftest(args):
             try:
                 models = list_models(cfg, timeout=20)
                 resp = chat_completion(cfg, [{"role": "user", "content": "请只回复两个字符：通过"}],
-                                       temperature=0, max_tokens=args.live_max_tokens, timeout=90, retries=0)
+                                       temperature=cfg.temperature, max_tokens=args.live_max_tokens, timeout=90, retries=0)
                 text = (resp["text"] or resp["reasoning"] or "").strip()
                 dt = time.time() - t0
                 used = "content" if resp["text"] else "reasoning_content"
@@ -493,7 +495,7 @@ def cmd_selftest(args):
                 _out("  [FAIL] %-8s %-28s %.1fs  %s" % (cfg.provider, cfg.model, time.time() - t0, e))
                 ok = False
         if not any_live:
-            _out("  [SKIP] 未检测到任何已配置的模型 API Key（ZHIPU_API_KEY / DEEPSEEK_API_KEY / BOARDLENS_API_KEY）")
+            _out("  [SKIP] 未检测到任何已配置的模型 API Key（ZHIPU_API_KEY / DEEPSEEK_API_KEY / MOONSHOT_API_KEY / BOARDLENS_API_KEY）")
     return 0 if ok else 1
 
 
@@ -540,7 +542,7 @@ def build_parser():
 
     sp = sub.add_parser("ask", help="检索项目文档并带出处回答")
     sp.add_argument("question", nargs="+", help="问题文本（可加引号）")
-    sp.add_argument("--provider", default="auto", help="auto / zhipu / deepseek / custom / offline")
+    sp.add_argument("--provider", default="auto", help="auto / zhipu / deepseek / moonshot / custom / offline")
     sp.add_argument("--model", help="覆盖模型名")
     sp.add_argument("--top-k", type=int, default=5, help="检索片段数（默认 5）")
     sp.add_argument("--offline", action="store_true", help="仅检索，不调用模型")

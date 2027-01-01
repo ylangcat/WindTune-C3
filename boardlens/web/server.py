@@ -137,9 +137,9 @@ def make_handler(app):
                     provider = str(data.get("provider") or "auto").strip() or "auto"
                     model = (str(data.get("model") or "").strip() or None)
                     try:
-                        max_tokens = int(data.get("max_tokens") or 4096)
+                        max_tokens = int(data.get("max_tokens") or 8192)  # 推理模型需 ≥ 8192，4096 易被思考过程截断
                     except (TypeError, ValueError):
-                        max_tokens = 4096
+                        max_tokens = 8192
                     max_tokens = max(256, min(16000, max_tokens))
                     b = app.board()
                     bundle = run_review(b["evidence"], provider=provider, model=model,
@@ -154,7 +154,7 @@ def make_handler(app):
                     provider = str(data.get("provider") or "auto").strip() or "auto"
                     model = (str(data.get("model") or "").strip() or None)
                     res = ask_question(question, provider=provider, model=model, root=app.root,
-                                       top_k=5, max_tokens=1600)
+                                       top_k=5, max_tokens=2048)
                     return self._json(200, {"ok": True, "result": res})
                 return self._error(404, "not found: %s" % path)
             except ConfigError as e:

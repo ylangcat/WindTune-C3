@@ -19,9 +19,10 @@ for p in (str(TESTS), str(REPO)):
 
 from mock_llm_server import MockLLM, chat_payload, review_json  # noqa: E402
 
-KEYS = ("ZHIPU_API_KEY", "DEEPSEEK_API_KEY", "BOARDLENS_API_KEY", "BOARDLENS_OFFLINE",
-        "ZHIPU_BASE_URL", "DEEPSEEK_BASE_URL", "BOARDLENS_BASE_URL", "ZHIPU_MODEL", "DEEPSEEK_MODEL",
-        "BOARDLENS_MODEL")
+KEYS = ("ZHIPU_API_KEY", "DEEPSEEK_API_KEY", "MOONSHOT_API_KEY", "BOARDLENS_API_KEY", "BOARDLENS_OFFLINE",
+        "ZHIPU_BASE_URL", "DEEPSEEK_BASE_URL", "MOONSHOT_BASE_URL", "BOARDLENS_BASE_URL",
+        "ZHIPU_MODEL", "DEEPSEEK_MODEL", "MOONSHOT_MODEL", "BOARDLENS_MODEL",
+        "ZHIPU_TEMPERATURE", "DEEPSEEK_TEMPERATURE", "MOONSHOT_TEMPERATURE", "BOARDLENS_TEMPERATURE")
 
 
 def run_cli(args, env_extra=None, timeout=120):
@@ -122,13 +123,15 @@ class TestCli(unittest.TestCase):
         code, out, err = run_cli(["providers", "--json"])
         self.assertEqual(code, 0, err)
         rows = json.loads(out)
-        self.assertEqual([r["provider"] for r in rows], ["zhipu", "deepseek", "custom"])
+        self.assertEqual([r["provider"] for r in rows], ["zhipu", "deepseek", "moonshot", "custom"])
         self.assertFalse(any(r["configured"] for r in rows))
         code, out, _ = run_cli(["providers"])
         self.assertEqual(code, 0)
         self.assertIn("未配置", out)
         self.assertIn("glm-4.7-flash", out)
         self.assertIn("deepseek-v4-pro", out)
+        self.assertIn("kimi-k3.1-pro", out)
+        self.assertIn("api.moonshot.cn", out)
         code, out, _ = run_cli(["providers", "--json"], env_extra={"ZHIPU_API_KEY": "zk-secret-value"})
         self.assertNotIn("zk-secret-value", out)
         rows = {r["provider"]: r for r in json.loads(out)}
