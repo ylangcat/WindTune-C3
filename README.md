@@ -6,13 +6,13 @@
 
 > **BoardLens（板鉴）** —— 面向 **嘉立创 EDA 专业版** 的本地确定性审计 + 多模型 AI PCB 评审工作台。纯 Python 标准库、零第三方依赖；离线可用，联网时支持 **智谱 GLM / DeepSeek / 月之暗面 Kimi / 任意 OpenAI 兼容端点**，输出离线规则评审、多模型共识对比、文档检索问答与自包含 HTML 报告。代码在 [`boardlens/`](boardlens/README.md)。
 >
-> **WindTune C3** —— 用嘉立创 EDA 专业版完成、由 AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，带整版原创彩色丝印封面，100 × 70 mm 双层板，已完成打样下单（5 片，0 元，嘉立创彩色丝印工艺）。它是 BoardLens 的**真实硬件验证案例**：BoardLens 读取的 `data/dump10.json` 就是这块板的设计快照。
+> **WindTune C3** —— 用嘉立创 EDA 专业版完成、由 AI 深度协同设计的 **ESP32-C3 四波段（FM / MW / SW / LW）网络收音机 + 立体声功放主板**，带整版原创彩色丝印封面，100 × 70 mm 双层板，已完成打样下单（5 片，0 元，嘉立创彩色丝印工艺），并配有 2026-12-30 定稿的 3D 打印「画框式」外壳（[`enclosure/`](enclosure/)）。它是 BoardLens 的**真实硬件验证案例**：BoardLens 读取的 `data/dump10.json` 就是这块板的设计快照。
 
 ![WindTune C3 终版版图（2026-12-27，Silk 修正后）](media/images/board_final_2026-12-27.png)
 
 > **状态速览（2027-01-01）**
 > - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**145 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；**GitHub Release [`v1.0.0`](https://github.com/ylangcat/WindTune-C3/releases/tag/v1.0.0) 已发布**；**三家真实模型评审全部通过**（智谱 `glm-4.7-flash`、DeepSeek `deepseek-v4-pro`、月之暗面 Kimi `kimi-k3.1-pro`），并取得**三模型真实共识**（类别一致率 100%，最高风险 medium，见 [`docs/validation/`](docs/validation/README.md)）。
-> - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
+> - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**3D 外壳设计已定稿**（2026-12-30，4 件水密 STL + 装配说明，见 [`enclosure/`](enclosure/)，**待下单打印与装配**）；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
 >
 > **说明：原始嘉立创 EDA 工程（含封面彩印原图）不公开。** 本仓库只包含可公开的源码、脚本与验证材料：`boardlens/` 软件、`work/` 下的 Python / JS 脚本、`hardware/NETLIST.txt`、`data/dump10.json`、`docs/` 报告与验证记录、`media/` 板图截图与视频素材、`tests/` 自动化测试。
 
@@ -333,6 +333,14 @@ flowchart LR
 
 > 早期版截图 / 视频（2026-12-20 及以前）中出现的“FM 88–108 MHz / RDA5807M”为旧版标注，最终版以 Si4734 与 dump10 为准。
 
+**3D 外壳（2026-12-30 定稿，尚未打印）**
+
+「画框式桌面收音机」：PCB 连同 17 张彩印就是画芯，整机 114 × 90 × 19.9 mm，后仰 18° 立在桌上。4 件水密 STL——前框（画框）、后壳（含电池仓与 37 孔同心圆格栅）、楔形支架、18 齿波浪旋钮，估重合计 62.6 g（嘉立创 X 树脂）。打印摆放、物料与装配步骤见 [`enclosure/print_and_assembly.md`](enclosure/print_and_assembly.md)。**外壳目前只是设计定稿，尚未下单打印、尚未装配**，两个实物复核尺寸（ESP32 屏蔽罩顶高 ≈ 6.4–6.6 mm、EC12 轴长 ≈ 21.5 mm）待回货确认。
+
+| 四件总览 | 右前 3/4 | 后壳内腔（电池仓 + 喇叭凹台） | 背面格栅 |
+|---|---|---|---|
+| ![](enclosure/previews/preview_parts.png) | ![](enclosure/previews/preview_hero.png) | ![](enclosure/previews/preview_tub_inside.png) | ![](enclosure/previews/preview_rear.png) |
+
 ---
 
 ## 7. 目标验收表
@@ -366,6 +374,8 @@ flowchart LR
 | 线宽 / 过孔合规 | IPC-2221 + 嘉立创 0.3 / 0.5 能力 | ✅ 已完成（设计层面） | `tests/test_process.py` → PASS |
 | 彩印封面 + 丝印 | UV 彩印、Si4734 标注 | ✅ 已完成 | `docs/05`、`docs/06`、下单记录 |
 | 打样下单 | 5 片 0 元 | ✅ 已完成 | 订单 2026-12-27 17:45，预计 2027-01-02 发货 |
+| 3D 外壳设计 | 4 件 STL 水密、干涉 0、整机可站立 | ✅ 已完成（设计层面，2026-12-30 定稿） | `enclosure/STL/`、`enclosure/STL/case_report.json`、`enclosure/print_and_assembly.md` |
+| 外壳打印 / 装配 | 树脂打印 + 装板 + 喇叭 / 电池就位 | ⏳ 未下单打印、未装配 | — |
 | 实物点亮 / 四波段收台 | 上电、I2C 扫描、收台 | ⏳ **待回货（预计 2027-01-02 发货）** | — |
 | 固件 | Si4734 驱动 + UI | ⏳ 未开始 | — |
 
@@ -420,6 +430,10 @@ WindTune-C3/
 │   ├── WindTune_C3_82s.mp4             # 原始设计演示素材（2026-12-20，中间版本）
 │   ├── WindTune_C3_实录_76s.mp4         # 原始实录素材（2026-12-20，中间版本）
 │   └── images/                         # 板图截图（终版 / 关键步骤）
+├── enclosure/                    # 3D 外壳（2026-12-30 定稿，待下单打印与装配）
+│   ├── print_and_assembly.md     # 打印摆放、物料与装配说明
+│   ├── STL/                      # 4 件水密 STL（bezel / tub / stand / knob）+ case_report.json
+│   └── previews/                 # 8 张外壳预览图
 ├── tests/
 │   ├── test_connectivity.py      # T1 连通性（27 网 / 26 非 GND 单连通 / 0 OPEN）
 │   ├── test_drc.py               # T2 DRC（Clearance/Connection/Physical=0，Netlist=1 预期）
@@ -587,7 +601,7 @@ RESULT: PASS
 2. **原理图 / BOM 未同步 Si4734 模块**：U2 的 value 仍为 `RDA5807MRRD-102V2.0`，DRC 那条 `Netlist Error` 即来源于此（PCB 不受影响）。
 3. **无硬件三路天线切换**：FM / MW / SW / LW 用软件分时切换；LW / MW / SW 实际靠外接磁棒 / 拉杆天线，小尺寸下 LW / SW 接收效果受限。
 4. **U3、D2 旁缺本地 10 µF**（现由 30 mm 外 C22 顶上；可选在 C5 / C24 上并 10 µF 0805 16–25 V X5R，不必改板）。
-5. **零机械设计**：无安装孔、无电池仓 / 出音孔 / 挂绳孔；外壳 / 亚克力未做。
+5. **3D 外壳仅完成设计，尚未打印与实装验证**：外壳已于 2026-12-30 定稿（4 件 STL 水密、干涉 0，见 `enclosure/`），但打印件未下单、未装配；ESP32 屏蔽罩顶高（≈ 6.4–6.6 mm）、EC12 轴长（≈ 21.5 mm）两个复核尺寸与装配公差须待回货实物确认。PCB 本身仍无安装孔，板子靠后壳四角托台 + 前框压边舌固定。
 6. **板未回货**：预计 2027-01-02 发货，**实物运行视频、上电测试、点亮 LED 之前拍不到**；现有视频是设计 / 动画演示素材。
 7. **首版手焊验证板**：40 个位号中有 13 个焊盘 net 为空（U3 裸焊盘、J2 裸焊盘），属模块座 / 裸焊盘设计，手工焊按 `hardware/NETLIST.txt`。
 8. **视频素材为中间版本**：两段原始素材录于 2026-12-20（当时数字为 147 焊盘 / 344 走线 / 51 过孔 / DRC 10→9 等），与 2026-12-27 终版（141 / 262 / 41 / DRC 1）不同；一切以本 README 与 `data/dump10.json` 为准。
@@ -656,6 +670,7 @@ https://github.com/ylangcat/WindTune-C3
 - **2026-12-30 19:00–19:07（+08:00）**：首次把 8 批历史交付物导入并推送到公开仓库。这 8 条 commit 的 git 时间戳是**实际导入时间**，提交信息里保留了各交付物的原始生成日期（例如 `docs: 彩色封面设计报告 + 演示素材（2026-12-27）` 是 12-27 的产物在 12-30 导入）。导入后仓库历史保持连续，不删除、不改写。
 - **2026-12-31 起**：BoardLens 从零开发，按真实完成顺序分批提交（先引擎、再多模型、再 Web、再测试、再文档与 README），**提交时间即真实时间，不再回填日期**。
 - **2027-01-01**：DeepSeek 与月之暗面 Kimi 的真实模型验证通过；新增内置 `moonshot` provider、按 provider 配置默认温度、默认 `--max-tokens 8192` 与截断提示；取得**真实三模型共识**（智谱 + DeepSeek + Kimi）；补 `docs/09_faq.md`、`LICENSE`、`CHANGELOG.md`。
+- **2027-01-02**：把 2026-12-30 定稿的 3D 外壳资料并入公开仓库（4 件 STL、8 张预览图、打印与装配说明），并更正 README 中“零机械设计”的过期表述；外壳**尚未下单打印、尚未装配**。
 - 后续（板回货后）：固件、实物验收与实拍、v2 视频、社媒发布与 README 回填，均按实际发生日期提交。
 
 ### 12.2 已导入的 8 批历史交付物（commit 时间 2026-12-30 19:00–19:07 +08:00）
@@ -688,6 +703,7 @@ https://github.com/ylangcat/WindTune-C3
 | b11 | `fix(boardlens): 文件写入兼容 Python 3.9`（`cli._write_file` 与 `tests/live_model_check._write_text` 改用 `open(..., newline="\n")`；CI 四个 Python 版本全绿，run `52967714872`） |
 | b12 | `feat(boardlens): 内置月之暗面 Kimi provider 与每 provider 默认温度`（`moonshot` 内置 `temperature=1.0`、`*_TEMPERATURE` 覆盖、默认 `--max-tokens 8192` 与 `finish_reason=length` 截断提示，新增 7 个用例） |
 | b13 | `docs: DeepSeek/Kimi 真实模型验证、三模型真实共识、FAQ、LICENSE 与 CHANGELOG`（`docs/validation/README.md`、`deepseek/`、`moonshot/`、`consensus/`，`docs/09_faq.md`，README / 手册同步） |
+| b14 | `feat(enclosure): 并入 2026-12-30 定稿的 3D 外壳资料`（`enclosure/print_and_assembly.md`、`enclosure/STL/` 4 件 STL + `case_report.json`、`enclosure/previews/` 8 张预览图；README 增加外壳小节与验收表行，更正“零机械设计”的过期表述，`docs/08` 增加外壳打印 / 装配待办） |
 
 ---
 
