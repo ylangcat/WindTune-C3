@@ -10,7 +10,7 @@
 
 ![WindTune C3 终版版图（2026-12-27，Silk 修正后）](media/images/board_final_2026-12-27.png)
 
-> **状态速览（2027-01-01）**
+> **状态速览（2027-01-02）**
 > - **BoardLens**：v1.0.0 已可用；离线自检 11/11 通过；**145 个离线测试全部通过**；新增 `diff` 改板差异对比与 `docs/examples/` 真实产物示例；**GitHub Actions CI 已启用并通过**（`.github/workflows/tests.yml`，Ubuntu 24.04 × Python 3.9 / 3.10 / 3.11 / 3.12 四个版本全绿；CI 还抓出并修掉了一个 Python 3.9 文件写入兼容 bug）；**GitHub Release [`v1.0.0`](https://github.com/ylangcat/WindTune-C3/releases/tag/v1.0.0) 已发布**；**三家真实模型评审全部通过**（智谱 `glm-4.7-flash`、DeepSeek `deepseek-v4-pro`、月之暗面 Kimi `kimi-k3.1-pro`），并取得**三模型真实共识**（类别一致率 100%，最高风险 medium，见 [`docs/validation/`](docs/validation/README.md)）。
 > - **WindTune C3**：PCB 设计、丝印、彩印、打样下单已完成；**3D 外壳设计已定稿**（2026-12-30，4 件水密 STL + 装配说明，见 [`enclosure/`](enclosure/)，**待下单打印与装配**）；**板未回货（预计 2027-01-02 发货）**，上电、点亮、四波段收台均为**待回货**状态；**固件未开始**。详见第 10 节。
 >
